@@ -19,7 +19,7 @@ A self-updating personal analytics platform for **72,000+ Foursquare/Swarm check
 
 ## Highlights
 
-- **72,182 check-ins · 34,305 unique places · 64 countries · 615,722 km** (15× around Earth) of personal location history, visualised across ~400 generated pages (core pages + 20 year albums + 64 country pages + ~300 city pages).
+- **72,693 check-ins · 34,388 unique places · 64 countries · 619,856 km** (15× around Earth) of personal location history, visualised across ~400 generated pages (core pages + 20 year albums + 64 country pages + ~300 city pages).
 - **Live full-text search** over venues, cities, trips, tips, and companions — queried on demand from a **Cloudflare D1** (SQLite) database with FTS5 indexes, no multi-MB static index.
 - **Bidirectional infinite-scroll feed** over all 69k check-ins: cursor-based D1 pagination, on-demand gap fill, and contiguous-array virtual scroll.
 - **Automatic trip detection** — an 8-stage heuristic reconstructs 173 trips from raw check-in sequences (transport-hub departure/arrival scans, home-return extensions, auto-generated names), against an **era-aware home city** that moves with the years.
@@ -53,7 +53,7 @@ A self-updating personal analytics platform for **72,000+ Foursquare/Swarm check
 **Serverless:** Cloudflare Pages (hosting), Pages Functions (search/feed/health APIs), D1 (SQLite + FTS5 at the edge), R2 (photo storage), Workers (check-in poller)
 **Front-end (CDN):** Leaflet (maps, CARTO basemaps with an API key), Chart.js, Twemoji · installable PWA (service worker + web manifest)
 **CI/CD:** GitHub Actions — hourly incremental build + deploy + D1 sync, a daily route-geometry warm and a daily enrichment re-scan, plus ~20 on-demand maintenance workflows
-**Quality:** ruff + mypy + a 716-test pytest suite (offline unit · live API contract · Playwright E2E · axe-core a11y), an HTML deploy gate, and weekly Lighthouse budgets
+**Quality:** ruff + mypy + a 718-test pytest suite (offline unit · live API contract · Playwright E2E · axe-core a11y), an HTML deploy gate, and weekly Lighthouse budgets
 
 ## Table of contents
 
@@ -220,7 +220,7 @@ lazy loading, lightbox, and inline tip photos ·
 │       ├── venue-tips.js        # /api/venue-tips — tips for a given venue_id
 │       ├── custom-list.js       # /api/custom-list — custom curated lists
 │       └── health.js            # /api/health — D1 + data-freshness health check (200/503)
-├── tests/                    # 716-test pytest suite (see "Tests" section below)
+├── tests/                    # 718-test pytest suite (see "Tests" section below)
 │   ├── conftest.py           # Markers (live/e2e) + shared make_row() factory
 │   ├── test_*.py             # Offline unit (259) / live API contract (22) / E2E + a11y (22)
 │   └── load/search.js        # k6 load-test script for /api/search
@@ -444,12 +444,12 @@ python scripts/build.py --cat-list
 
 ## Tests
 
-The repo ships a **716-test pytest suite** in [`tests/`](tests/), split into three rings by
+The repo ships a **718-test pytest suite** in [`tests/`](tests/), split into three rings by
 what they need to run:
 
 | Ring | Marker | Tests | Needs |
 |------|--------|-------|-------|
-| Offline unit + parity | *(none / `not live`)* | 653 | nothing — no network, no secrets |
+| Offline unit + parity | *(none / `not live`)* | 655 | nothing — no network, no secrets |
 | API contract | `live` | 22 | internet (hits the deployed site) |
 | Browser E2E smoke + accessibility | `live` + `e2e` | 41 | internet + Playwright chromium |
 
