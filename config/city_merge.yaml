@@ -143,6 +143,7 @@
   "Kamyanyetski Rayon": "Kamianiuki"  # ok — Беловежская пуща, 4 чек-ина у деревни Каменюки
   "Dzyarzhynski Rayon": "Dzyarzhynsk"  # ok — Негорелое/Гарбузы/Полоневичи, райцентр в ~10 км
   "Новая Гута": "Novaya Guta"  # ok — BY-UA border village (Пункт пропуска «Новая Гута»), Cyrillic → Latin
+  "д. Чернещино": "Polotsk"  # ok — village on the edge of Polotsk (АЗС at 55.505,28.739, 2.3 km from the centroid)
   "д. Муравьёвка": "Muravyovka"  # ok — village prefix д.
   "д. Бенякони": "Benyakoni"  # ok
   "д. Мокраны": "Mokrany"  # ok — same as Мокраны

@@ -147,6 +147,14 @@ ids setting at least one companion column (see "Late companion tags" below).
   ties toward the accented form) instead of failing the run, the counts are
   recomputed, and `AUTO_MERGED=<n>` is emitted so CI commits the file. Only
   provably-same-place spellings qualify, so it can never merge two real cities.
+  It also heals a **settlement-type prefix** (`д. `, `аг. `, `п. `, `деревня `, …):
+  `"д. Чернещино"` → `"Чернещино"` (or the existing city its bare name folds to),
+  written as `# auto — settlement prefix stripped`. Skipped when canonical vouches
+  for the prefixed form or the bare name is itself a NOT-A-CITY shape. Before this,
+  one Belarusian village check-in (Dec 2026) blocked every deploy until a manual rule.
+  A gate failure that self-heal cannot fix pages Telegram at once from both
+  workflows (dashboard: `Alert on repeated failure` short-circuits on
+  `steps.city_gate`; recheck: `Alert on failure`).
   The heal lands *after* the build, so a merged spelling first shows up in the
   next hourly rebuild. Both `update-dashboard.yml` (step 7a-bis/7a-ter) and
   `recheck-enrich.yml` (7b/7b-bis) run it this way, after HTML validate, before D1

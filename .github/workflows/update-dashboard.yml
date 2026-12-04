@@ -454,7 +454,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
-            git commit -m "fix(cities): auto-merge ${{ steps.city_gate.outputs.AUTO_MERGED }} duplicate spelling(s)"
+            git commit -m "fix(cities): auto-merge ${{ steps.city_gate.outputs.AUTO_MERGED }} city mapping(s)"
             for i in 1 2 3 4 5; do
               if git push; then break; fi
               echo "push rejected (attempt $i) — rebasing onto latest main"
@@ -628,16 +628,29 @@ jobs:
             echo "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — skipping alert."
             exit 0
           fi
-          # Conclusion of the most recent COMPLETED scheduled run before this one
-          # (push-triggered verify runs are a different job — excluded by event).
-          PREV=$(gh api "repos/${{ github.repository }}/actions/workflows/update-dashboard.yml/runs?event=schedule&status=completed&per_page=5" \
-                 --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }})][0].conclusion")
-          echo "Previous scheduled run conclusion: ${PREV:-none}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # A city-gate failure is deterministic — the same data fails every run
+          # until a human adds a rule — so page on the FIRST one. (2026-12-04: a
+          # "д. X" city blocked every dispatched run for a day with no page.)
+          if [ "${{ steps.city_gate.outcome }}" = "failure" ]; then
+            curl -fsS "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode chat_id="${TG_CHAT}" \
+              --data-urlencode text="🔴 4sq dashboard: city gate blocked the deploy (not self-healable — needs a city_merge rule). ${RUN_URL}" \
+              > /dev/null && echo "Telegram alert sent (city gate)."
+            exit 0
+          fi
+          # Conclusion of the most recent COMPLETED schedule/dispatch run before
+          # this one. Dispatch runs MUST count: no-data scheduled runs exit early
+          # and finish green, so on a quiet day only the echo-bot dispatches reach
+          # the build — filtering to event=schedule hid every failure.
+          # (push-triggered verify runs are a different job — excluded by event.)
+          PREV=$(gh api "repos/${{ github.repository }}/actions/workflows/update-dashboard.yml/runs?status=completed&per_page=10" \
+                 --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.event == \"schedule\" or .event == \"workflow_dispatch\")][0].conclusion")
+          echo "Previous schedule/dispatch run conclusion: ${PREV:-none}"
           if [ "$PREV" != "failure" ]; then
             echo "First failure in a row — GitHub's own email is enough, not paging."
             exit 0
           fi
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           curl -fsS "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
             --data-urlencode chat_id="${TG_CHAT}" \
             --data-urlencode text="🔴 4sq dashboard: hourly update failed ≥2 times in a row — data may be going stale. ${RUN_URL}" \

@@ -234,7 +234,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
-            git commit -m "fix(cities): auto-merge ${{ steps.city_gate.outputs.AUTO_MERGED }} duplicate spelling(s)"
+            git commit -m "fix(cities): auto-merge ${{ steps.city_gate.outputs.AUTO_MERGED }} city mapping(s)"
             for i in 1 2 3 4 5; do
               if git push; then break; fi
               echo "push rejected (attempt $i) — rebasing onto latest main"
@@ -347,3 +347,26 @@ jobs:
             echo "::error title=D1 sync failed::sync_to_d1.py exited $D1_RC"
             exit 1
           fi
+
+      # ── Alert on failure ─────────────────────────────────────────────────────
+      #   Daily job, so one failure already means a day of missed enrichment —
+      #   page on each one. Skips gracefully when the Telegram secrets are unset.
+      - name: Alert on failure
+        if: failure()
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT:  ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then
+            echo "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — skipping alert."
+            exit 0
+          fi
+          WHY="daily recheck enrichment failed"
+          if [ "${{ steps.city_gate.outcome }}" = "failure" ]; then
+            WHY="city gate blocked the daily recheck (needs a city_merge rule)"
+          fi
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -fsS "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode chat_id="${TG_CHAT}" \
+            --data-urlencode text="🔴 4sq dashboard: ${WHY}. ${RUN_URL}" \
+            > /dev/null && echo "Telegram alert sent."

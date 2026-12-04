@@ -58,6 +58,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
 import unicodedata
 from collections import Counter
@@ -249,13 +250,53 @@ def find_invariant_hits(counts: Counter, canonical_values: set[str]) -> list[tup
     return hits
 
 
-def apply_auto_merge(merges: dict[str, str], config_dir: str) -> int:
+# Settlement-type prefixes Foursquare sometimes leaves in the city field
+# ("д. Чернещино", "пгт. Хлебодарское", "аг. Ратомка"). The prefix is never
+# part of the place name, so stripping it is a mechanical, safe repair.
+_SETTLEMENT_PREFIX = re.compile(
+    r"^(?:(?:д|дер|в|с|п|пос|пгт|рп|гп|аг|г|х|хут|ст-ца|сл)\.\s*"
+    r"|(?:деревня|село|посёлок|поселок|вёска|аграгарадок|агрогородок|хутор)\s+)",
+    re.I)
+
+
+def find_prefix_strips(counts: Counter, canonical_values: set[str],
+                       shape_patterns: list | None = None) -> dict[str, str]:
+    """Return {"д. X": target} for displayed cities that still carry a
+    settlement-type prefix. The target is a displayed/canonical city that folds
+    to the bare name when one exists (so "д. Мокраны" joins "Мокраны"),
+    otherwise the bare name itself. Vouched names (merge targets, valid
+    canonicals, venue_fixes cities) are left alone, and so is a bare name that
+    is itself not a settlement — that one still needs a human."""
+    rx = _SETTLEMENT_PREFIX
+    by_fold: dict[str, str] = {}
+    for c in sorted(canonical_values) + sorted(counts, key=lambda c: -counts[c]):
+        by_fold.setdefault(_fold(c), c)
+    out: dict[str, str] = {}
+    for city in counts:
+        if city in canonical_values:
+            continue
+        m = rx.match(city)
+        if not m:
+            continue
+        bare = city[m.end():].strip()
+        if not bare or rx.match(bare):
+            continue
+        if shape_patterns and any(p.search(bare) for p in shape_patterns):
+            continue
+        out[city] = by_fold.get(_fold(bare), bare)
+    return out
+
+
+def apply_auto_merge(merges: dict[str, str], config_dir: str,
+                     reason: str = "fold-collision with canonical spelling") -> int:
     """Self-heal: append each {variant: keeper} pair to config/city_merge.yaml so
     the next build normalizes it away. Returns the number of rules written.
 
-    Only touches spellings that are provably the same place (they fold to the
-    same key), so this can never merge two genuinely distinct cities. Entries
-    already present are skipped, making repeated runs idempotent.
+    Callers pass only provably-safe pairs: spellings that fold to the same key
+    (`find_fold_collisions`) or a name that differs from its keeper only by a
+    settlement-type prefix like "д. " (`find_prefix_strips`). Entries already
+    present are skipped, making repeated runs idempotent; `reason` lands in the
+    `# auto — …` comment so a reviewer can tell the two kinds apart.
     """
     cm = Path(config_dir) / "city_merge.yaml"
     if not merges or not cm.exists():
@@ -271,7 +312,7 @@ def apply_auto_merge(merges: dict[str, str], config_dir: str) -> int:
     if "AUTO-MERGED" not in cm.read_text(encoding="utf-8"):
         lines += ["", "  # ══ AUTO-MERGED (check_city_count.py --auto-merge) ══"]
     for variant, keep in sorted(new.items()):
-        lines.append(f'  "{variant}": "{keep}"  # auto — fold-collision with canonical spelling')
+        lines.append(f'  "{variant}": "{keep}"  # auto — {reason}')
 
     # The file is CRLF; match it so the append doesn't produce mixed endings.
     eol = "\r\n" if "\r\n" in cm.read_bytes().decode("utf-8") else "\n"
@@ -449,9 +490,13 @@ def main() -> int:
     # Whatever survives is a real problem worth reporting below.
     if args.auto_merge:
         merges = find_fold_collisions(counts, canonical_values)
+        strips = find_prefix_strips(counts, canonical_values,
+                                    load_shape_patterns(args.config_dir))
         written = apply_auto_merge(merges, args.config_dir)
+        written += apply_auto_merge({k: v for k, v in strips.items() if k not in merges},
+                                    args.config_dir, "settlement prefix stripped")
         if written:
-            for variant, keep in sorted(merges.items()):
+            for variant, keep in sorted({**strips, **merges}.items()):
                 print(f"AUTO-MERGE: {variant!r} → {keep!r}")
             print(f"Wrote {written} rule(s) to {args.config_dir}/city_merge.yaml")
             counts, centroids = compute_city_counts(args.csv, args.config_dir, args.backfill)

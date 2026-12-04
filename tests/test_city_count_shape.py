@@ -177,3 +177,32 @@ def test_spelling_twins_need_both_a_similar_name_and_a_close_centroid():
                      ("Novaya Huta", "Novaya Guta")}          # Râșnov is its own town
     allow = {frozenset(("Zaslaŭje", "Zaslawye"))}
     assert ("Zaslaŭje", "Zaslawye") not in {(s, b) for s, b, _, _ in ccc.find_spelling_twins(counts, cen, allow)}
+
+
+def test_settlement_prefix_is_stripped_for_self_heal():
+    """'д. Чернещино' blocked every deploy: its "д. X" shape is a NOT-A-CITY pattern, and
+    --auto-merge only knew fold-collisions. The bare name is the heal."""
+    import re
+    from collections import Counter
+
+    import check_city_count as ccc
+    counts = Counter({"д. Чернещино": 1, "Polotsk": 53, "аг. Ждановичи": 2,
+                      "Ждановичи": 9, "п. Лесной": 1, "д. Озёрный район": 1,
+                      "дом Ветеранов": 1})
+    shapes = [re.compile(r"\sрайон$")]
+    strips = ccc.find_prefix_strips(counts, {"п. Лесной"}, shapes)
+    assert strips == {"д. Чернещино": "Чернещино",     # bare name
+                      "аг. Ждановичи": "Ждановичи"}    # joins the existing city
+    # 'п. Лесной' is vouched for by canonical; 'д. Озёрный район' would only
+    # swap one non-city for another; 'дом …' has no settlement prefix.
+
+
+def test_auto_merge_writes_reason_comment(tmp_path):
+    import check_city_count as ccc
+    (tmp_path / "city_merge.yaml").write_text('  "Minsk": "Minsk"\n', encoding="utf-8")
+    n = ccc.apply_auto_merge({"д. Чернещино": "Чернещино"}, str(tmp_path),
+                             "settlement prefix stripped")
+    text = (tmp_path / "city_merge.yaml").read_text(encoding="utf-8")
+    assert n == 1
+    assert '"д. Чернещино": "Чернещино"  # auto — settlement prefix stripped' in text
+    assert ccc.apply_auto_merge({"д. Чернещино": "Чернещино"}, str(tmp_path)) == 0
