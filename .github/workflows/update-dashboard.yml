@@ -392,7 +392,14 @@ jobs:
             echo "Route cache unchanged."
           else
             git commit -m "chore: warm route-geometry cache"
-            git push || { git pull --rebase && git push; }
+            # Bounded rebase-and-retry (BUG-014): the echo bot pushes the data
+            # repo every few minutes, one retry was not enough (2026-12-05).
+            for i in 1 2 3 4 5; do
+              if git push; then break; fi
+              echo "push rejected (attempt $i) — rebasing onto latest main"
+              git pull --rebase origin main
+              [ "$i" = 5 ] && { echo "push still failing after rebase retries"; exit 1; }
+            done
           fi
           cd ..
 

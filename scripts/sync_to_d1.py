@@ -553,8 +553,10 @@ def main() -> None:
     ap.add_argument("--config-dir", dest="config_dir", default=str(HERE.parent / "config"),
                     help="Config dir with city_fixes.json, country_fixes.json, city_merge.yaml "
                          "(default: <repo>/config). Pass empty string to skip transforms.")
-    ap.add_argument("--city-review", dest="city_review", default=str(HERE.parent / "city_review.csv"),
-                    help="Path to city_review.csv for blank-city resolver (default: <repo>/city_review.csv)")
+    ap.add_argument("--city-review", dest="city_review", default=str(HERE.parent / "config" / "city_merge_normalized_review.csv"),
+                    help="Blank-city resolver table — the SAME file build.py reads, so D1's city "
+                         "column matches the site's counters (default: "
+                         "<repo>/config/city_merge_normalized_review.csv)")
     ap.add_argument("--tips",    default=None)
     ap.add_argument("--ratings", default=None,
                     help="Path to venueRatings.json (optional; required if --ratings-changed or --force-ratings)")
