@@ -216,6 +216,20 @@ a.ci-count:hover{color:var(--gold);text-decoration:none;}
 .heatmap-month-labels{display:flex;gap:3px;margin-left:48px;margin-bottom:4px;}
 .hm-month{font-family:'DM Mono',monospace;font-size:0.55rem;color:var(--muted);text-transform:uppercase;}
 
+/* ── RECAP: the year in one card, 20 Dec – 15 Jan (or ?recap=1) ── */
+#s-recap{background:linear-gradient(135deg,rgba(246,211,139,.10),rgba(255,111,174,.06) 60%,transparent),var(--card);}
+.rc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px 22px;margin:4px 0 18px;}
+.rc-kpis b{display:block;font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold);line-height:1;}
+.rc-kpis span{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.rc-kpis small{display:block;font-family:'DM Mono',monospace;font-size:.62rem;margin-top:4px;}
+.rc-kpis .up{color:#5fd39a;}.rc-kpis .dn{color:#ff7a7a;}
+.rc-lines{font-size:.84rem;color:var(--text2);line-height:1.8;}
+.rc-lines em{font-style:normal;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:8px;}
+.rc-lines b{color:var(--text);font-weight:500;}
+.rc-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;}
+.rc-links a{color:var(--gold);text-decoration:none;}.rc-links a:hover{color:var(--text);}
+@media(max-width:600px){.rc-kpis{grid-template-columns:repeat(2,1fr);}.rc-kpis b{font-size:1.6rem;}}
+
 /* ── PULSE: this month vs a year ago + first times of the last 30 days ── */
 .pulse-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;}
 @media(max-width:900px){.pulse-grid{grid-template-columns:1fr;gap:22px;}}
@@ -733,6 +747,12 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 </div>
 
 <div class="grid">
+  <div class="card full" id="s-recap" hidden>
+    <div class="card-title" id="recapTitle"></div>
+    <div class="rc-kpis" id="recapKpis"></div>
+    <div class="rc-lines" id="recapLines"></div>
+    <div class="rc-links"><a id="recapYear" href="#">The whole year →</a><a id="recapCompare" href="compare.html">Compare with any other year →</a></div>
+  </div>
   <div class="card full" id="s-pulse" style="display:none;">
     <div class="pulse-grid">
       <div><div class="card-title" id="pulseMonthTitle">This month</div><div id="pulseMonth"></div></div>
@@ -2393,6 +2413,38 @@ function buildCityMap(){
     if(tab==='country' && !document.getElementById('byCountryList').innerHTML) buildByCountry(_byCountrySort);
     if(tab==='world' && !document.getElementById('worldCitiesList').innerHTML) buildWorldCities('ALL');
   };
+})();
+
+// ── Year recap: from 20 December to 15 January the index opens with the year in one
+// card (year_facts.json, the file compare.html reads). In December it is "so far".
+(function(){
+  const now=new Date(), m=now.getMonth(), d=now.getDate();
+  const forced=/[?&]recap=1/.test(location.search);
+  if(!forced&&!((m===11&&d>=20)||(m===0&&d<=15))) return;
+  const Y=m===0?now.getFullYear()-1:now.getFullYear(), soFar=m===11;
+  fetch('year_facts.json').then(r=>r.ok?r.json():null).then(j=>{
+    const f=j&&j.years&&j.years[Y]; if(!f||!f.checkins) return;
+    const p=(j.years[Y-1])||null, fmt=n=>Number(n).toLocaleString('en-US');
+    // against the previous year only once this one is over (a December "so far" would always lose)
+    const dl=(a,b)=>{if(soFar||!p||b==null||!b)return ''; const v=a-b, pc=Math.round(100*v/b); return v?'<small class="'+(v>0?'up':'dn')+'">'+(v>0?'+':'')+pc+'% vs '+(Y-1)+'</small>':'';};
+    document.getElementById('recapTitle').innerHTML=Y+(soFar?' so far':' in review')+' <em>&middot; the year in one card</em>';
+    const k=(n,l,x)=>'<div><b>'+n+'</b><span>'+l+'</span>'+(x||'')+'</div>';
+    document.getElementById('recapKpis').innerHTML=
+      k(fmt(f.checkins),'check-ins',dl(f.checkins,p&&p.checkins))+
+      k(fmt(f.new_venues),'new places',dl(f.new_venues,p&&p.new_venues))+
+      k(fmt(f.cities),'cities · '+fmt(f.new_cities)+' new',dl(f.cities,p&&p.cities))+
+      k(fmt(f.countries),'countries',dl(f.countries,p&&p.countries))+
+      k(fmt(f.trips),'trips · '+fmt(f.trip_days)+' days away')+
+      (f.farthest_km?k(fmt(f.farthest_km)+' km','farthest from home'):'');
+    const L=[];
+    if((f.new_countries||[]).length) L.push('<em>First time in</em>'+f.new_countries.map(c=>flagHtml(c,'1em')+' <b>'+esc(c)+'</b>').join(', '));
+    if((f.top_cities||[]).length) L.push('<em>Most time in</em>'+f.top_cities.slice(0,5).map(([c,n])=>'<b>'+cityName(c)+'</b> '+fmt(n)).join(' · '));
+    if((f.top_countries||[]).length) L.push('<em>Countries</em>'+f.top_countries.slice(0,6).map(([c,n])=>flagHtml(c,'1em')+' '+fmt(n)).join(' · '));
+    if(f.photos) L.push('<em>Kept</em><b>'+fmt(f.photos)+'</b> photos and <b>'+fmt(f.shouts)+'</b> notes');
+    document.getElementById('recapLines').innerHTML=L.map(x=>'<div>'+x+'</div>').join('');
+    document.getElementById('recapYear').href='year-'+Y+'.html';
+    document.getElementById('s-recap').hidden=false;
+  }).catch(()=>{});
 })();
 
 // ── Pulse: this month so far vs the same days last year; first times in 30 days ──

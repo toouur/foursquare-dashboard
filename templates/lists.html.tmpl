@@ -640,7 +640,7 @@ function updateDistances(){
 }
 
 function _maxVisitTs(lst){
-  return Math.max(0,...(lst.venues||[]).map(v=>v.lts||0));
+  return lst.lts!=null?lst.lts:Math.max(0,...(lst.venues||[]).map(v=>v.lts||0));
 }
 
 function _applySortFilter(q){
@@ -676,9 +676,9 @@ function renderListItems(){
     const origIdx = LISTS.indexOf(lst);
     // the list's own cover, asked at 600×400 instead of the 100×100 thumbnail
     const cover = lst.cover ? `<img src="${esc(lst.cover.replace('/100x100/','/600x400/'))}" alt="" loading="lazy" onerror="this.remove()">` : '';
-    const v = (lst.venues||[]).filter(x=>x.visited).length, pct = Math.round(100*v/Math.max(1,lst.count||0));
-    const ct = {}; (lst.venues||[]).forEach(x=>{const c=x.nc||x.country; if(c) ct[c]=(ct[c]||0)+1;});
-    const top = Object.entries(ct).sort((a,b)=>b[1]-a[1])[0];
+    // the cover grid reads the summary the build kept (nv, ctop); the venues load on open
+    const v = lst.nv!=null?lst.nv:(lst.venues||[]).filter(x=>x.visited).length, pct = Math.round(100*v/Math.max(1,lst.count||0));
+    const top = lst.ctop?[lst.ctop]:null;
     const upd = lst.updatedAt ? new Date(lst.updatedAt*1000).toLocaleDateString('en-GB',{month:'short',year:'numeric'}) : '';
     return `<a class="lt" onclick="selectList(${origIdx})">${cover||'<span class="lt-ph">📋</span>'}<div class="lt-b">${top?flagHtml(top[0]):''}
       <div class="lt-n" title="${esc(lst.name)}">${esc(lst.name)}</div><div class="lt-m">${(lst.count||0).toLocaleString('en-US')} places${upd?' · updated '+upd:''}</div>
@@ -700,6 +700,21 @@ function selectList(idx){
   selIdx = idx;
   const lst = LISTS[idx];
   if(!lst) return;
+  // venues live in their own file (list_venues_<id>.json); fetch once, then render
+  if(!lst.venues && lst.vf){
+    if(!lst._loading){
+      lst._loading = fetch(lst.vf).then(r=>{if(!r.ok) throw new Error('HTTP '+r.status); return r.json();})
+        .then(vs=>{lst.venues=vs; if(selIdx===idx) selectList(idx);})
+        .catch(()=>{lst._loading=null; lst.venues=[]; if(selIdx===idx) selectList(idx);});
+    }
+    document.getElementById('contentEl').className='content mode-detail';
+    document.getElementById('listsHero').style.display='none';
+    document.getElementById('detailEmpty').style.display='none';
+    document.getElementById('detailContent').style.display='flex';
+    document.getElementById('detailHeader').innerHTML='<button class="dh-back" onclick="showIndex()">← All lists</button><div class="dh-name">'+esc(lst.name)+'</div><div class="dh-meta"><span>Loading '+(lst.count||0)+' venues…</span></div>';
+    document.getElementById('venuesScroll').innerHTML='';
+    return;
+  }
   document.getElementById('contentEl').className='content mode-detail';
   document.getElementById('listsHero').style.display='none';
   history.replaceState(null,'','#list-'+lst.id);
@@ -1160,7 +1175,7 @@ function _renderCustomVenues(customs) {
 _applySortFilter('');
 renderListItems();
 (function(){
-  const tv=LISTS.reduce((a,l)=>a+(l.count||0),0), vv=LISTS.reduce((a,l)=>a+(l.venues||[]).filter(v=>v.visited).length,0);
+  const tv=LISTS.reduce((a,l)=>a+(l.count||0),0), vv=LISTS.reduce((a,l)=>a+(l.nv!=null?l.nv:(l.venues||[]).filter(v=>v.visited).length),0);
   document.getElementById('lhTitle').innerHTML=LISTS.length+' lists, <em>'+tv.toLocaleString('en-US')+' places</em>';
   document.getElementById('lhSub').textContent=vv.toLocaleString('en-US')+' of them already visited ('+Math.round(100*vv/Math.max(1,tv))+'%). Open a list for its map and places.';
   const m=(location.hash||'').match(/^#list-(.+)$/);

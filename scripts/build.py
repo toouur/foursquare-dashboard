@@ -1137,6 +1137,23 @@ if __name__ == "__main__":
                     "venues":   _venues_out,
                     "updatedAt": _upd_ts,
                 })
+            # Each list's venues go to their own file, fetched when the list opens; the
+            # page keeps only what the cover grid needs (visited, top country, last visit).
+            import hashlib as _hl
+            from collections import Counter as _LCounter
+            Path(args.output_dir).mkdir(parents=True, exist_ok=True)
+            for _stale in Path(args.output_dir).glob("list_venues_*.json"):
+                _stale.unlink()
+            for _l in _lists_out:
+                _vs: list[dict] = _l.pop("venues")  # type: ignore[assignment]
+                _ct = _LCounter(v.get("nc") or v.get("country") for v in _vs if (v.get("nc") or v.get("country")))
+                _l["nv"] = sum(1 for v in _vs if v.get("visited"))
+                _l["ctop"] = _ct.most_common(1)[0][0] if _ct else ""
+                _l["lts"] = max((v.get("lts") or 0 for v in _vs), default=0)
+                _vj = json.dumps(_vs, ensure_ascii=False, separators=(",", ":"))
+                _lslug = "".join(ch for ch in str(_l["id"]) if ch.isalnum()) or _hl.md5(str(_l["name"]).encode()).hexdigest()[:12]
+                (Path(args.output_dir) / f"list_venues_{_lslug}.json").write_text(_vj, encoding="utf-8")
+                _l["vf"] = f"/list_venues_{_lslug}.json?v={_hl.md5(_vj.encode()).hexdigest()[:10]}"
             _lists_data_json = json.dumps(_lists_out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
             log.info("Loaded %d lists from %s", len(_lists_out), lists_path)
         except Exception as _le:

@@ -3,7 +3,7 @@
 
 #!/usr/bin/env python3
 """Generate companions.html on every build."""
-import csv, json, logging, sys
+import csv, hashlib, json, logging, sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -144,6 +144,16 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
             log.info("companions: %r (%d shared) has no home country in "
                      "companion_countries.json — flag from shared check-ins: %s",
                      name, len(checkins), comp_data[-1][4])
+    # Each companion's shared check-ins go to their own file, fetched when the
+    # profile opens (inline, all of them were ~2.7 MB of the page).
+    out_dir = Path(out_path).parent
+    for stale in out_dir.glob('comp_ci_*.json'):
+        stale.unlink()
+    for c in comp_data:
+        cj = json.dumps(c[2], ensure_ascii=False, separators=(',', ':'))
+        key = hashlib.md5(c[0].encode('utf-8')).hexdigest()[:12]
+        (out_dir / f'comp_ci_{key}.json').write_text(cj, encoding='utf-8')
+        c[2] = f"/comp_ci_{key}.json?v={hashlib.md5(cj.encode('utf-8')).hexdigest()[:10]}"
     comp_json = json.dumps(comp_data, ensure_ascii=False, separators=(',',':'))
     # The page reads only these keys; the caller hands over the whole stats dict
     # (unique_places + venues_heatmap alone were ~4.4 MB of dead weight inline).

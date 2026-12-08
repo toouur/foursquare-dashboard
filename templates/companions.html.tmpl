@@ -333,14 +333,24 @@ const topN=(arr,key,n)=>{const m=new Map();arr.forEach(r=>{const k=key(r);if(k==
 
 // A companion opens as a profile — years, places, rhythm, trips, photos — with
 // the full searchable log one tap away (it used to be the whole page).
+// c[2] is the URL of the companion's check-ins file until the profile first opens
 function show(idx){
   cur=idx;
+  if(typeof COMP[idx][2]==='string'){
+    const c=COMP[idx], url=c[2];
+    document.getElementById('main').innerHTML='<div class="pf-eyebrow" style="padding:40px 0">Loading '+esc(c[0])+'…</div>';
+    if(!c._loading) c._loading=fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(ci=>{c[2]=ci;}).catch(()=>{c[2]=[];c._failed=url;});
+    c._loading.then(()=>{if(cur===idx)show(idx);});
+    return;
+  }
   document.querySelectorAll('.si').forEach(e=>e.classList.remove('active'));
   const el=document.getElementById('si'+idx);
   el.classList.add('active');
   el.scrollIntoView({block:'nearest',inline:'center'});
   history.replaceState(null,'','?person='+encodeURIComponent(COMP[idx][0]));
   const [name,count,all,uid]=COMP[cur];
+  if(!all.length){document.getElementById('main').innerHTML='<div class="pf-eyebrow" style="padding:40px 0">Could not load '+esc(name)+'’s check-ins — reload the page.</div>';const c=COMP[cur];if(c._failed){c[2]=c._failed;c._loading=null;c._failed=null;}return;}
   const ts=all.map(r=>r[0]), first=Math.min(...ts), last=Math.max(...ts);
   const firstRow=all.find(r=>r[0]===first), lastRow=all.find(r=>r[0]===last);
   const venueLink=r=>r[7]?`<a href="/venue.html#${esc(r[7])}">${esc(r[3]||'—')}</a>`:esc(r[3]||'—');

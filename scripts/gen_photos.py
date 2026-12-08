@@ -9,6 +9,7 @@ Called by build.py when --photos path is supplied.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
@@ -20,6 +21,9 @@ def _esc(s: str) -> str:
 
 
 PIX_PREFIX = "29447180_"   # the R2 key prefix nearly every photo shares
+
+
+FIRST_PAGE = 300   # photos inline in the page; the rest come from photos_data.json
 
 
 def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
@@ -108,8 +112,15 @@ def build_page(
               f"(run delete_checkin.py --prune-orphans to clean photos.json)")
     all_photos.sort(key=lambda p: -p["ts"])
     total = len(all_photos)
-    photos_json = json.dumps(pack_photos(all_photos, pix_dir_uri), ensure_ascii=False,
+    # The first page of photos is inline so the grid paints at once; the whole
+    # packed set is its own file (photos_data.json, cached between deploys while it
+    # does not change), fetched right after for the filters, sorting and paging.
+    _full = json.dumps(pack_photos(all_photos, pix_dir_uri), ensure_ascii=False, separators=(",", ":"))
+    _ver = hashlib.md5(_full.encode("utf-8")).hexdigest()[:10]
+    (Path(out_path).parent / "photos_data.json").write_text(_full, encoding="utf-8")
+    photos_json = json.dumps(pack_photos(all_photos[:FIRST_PAGE], pix_dir_uri), ensure_ascii=False,
                              separators=(",", ":")).replace("</", "<\\/")
+    photos_url_json = json.dumps(f"/photos_data.json?v={_ver}")
 
     # Build tip photos list
     tip_photos: list[dict] = []
@@ -386,8 +397,9 @@ function unpackPhotos(P) {{
     }};
   }});
 }}
-const PHOTOS_NEWEST = unpackPhotos({photos_json});
-const PHOTOS_OLDEST = [...PHOTOS_NEWEST].reverse();
+// the first page is inline; the full set (photos_data.json) replaces it once fetched
+let PHOTOS_NEWEST = unpackPhotos({photos_json});
+let PHOTOS_OLDEST = [...PHOTOS_NEWEST].reverse();
 const TIP_PHOTOS = {tip_photos_json};
 const COUNTRIES = COUNTRIES_PLACEHOLDER;
 const PAGE = 300;
@@ -537,14 +549,21 @@ function loadMore(){{
   document.getElementById('loadMore').style.display=loaded>=sorted.length?'none':'block';
 }}
 loadMore();
-(function(){{
+fetch({photos_url_json}).then(r=>{{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}}).then(P=>{{
+  PHOTOS_NEWEST=unpackPhotos(P); PHOTOS_OLDEST=[...PHOTOS_NEWEST].reverse();
+  if(activeCity||openCountry||sortOrder==='oldest') applyFilter();
+  else {{ sorted=PHOTOS_NEWEST; loadMore(); }}
+  photoStats();
+}}).catch(()=>{{}});
+photoStats();
+function photoStats(){{
   // distinct cities of the photos themselves (COUNTRIES only lists each country's top cities)
   const nCities=new Set(PHOTOS_NEWEST.map(p=>(p.city||'')+'|'+(p.country||'')).filter(k=>k[0]!=='|')).size;
   document.getElementById('phCountries').textContent=COUNTRIES.length+' countries';
   document.getElementById('phCities').textContent=nCities.toLocaleString('en-US')+' cities';
   const ys=PHOTOS_NEWEST.map(p=>p.ts).filter(Boolean);
   if(ys.length) document.getElementById('phYears').textContent=new Date(Math.min(...ys)*1000).getUTCFullYear()+' – '+new Date(Math.max(...ys)*1000).getUTCFullYear();
-}})();
+}}
 
 function openGallery(idx){{galMode='photos';galleryIdx=idx;showGalItem();document.getElementById('gallery').classList.add('open');}}
 function showGalItem(){{

@@ -68,7 +68,7 @@ def test_unpack_in_js_gives_back_the_objects(tmp_path):
     if not node:
         pytest.skip("node not installed — cannot run the JS side")
     src = Path(gen_photos.__file__).read_text(encoding="utf-8")
-    js = src[src.index("const _MON"):src.index("const PHOTOS_NEWEST")].replace("{{", "{").replace("}}", "}")
+    js = src[src.index("const _MON"):src.index("let PHOTOS_NEWEST")].replace("{{", "{").replace("}}", "}")
     h = tmp_path / "h.js"
     h.write_text(js + f"\nprocess.stdout.write(JSON.stringify(unpackPhotos({json.dumps(gen_photos.pack_photos(PHOTOS, PIX))})));",
                  encoding="utf-8")
