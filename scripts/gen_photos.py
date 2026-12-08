@@ -365,7 +365,7 @@ a{{color:inherit;text-decoration:none;}}
 </div>
 
 <div id="gallery" onclick="if(event.target===this)closeGallery()">
-  <img id="gallery-img" src="" alt="">
+  <img id="gallery-img" alt="">
   <button class="gal-nav" id="gal-prev" onclick="event.stopPropagation();galPrev()">&#8592;</button>
   <button class="gal-nav" id="gal-next" onclick="event.stopPropagation();galNext()">&#8594;</button>
   <button class="gal-close" onclick="closeGallery()">&#10005;</button>
