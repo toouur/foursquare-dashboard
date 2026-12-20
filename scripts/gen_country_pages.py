@@ -29,6 +29,7 @@ Output is gitignored (`country-*.html`) and shipped by the CI cp glob.
 from __future__ import annotations
 
 import json
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -415,6 +416,20 @@ def _rank_list(pairs: list[tuple[str, int]], hrefs: list[str] | None = None) -> 
     return '<div class="rank-list">' + "".join(rows) + "</div>"
 
 
+def _hood_spellings(crows: list[dict]) -> dict[str, str]:
+    """Foursquare spells one neighbourhood two ways (Râșcani 487 / Rîșcani 2, DELCO 2011):
+    î/â, cedilla/comma-below. Map every variant to the most frequent one so the table
+    and the log show a single district. Only the label changes, never a check-in."""
+    def key(h: str) -> str:
+        return unicodedata.normalize("NFC", h).lower().replace("î", "â").replace("ş", "ș").replace("ţ", "ț")
+    groups: dict[str, Counter] = defaultdict(Counter)
+    for r in crows:
+        h = (r.get("neighborhood") or "").strip()
+        if h:
+            groups[key(h)][h] += 1
+    return {v: c.most_common(1)[0][0] for c in groups.values() for v in c}
+
+
 def _ts(r: dict) -> int:
     try:
         return int(r.get("date", 0) or 0)
@@ -636,6 +651,7 @@ def _render(
     """One country-<slug>.html or city-<slug>.html page plus its log JSON."""
     is_city = kind == "city"
     tss = sorted(t for t in (_ts(r) for r in crows) if t)
+    hood_name = _hood_spellings(crows) if is_city else {}
 
     venues: Counter = Counter()
     venue_names: dict[str, str] = {}
@@ -656,7 +672,7 @@ def _render(
                 venue_links[key] = f"/venue.html#{vid}"   # gen_venue_page dossier
         pl = (r.get("neighborhood" if is_city else "city") or "").strip()
         if pl:
-            places[pl] += 1
+            places[hood_name.get(pl, pl)] += 1
         cat = (r.get("category") or "").strip()
         if cat:
             cats[cat] += 1
@@ -820,8 +836,9 @@ def _render(
         except (ValueError, OSError):
             continue
         ld = local(dt, _f(r.get("lat")), _f(r.get("lng")), (r.get("country") or "").strip())
+        place = (r.get("neighborhood" if is_city else "city") or "").strip()
         log_rows.append([ld.strftime("%Y-%m-%d %H:%M"), (r.get("venue") or "").strip(),
-                         (r.get("neighborhood" if is_city else "city") or "").strip() if hoods_ok else "",
+                         hood_name.get(place, place) if hoods_ok else "",
                          (r.get("category") or "").strip(),
                          (r.get("venue_id") or "").strip(),
                          1 if (r.get("source_app") or "") == "refurbished" else 0])

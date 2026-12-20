@@ -40,10 +40,12 @@ def companion_country(name: str, rows: list, overrides: dict) -> str:
 
 
 def trips_lite(trips) -> list:
-    """[id, name, start_ts, end_ts, cover photo key, check-ins, days, first_ts, last_ts]
-    — what the profile needs to decide which trips a companion was really on (a
-    cover from the middle of the trip). first/last are the trip's own first and last
-    check-in: a day trip must not absorb an evening spent at home on the same date."""
+    """[id, name, start_ts, end_ts, cover photo key, check-ins, days, first_ts, last_ts,
+    departure city, single-city flag] — what the profile needs to decide which trips a
+    companion was really on (a cover from the middle of the trip). first/last are the
+    trip's own first and last check-in: a day trip must not absorb an evening spent at
+    home on the same date. The departure city is where the trip's first check-in is: a
+    shared check-in THERE is a send-off, not a trip together."""
     out = []
     for t in trips or []:
         try:
@@ -54,9 +56,12 @@ def trips_lite(trips) -> list:
         cis = t.get("checkins") or []
         shots = [c["photos"][0] for c in cis if c.get("photos")]
         tss = [int(c["ts"]) for c in cis if c.get("ts")]
+        first = min((c for c in cis if c.get("ts")), key=lambda c: int(c["ts"]), default=None)
+        cities = {(c.get("city") or "").strip() for c in cis} - {""}
         out.append([t["id"], t.get("name", ""), a, b, shots[len(shots) // 2] if shots else "",
                     int(t.get("checkin_count") or 0), int(t.get("duration") or 1),
-                    min(tss) if tss else a, max(tss) if tss else b])
+                    min(tss) if tss else a, max(tss) if tss else b,
+                    ((first or {}).get("city") or "").strip(), 1 if len(cities) <= 1 else 0])
     return out
 
 

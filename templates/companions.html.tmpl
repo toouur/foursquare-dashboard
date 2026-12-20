@@ -386,16 +386,16 @@ function show(idx){
   const nCities=COMP[cur][5]??new Set(all.map(r=>r[4]?r[4]+'|'+r[5]:null).filter(Boolean)).size,
         nCtry=COMP[cur][6]??new Set(all.map(r=>r[5]).filter(Boolean)).size;
   // a trip counts as "together" as soon as the companion checked in with you during it, even
-  // once — however big the trip. Only a send-off does not count: shared check-ins that all sit
-  // on the trip's first day (the bus station) need 3+ to count; one on any LATER day is enough.
-  // Only check-ins between the trip's own first and last check-in are looked at, so a day trip
-  // does not take in the evening at home after it (Cricova, 2026-10-11: Дмитрий joined only
-  // back in Chișinău).
+  // once — however big the trip. Only a send-off does not count: a shared check-in in the
+  // trip's DEPARTURE city (t[9], where its first check-in is) is the station, not the trip.
+  // Only check-ins between the trip's own first and last check-in are looked at, so the evening
+  // at home after a day trip is out too (Cricova, 2026-10-11: Дмитрий joined only back in
+  // Chișinău). A trip that never leaves its first city has no "away" — there 3+ shared count.
   const together=TRIPS_LITE.map(t=>{
-    const f=t[7]??t[2], l=t[8]??t[3]+43200, d0=Math.floor(f/86400);
-    const inSpan=ts.filter(x=>x>=f&&x<=l);
-    return [t,inSpan.length,inSpan.filter(x=>Math.floor(x/86400)>d0).length];
-  }).filter(([t,k,later])=>later>=1||k>=3).sort((a,b)=>b[0][2]-a[0][2]);
+    const f=t[7]??t[2], l=t[8]??t[3]+43200, dep=t[9]??'';
+    const sp=all.filter(r=>r[0]>=f&&r[0]<=l);
+    return [t,sp.length,sp.filter(r=>r[4]!==dep).length];
+  }).filter(([t,k,away])=>t[10]?k>=3:away>=1).sort((a,b)=>b[0][2]-a[0][2]);
   TOGETHER=together;
   const tripsHtml=together.slice(0,6).map(tripTile).join('');
   // every shared photo goes into the lightbox; the strip shows 12 and loads more in steps of 24
