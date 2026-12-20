@@ -357,6 +357,43 @@ def run_ddl(stmt: str) -> None:
             raise
 
 
+TG_ATTEMPTS = 3
+TG_BACKOFF = (5, 20)   # seconds before the 2nd and 3rd attempt
+
+
+def send_telegram(token: str, chat: str, text: str) -> tuple[bool, str]:
+    """POST one message to the alerts chat; (ok, error detail).
+
+    A connection reset in the TLS handshake (failed 2026-12-15 15:29 UTC, the
+    first red run in ~45 days) used to escape as a traceback. Retry what
+    cannot have delivered the message: a failed connection, 429 and 5xx.
+    A read timeout is NOT retried, since Telegram may already have sent it.
+    The detail never carries the bot token (it is part of the request URL)."""
+    def redact(s: str) -> str:
+        return s.replace(token, "***") if token else s
+
+    detail = ""
+    for attempt in range(TG_ATTEMPTS):
+        if attempt:
+            time.sleep(TG_BACKOFF[min(attempt, len(TG_BACKOFF)) - 1])
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30, data={
+                "chat_id": chat, "text": _fit(text), "parse_mode": "HTML",
+                "disable_web_page_preview": "true"})
+        except requests.ConnectionError as exc:
+            detail = redact(f"connection error: {exc}")
+        except requests.RequestException as exc:
+            return False, redact(f"request error: {exc}")
+        else:
+            if r.ok:
+                return True, ""
+            detail = redact(f"{r.status_code} {r.text[:300]}")
+            if r.status_code != 429 and r.status_code < 500:
+                return False, detail
+        log.warning("Telegram sendMessage attempt %d/%d failed: %s", attempt + 1, TG_ATTEMPTS, detail)
+    return False, detail
+
+
 def _fail(msg: str) -> int:
     """Log the failure and, in GitHub Actions, raise it as an ::error annotation —
     annotations are readable through the public API without the run logs."""
@@ -404,10 +441,9 @@ def main(argv: list[str] | None = None) -> int:
     if not token or not chat:
         missing = [k for k, v in (("TELEGRAM_BOT_TOKEN", token), ("TELEGRAM_CHAT_ID", chat)) if not v]
         return _fail(f"secret(s) not set: {', '.join(missing)} — the report goes to the PRIVATE alerts chat only")
-    r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30, data={
-        "chat_id": chat, "text": _fit(text), "parse_mode": "HTML", "disable_web_page_preview": "true"})
-    if not r.ok:
-        return _fail(f"Telegram sendMessage failed: {r.status_code} {r.text[:300]}")
+    ok, detail = send_telegram(token, chat, text)
+    if not ok:
+        return _fail(f"Telegram sendMessage failed: {detail}")
     if args.ping:
         try:
             d1.query("INSERT OR REPLACE INTO sync_state (key, hash, updated_at) VALUES (?,?,?)", [PING_KEY, "", now])
