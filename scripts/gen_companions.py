@@ -77,15 +77,19 @@ def likers(likes_by_checkin, aliases=None) -> list:
 
 
 def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
-               photos_by_checkin=None, pix_url="", trips=None, likes_by_checkin=None):
+               photos_by_checkin=None, pix_url="", trips=None, likes_by_checkin=None, rows=None):
+    """`rows`: build.py's transformed rows (backfill merged, rentals pinned) — the ONE source
+    every number on the site comes from. Re-reading csv_path alone made this page's counts
+    drift from "Across the Map" (Darya 4,152 vs 4,132, 2026-12-20)."""
     TEMPLATE = Path(tmpl_path).read_text(encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).parent))
     from transform import load_mappings, apply_transforms, build_blank_city_resolver
-    rows = list(csv.DictReader(open(csv_path, encoding='utf-8')))
     mappings = load_mappings(config_dir)
-    review_csv = Path(config_dir) / "city_merge_normalized_review.csv"
-    blank_resolver = build_blank_city_resolver(review_csv)
-    rows = apply_transforms(rows, mappings, blank_city_resolver=blank_resolver)
+    if rows is None:
+        rows = list(csv.DictReader(open(csv_path, encoding='utf-8')))
+        review_csv = Path(config_dir) / "city_merge_normalized_review.csv"
+        blank_resolver = build_blank_city_resolver(review_csv)
+        rows = apply_transforms(rows, mappings, blank_city_resolver=blank_resolver)
     name_to_uid = {}
     for r in rows:
         names = [n.strip() for n in r.get('with_name','').split(',') if n.strip()]
@@ -138,8 +142,13 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
                        r.get('venue',''), r.get('city',''), r.get('country',''),
                        r.get('category',''), r.get('venue_id',''), ph[0] if ph else '',
                        ld.weekday() * 24 + ld.hour])
+        # [5] cities / [6] countries seen together — computed once here so the profile and
+        # "Across the Map" show the same figure (a city is a city+country pair)
+        n_cities = len({((r.get('city') or '').strip(), (r.get('country') or '').strip())
+                        for r in checkins if (r.get('city') or '').strip()})
+        n_ctry = len({(r.get('country') or '').strip() for r in checkins} - {''})
         comp_data.append([name, len(checkins), ci, name_to_uid.get(name, ''),
-                          companion_country(name, checkins, overrides)])
+                          companion_country(name, checkins, overrides), n_cities, n_ctry])
         if name not in overrides and len(checkins) >= 20:
             log.info("companions: %r (%d shared) has no home country in "
                      "companion_countries.json — flag from shared check-ins: %s",
