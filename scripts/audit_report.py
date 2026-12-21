@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 HINTS: list[tuple[str, str]] = [
     ("Coffee Shops", r"(?i)coffee|кофе|кофейн|кава\b|кавярн|espresso|эспрессо|roaster|обжар"),
     ("Bars, Pubs & Breweries", r"(?i)\bpub\b|\bпаб\b|пивн|brewery|пивовар|craft beer|taproom"),
-    ("Bakeries & Pastry", r"(?i)bakery|пекар|булочн|кондитерск|patisserie|pâtisserie|boulangerie"),
+    ("Bakery & Sweets", r"(?i)bakery|пекар|булочн|кондитерск|patisserie|pâtisserie|boulangerie"),
     ("Fast Food & Street Food", r"(?i)\bkfc\b|mcdonald|макдональдс|burger king|шаурм|shawarma|döner|doner"),
     ("Cafeterias", r"(?i)столов|cafeteria|canteen"),
     ("Supermarkets", r"(?i)евроопт|гиппо|hippo|соседи|виталюр|пятёрочк|lidl|aldi|kaufland|billa|carrefour|"
@@ -64,7 +64,7 @@ NAMED_AFTER = {"Plazas", "Streets & Roads", "Bridges", "Fountains", "Monuments &
                "Neighborhoods", "Public Transit", "Parks", "Gardens", "Historic Sites",
                "Water & Harbors", "Cities, Towns & Villages", "Parking", "Waterfront"}
 # Explorer groups close enough that a hint for one is satisfied by the other.
-SAME = {"Bakeries & Pastry": {"Bakery / Sweets"}, "Bars, Pubs & Breweries": {"Wine & Cocktail"}}
+SAME = {"Bars, Pubs & Breweries": {"Wine & Cocktail"}}
 
 
 def _rows(csv_path: str, backfill: str | None) -> list[dict]:

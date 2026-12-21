@@ -142,7 +142,8 @@
       "Paella Restaurant",
       "Hot Dog Joint",
       "Pilavcı",
-      "Cigkofte Place"
+      "Cigkofte Place",
+      "Waffle Shop"
     ],
     "Nightlife": [
       "Bar",
@@ -302,7 +303,8 @@
       "Confucian Temple",
       "Art Studio",
       "Comedy Club",
-      "Historic Site"
+      "Historic Site",
+      "VR Cafe"
     ],
     "Nature & Outdoors": [
       "Park",
@@ -448,7 +450,9 @@
       "Marijuana Dispensary",
       "Construction Supplies Store",
       "Carpet Store",
-      "Record Store"
+      "Record Store",
+      "Cheese Store",
+      "Kitchen Remodeler"
     ],
     "Home & Office": [
       "Home (private)",
@@ -781,20 +785,19 @@
       "Bubble Tea Shop",
       "Smoothie Shop"
     ],
-    "Bakeries & Pastry": [
+    "Bakery & Sweets": [
       "Bakery",
       "Pastry Shop",
       "Donut Shop",
       "Bagel Shop",
-      "Pie Shop"
-    ],
-    "Bakery / Sweets": [
+      "Pie Shop",
       "Ice Cream Parlor",
       "Dessert Shop",
       "Candy Store",
       "Gelato Shop",
       "Cupcake Shop",
-      "Chocolate Store"
+      "Chocolate Store",
+      "Waffle Shop"
     ],
     "Cafeterias": [
       "Corporate Cafeteria",
@@ -980,7 +983,8 @@
       "Zoo",
       "Zoo Exhibit",
       "Aquarium",
-      "Circus"
+      "Circus",
+      "VR Cafe"
     ],
     "Libraries": [
       "Library"
@@ -1121,7 +1125,8 @@
       "Flea Market",
       "Gourmet Store",
       "Christmas Market",
-      "Night Market"
+      "Night Market",
+      "Cheese Store"
     ],
     "Shopping Malls": [
       "Shopping Mall",
@@ -1149,7 +1154,8 @@
       "Carpet Store",
       "Textiles Store",
       "Garden Center",
-      "Doors and Windows Contractor"
+      "Doors and Windows Contractor",
+      "Kitchen Remodeler"
     ],
     "Electronics & Phones": [
       "Electronics Store",
