@@ -1030,7 +1030,7 @@ html.js .mo:not(.in){{opacity:0;transform:translateY(40px);}}
 
 {year_nav}
 
-<div class="lb" id="lb" onclick="this.classList.remove('open')"><img id="lbImg" src="" alt=""></div>
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><img id="lbImg" alt=""></div>
 
 <nav class="side-nav" aria-label="Page shortcuts">
   <a href="index.html"><span class="sn-icon">🏠</span><span class="sn-lbl">HOME</span></a>

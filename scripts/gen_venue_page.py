@@ -134,7 +134,7 @@ details[open] .yr-arrow{{transform:rotate(90deg);}}
 <a class="crumb" href="/index.html">← dashboard</a>
 <div class="wrap" id="app"></div>
 <div id="gallery" onclick="if(event.target===this)galClose()">
-  <img id="gal-img" src="" alt="">
+  <img id="gal-img" alt="">
   <button class="gal-nav" id="gal-prev" aria-label="Previous" onclick="event.stopPropagation();galStep(-1)">&#8592;</button>
   <button class="gal-nav" id="gal-next" aria-label="Next" onclick="event.stopPropagation();galStep(1)">&#8594;</button>
   <button class="gal-close" aria-label="Close" onclick="galClose()">&#10005;</button>
