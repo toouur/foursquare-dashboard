@@ -424,6 +424,10 @@ def apply_transforms(
         vcat = venue_category_fixes.get(row.get("venue_id", "").strip())
         if vcat:
             row["category_as"] = vcat
+            # A venue Foursquare deleted keeps check-ins with NO category at all and can
+            # no longer be edited there: then the pin is also the category shown.
+            if not (row.get("category") or "").strip():
+                row["category"] = vcat
 
         # Per-venue override (venue_fixes.json) — HIGHEST priority. A single
         # venue_id entry pins city/country for every check-in at that venue,

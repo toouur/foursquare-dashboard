@@ -341,6 +341,12 @@ class TestVenueCategoryFixes:
         assert group_category(rows[0]) == "Supermarket"             # counted with the supermarkets
         assert group_category(rows[1]) == "Department Store"
 
+    def test_pin_fills_the_shown_category_of_a_deleted_venue(self):
+        # Foursquare deleted the venue: no category left, nothing to edit there
+        rows = [{"date": "1", "venue_id": "gone", "category": "", "city": "Terekhovka", "country": "Belarus"}]
+        apply_transforms(rows, {"venue_category_fixes": {"gone": "Border Crossing"}})
+        assert rows[0]["category"] == "Border Crossing"
+
     def test_apartment_abroad_groups_as_lodging_home_countries_stay_home(self):
         from transform import group_category, home_countries, pin_rentals
         day = 86400
