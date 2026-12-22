@@ -130,6 +130,12 @@ D1_BIND_CHUNK = 90
 #: Check-in ids whose companions companion_aliases.json rewrote (filled while the
 #: CSV is parsed); the companion reconcile patches them in D1 like a companion fix.
 _ALIASED_IDS: set = set()
+# check-ins whose empty category was filled from venue_category_fixes (transform.CATEGORY_FILLED_KEY)
+_CATFILL_IDS: set = set()
+# Orphan-venue prune safety cap: at most this share of the venues table (or this
+# many, whichever is larger) in one run; more means the CSV is incomplete.
+ORPHAN_PRUNE_MAX_SHARE = 0.02
+ORPHAN_PRUNE_MIN_CAP = 200
 
 SQL_TIPS = (
     "INSERT OR REPLACE INTO tips "
@@ -189,6 +195,8 @@ def parse_checkins(csv_path: str, config_dir: str | None = None, city_review: st
         raw_rows = _transform.apply_transforms(raw_rows, mappings, blank_city_resolver=resolver)
         _ALIASED_IDS.update(_str(r.get("checkin_id")) for r in raw_rows
                             if r.get(_transform.COMPANION_ALIASED_KEY))
+        _CATFILL_IDS.update(_str(r.get("checkin_id")) for r in raw_rows
+                            if r.get(_transform.CATEGORY_FILLED_KEY))
     for row in raw_rows:
         cid = _str(row.get("checkin_id"))
         if not cid:
@@ -704,12 +712,19 @@ def main() -> None:
             counts_before[tbl] = 0
     print(f"D1 sync: counts before = {counts_before} (checkins counted below)", flush=True)
 
+    prune_refused = False   # set when the orphan-venue prune hit its safety cap
     # Parse CSV (always needed) — apply full transform pipeline so D1 gets resolved cities/countries
     _cfg = args.config_dir if args.config_dir else None
     _rev = args.city_review if args.config_dir else None
     all_checkin_rows, venue_meta = parse_checkins(args.csv, config_dir=_cfg, city_review=_rev,
                                                    backfill_path=args.backfill)
     visited_vids = {r[2] for r in all_checkin_rows if r[2]}  # index 2 = venue_id
+    # A CSV that parses to (almost) nothing is a broken file, not an empty history:
+    # without check-ins every venue reads as an orphan and the companions table is
+    # rebuilt empty. That is exactly what a 17-column checkins.csv with no
+    # checkin_id did on 2026-12-22 (venues 34,410 -> 372). Stop before any write.
+    if not all_checkin_rows:
+        sys.exit(f"D1 sync: ABORT — {args.csv} gave 0 check-ins (no checkin_id column?); nothing written")
 
     if args.fix_city_country:
         # UPDATE every D1 row whose city / country / city_inferred differs from what
@@ -855,6 +870,27 @@ def main() -> None:
         print(f"  companion-fixes: {len(cfix_ids)} override(s) incl. {len(_ALIASED_IDS)} aliased, "
               f"{len(cf_stmts)} UPDATE(s) applied"
               + (f", {missing} id(s) not in this CSV" if missing > 0 else ""), flush=True)
+
+    # ── Categories of check-ins at venues Foursquare deleted ────────────────────
+    # Their rows carry no category at all; venue_category_fixes.json gives them one
+    # (transform fills `category` and marks the row). The check-in sync is append-only,
+    # so a row already in D1 would keep the empty category forever: reconcile it like
+    # the companion fixes above — a SELECT over a handful of ids, UPDATE only on drift.
+    if _CATFILL_IDS:
+        csv_cat = {row[0]: row[12] for row in all_checkin_rows if row[0] in _CATFILL_IDS}
+        cat_ids = sorted(csv_cat)
+        d1_cat: dict = {}
+        for i in range(0, len(cat_ids), D1_BIND_CHUNK):
+            id_chunk = cat_ids[i:i + D1_BIND_CHUNK]
+            ph = ",".join("?" * len(id_chunk))
+            for r in (d1.query(f"SELECT id,category FROM checkins WHERE id IN ({ph})", id_chunk) or []):
+                d1_cat[r["id"]] = r.get("category")
+        cat_stmts = [f"UPDATE checkins SET category={d1._sql_val(c)} WHERE id={d1._sql_val(cid)}"
+                     for cid, c in csv_cat.items() if cid in d1_cat and d1_cat[cid] != c]
+        for i in range(0, len(cat_stmts), 50):
+            d1._raw_with_retry("; ".join(cat_stmts[i:i + 50]))
+        print(f"  category-fills: {len(csv_cat)} check-in(s) at deleted venues, "
+              f"{len(cat_stmts)} UPDATE(s) applied", flush=True)
 
     # Per-table FTS dirtiness. `changed` is the coarse CI-facing "something
     # happened" signal (it drives the CHANGED= line workflows read) but it is the
@@ -1167,6 +1203,14 @@ def main() -> None:
         # them on 2026-11-16. Protect the venues of the sibling backfill.csv.
         protected = set() if args.backfill else _sibling_backfill_venue_ids(args.csv)
         orphan_ids = sorted(existing_venue_ids - meta_ids - protected) if census else []
+        # A real orphan is a venue whose last check-in was deleted or merged away: a
+        # handful a month. Thousands at once mean the input is wrong — refuse.
+        orphan_cap = max(ORPHAN_PRUNE_MIN_CAP, int(len(existing_venue_ids) * ORPHAN_PRUNE_MAX_SHARE))
+        if len(orphan_ids) > orphan_cap:
+            print(f"D1 sync: ERROR — {len(orphan_ids)} venue(s) look orphaned (cap {orphan_cap}); "
+                  f"the check-in input is probably incomplete — NOT pruning", flush=True)
+            prune_refused = True
+            orphan_ids = []
         if census:
             venue_count_after += len((existing_venue_ids & protected) - meta_ids)
         if orphan_ids:
@@ -1654,6 +1698,8 @@ def main() -> None:
     print(f"CHANGED={'true' if changed else 'false'}", flush=True)
     print(d1.usage_summary(), flush=True)
     print("D1 sync: done", flush=True)
+    if prune_refused:
+        sys.exit("D1 sync: orphan prune refused (safety cap) — check the check-in input")
 
 
 if __name__ == "__main__":

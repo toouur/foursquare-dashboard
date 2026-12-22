@@ -593,3 +593,56 @@ def test_surplus_copies_counts_only_listed_ids():
     d1 = {"a": 2, "b": 3, "c": 1, "gone": 4}
     # b: one CSV row, three D1 copies; gone: not in the CSV -> deletion, not ours
     assert sync_to_d1.surplus_copies(src, d1) == {"b": 2}
+
+
+def test_category_filled_from_config_reaches_old_d1_rows(env):
+    """A venue Foursquare deleted leaves its check-ins with NO category; its
+    venue_category_fixes pin fills the shown category (transform), and because
+    the check-in sync is append-only, a row already in D1 is reconciled by id."""
+    rows = [dict(r, category="") if r["checkin_id"] == "c3" else r for r in BASE_ROWS]
+    csv_path = env.tmp_path / "checkins.csv"
+    _write_csv(csv_path, rows)
+    _run(env, csv_path)                                   # no config: D1 gets the empty category
+    assert env.fake.query("SELECT category FROM checkins WHERE id='c3'")[0]["category"] in ("", None)
+
+    cfg = env.tmp_path / "cfg"
+    cfg.mkdir()
+    (cfg / "venue_category_fixes.json").write_text(
+        json.dumps({"vB": {"category": "Border Crossing"}}), encoding="utf-8")
+    env.monkeypatch.setattr(sync_to_d1, "_CATFILL_IDS", set())
+    argv = ["sync_to_d1.py", "--csv", str(csv_path), "--tips", str(env.tips),
+            "--config-dir", str(cfg), "--token", "test"]
+    env.monkeypatch.setattr(sys, "argv", argv)
+    sync_to_d1.main()
+    assert env.fake.query("SELECT category FROM checkins WHERE id='c3'")[0]["category"] == "Border Crossing"
+    # a check-in that HAD a category keeps it (the pin only fills an empty one)
+    assert env.fake.query("SELECT category FROM checkins WHERE id='c1'")[0]["category"] == "Café"
+
+
+def test_csv_without_checkin_ids_aborts_before_any_write(env):
+    """2026-12-22: refresh_venue.py wrote checkins.csv back with 17 columns and no
+    checkin_id; every row parsed as invalid and the census pruned 34,038 venues."""
+    _sync_base(env)
+    broken = env.tmp_path / "broken.csv"
+    with open(broken, "w", encoding="utf-8", newline="") as fh:
+        cols = [c for c in CSV_COLS if c != "checkin_id"]
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(BASE_ROWS)
+    env.fake.conn.execute("DELETE FROM sync_state WHERE key = 'daily_counts'")   # force a census
+    env.fake.conn.commit()
+    with pytest.raises(SystemExit):
+        _run(env, broken)
+    assert env.fake.ids("venues") == {"vA", "vB", "vC"}
+
+
+def test_mass_orphan_prune_is_refused(env, monkeypatch):
+    """Thousands of 'orphans' at once mean the input is incomplete — keep the venues."""
+    csv_path = _sync_base(env)
+    monkeypatch.setattr(sync_to_d1, "ORPHAN_PRUNE_MIN_CAP", 1)
+    _write_csv(csv_path, [r for r in BASE_ROWS if r["venue_id"] == "vA"])    # vB, vC vanish
+    env.fake.conn.execute("DELETE FROM sync_state WHERE key = 'daily_counts'")
+    env.fake.conn.commit()
+    with pytest.raises(SystemExit):
+        _run(env, csv_path)
+    assert env.fake.ids("venues") == {"vA", "vB", "vC"}

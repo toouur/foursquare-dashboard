@@ -230,6 +230,9 @@ def remove_companions(row: dict, ids: str) -> None:
 #: Row key set by apply_transforms on a check-in whose companions an alias rewrote,
 #: so sync_to_d1.py can reconcile exactly those rows in D1.
 COMPANION_ALIASED_KEY = "_companion_aliased"
+# set on a row whose EMPTY category (a venue Foursquare deleted) was filled by its
+# venue_category_fixes pin; sync_to_d1 reconciles those rows' category in D1
+CATEGORY_FILLED_KEY = "_category_filled"
 
 
 def merge_companion_aliases(row: dict, aliases: dict) -> bool:
@@ -428,6 +431,7 @@ def apply_transforms(
             # no longer be edited there: then the pin is also the category shown.
             if not (row.get("category") or "").strip():
                 row["category"] = vcat
+                row[CATEGORY_FILLED_KEY] = "1"
 
         # Per-venue override (venue_fixes.json) — HIGHEST priority. A single
         # venue_id entry pins city/country for every check-in at that venue,

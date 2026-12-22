@@ -54,6 +54,7 @@ import csv
 import json
 import logging
 import os
+import sys
 from pathlib import Path
 
 import requests
@@ -64,11 +65,10 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 CHECKINS_API = "https://api.foursquare.com/v2/users/self/checkins"
 API_V = "20231201"
 
-FIELDS = [
-    "date", "venue", "venue_id", "venue_url", "city", "state", "country",
-    "neighborhood", "lat", "lng", "address", "category", "shout",
-    "source_app", "source_url", "with_name", "with_id",
-]
+# The CSV is written back with ITS OWN header (whatever columns the file has).
+# A fixed 17-column list here once dropped created_by/overlaps/city_inferred/
+# checkin_id from the whole file (2026-12-22): with no checkin_id every row read
+# as invalid, and the D1 sync that followed pruned every venue as an orphan.
 
 
 def resolve_token(cli_token: str | None) -> str:
@@ -164,7 +164,11 @@ def main() -> None:
 
     # ── Load CSV ─────────────────────────────────────────────────────────────
     with open(csv_path, encoding="utf-8", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+        reader = csv.DictReader(fh)
+        rows = list(reader)
+        fieldnames = list(reader.fieldnames or [])
+    if "checkin_id" not in fieldnames:
+        sys.exit(f"ERROR: {csv_path} has no checkin_id column — refusing to touch it")
 
     matching = [r for r in rows if r.get("venue_id", "").strip() == old_venue_id]
     if not matching:
@@ -242,7 +246,7 @@ def main() -> None:
     else:
         # ── Write updated CSV ─────────────────────────────────────────────────
         with open(csv_path, "w", encoding="utf-8", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
+            writer = csv.DictWriter(fh, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(rows)
         log.info("Saved %s (%d total rows, %d updated).", csv_path, len(rows), changed)
