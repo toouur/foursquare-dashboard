@@ -1,7 +1,7 @@
 -- BUG-015 cleanup: drop the false "venue deleted" audit rows.
 --
 -- On 2026-12-22 a refresh-venue run synced a checkins.csv that had lost its
--- checkin_id column; the census saw 0 check-ins and pruned 14,958 venues as
+-- checkin_id column, the census saw 0 check-ins and pruned 14,958 venues as
 -- orphans, logging one venue_changes row each (field='venue', action='deleted').
 -- Those venues were never deleted on Foursquare and are re-inserted by the next
 -- census, so the audit rows are false. They were all written by that one run,
