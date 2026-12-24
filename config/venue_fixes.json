@@ -16,9 +16,9 @@
     "city": "Terespol",
     "country": "Poland"
   },
-  "_comment_by_ru_m1": "BY<->RU crossing on the M1/E30 ('Граница Беларусь — Россия', raw city 'РФ / РБ'). Venue pin lat 54.691 lng 31.010 is ~5 km west of the border line (~31.08), i.e. physically in Belarus (Dubrowna district) — matches Foursquare country=Belarus. Replaces 18 per-ts 'Vitebsk Region' city_fixes entries and kills the 'Smolensk Region' fallback from city_merge for unfixed rows.",
+  "_comment_by_ru_m1": "BY<->RU crossing on the M1/E30 ('Граница Беларусь — Россия', raw city 'РФ / РБ'). Country=Belarus as in Foursquare; since 2026-12-24 the city is the nearest Belarusian village, Sentsyury (owner's decision: no region labels on the road; it was 'Vitebsk Region'). Replaces 18 per-ts city_fixes entries and kills the 'Smolensk Region' fallback from city_merge for unfixed rows.",
   "4e2309a7ae6015b212b5d705": {
-    "city": "Vitebsk Region",
+    "city": "Sentsyury",
     "country": "Belarus"
   },
   "_comment_medininkai": "Medininkai (LT) <-> Kamenny Log (BY) crossing on the Vilnius–Minsk road. Both venues sit at the Lithuanian post (lng 25.69–25.70, west of the line): 'Lithuania - Belarus Border Crossing' had raw city 'Vilniaus Rajonas' (district, too coarse), 'Пункт пропуска \"Медининкай\"' had blank city. Both -> Medininkai so the post groups as one place; the BY side is the separate 'Каменный Лог' venue (resolves to Muravyovka, Belarus).",
@@ -185,7 +185,7 @@
     "_note": "city review 2026-11-13: coffee shop in downtown Alexandria, was Cairo"
   },
   "4f879f0ce5e83a6f7656d284": {
-    "city": "Almaty Region",
+    "city": "Aksay",
     "country": "Kazakhstan",
     "_note": "city review 2026-11-13: Sharyn Canyon, 170 km from Almaty"
   },
@@ -772,7 +772,7 @@
     "_note": "Orhei National Park"
   },
   "4f0fb868e4b0fd294cac7594": {
-    "city": "Odesa Region",
+    "city": "Odesa",
     "country": "Ukraine",
     "_note": "Два Столба"
   },
@@ -1442,5 +1442,34 @@
   "64bab1ecbeeca7588d48071e": {"city": "Miory", "country": "Belarus", "_note": "Дева Мария (was Yaznenski, a rural council; the point is in the town)"},
   "64bacecaa55f60553edf8449": {"city": "Miory", "country": "Belarus", "_note": "Памятник Воинам-Интернационалистам (was Yaznenski)"},
   "64baac1af1bb5151f53f6a3d": {"city": "Miory", "country": "Belarus", "_note": "Площадь Павших Борцов (was Yaznenski)"},
-  "64bacd6d6d8ffe5522bde247": {"city": "Miory", "country": "Belarus", "_note": "Улица Ленина (was Yaznenski)"}
+  "64bacd6d6d8ffe5522bde247": {"city": "Miory", "country": "Belarus", "_note": "Улица Ленина (was Yaznenski)"},
+  "4f6dc6e0e4b09e7354e09c70": {"city": "Aksakawshchyna", "country": "Belarus", "_note": "Аксаковщина (was Minsk District)"},
+  "4fbb63c4e4b04df08f1a3088": {"city": "Tarasava", "country": "Belarus", "_note": "Тарасово (was Minsk District)"},
+  "4fc8f00ce4b048cbd2783464": {"city": "Krasnaje", "country": "Belarus", "_note": "Ж/д станция Уша (was Minsk District)"},
+  "58c2d9f2424f93048175c89f": {"city": "Šumskas", "country": "Lithuania", "_note": "Šumskas pasieno punktas (was Vilniaus Rajonas)"},
+  "4c94bb9ff7cfa1cd7d42b615": {"city": "Šumskas", "country": "Lithuania", "_note": "Šumskas (was Vilniaus Rajonas)"},
+  "4ea274b6490102dac29ec297": {"city": "Kalveliai", "country": "Lithuania", "_note": "Kalveliai (was Vilniaus Rajonas)"},
+  "51b33297498e73413880c310": {"city": "Bahushova", "country": "Belarus", "_note": "Богушево (was Minsk District)"},
+  "4e8ca3ae2c5b6d0b18dfe6c1": {"city": "Gonoles", "country": "Belarus", "_note": "СОК «Юность» (was Minsk District)"},
+  "501afc575d245a821502e4ce": {"city": "Zyuzki", "country": "Russia", "_note": "АЗС BP & Wild Bean Café (was Krasny District)"},
+  "56c9d921cd10f93f490b02c2": {"city": "Sentsyury", "country": "Belarus", "_note": "трасса М1 (was Vitebsk Region)"},
+  "50f5492f29a6f478babcf2f8": {"city": "Vettsy", "country": "Russia", "_note": "АЗС BP & Wild Bean Cafe (was Smolensk Region)"},
+  "5219f75411d2a62f0052b1da": {"city": "Ostashkovo", "country": "Russia", "_note": "Трасса М-1 «Беларусь» (was Smolensk Region)"},
+  "501afc575d245a821502e4cd": {"city": "Zyuzki", "country": "Russia", "_note": "АЗС BP & Wild Bean Café (was Krasny District)"},
+  "50d015e0e4b05d30a5ba0dba": {"city": "Mastsishcha", "country": "Belarus", "_note": "АЗС А-100 № 22 (was Minsk Region)"},
+  "4d3abec1cc48224b4e18404f": {"city": "Buda", "country": "Russia", "_note": "Пункт пограничного контроля РФ (was Smolensk Region)"},
+  "50151d2de4b07c3cf33da07c": {"city": "Saty", "country": "Kazakhstan", "_note": "Кольсайские озёра (Көлсай көлдері) (was Almaty Region)"},
+  "5f09df9f5977a92913bfa0b9": {"city": "Saty", "country": "Kazakhstan", "_note": "Кольсай-1 (Нижний) (was Almaty Region)"},
+  "62b1a1facc76256e786739ff": {"city": "Zhylysay", "country": "Kazakhstan", "_note": "Black Canyon (was Almaty Region)"},
+  "51da55da498e36927662f69a": {"city": "Shonzhy", "country": "Kazakhstan", "_note": "Река Чарын (was Almaty Region)"},
+  "62b1c184f6e7512be8b7a961": {"city": "Aksay", "country": "Kazakhstan", "_note": "Смотровые На Чарынском Каньоне (was Almaty Region)"},
+  "610a4c1ec1fbe87979261dc9": {"city": "Aksay", "country": "Kazakhstan", "_note": "Чарынский Государственный Национальный Природный Парк (was Almaty Region)"},
+  "4d3abfe1cc48224baf22404f": {"city": "Sentsyury", "country": "Belarus", "_note": "Пункт пограничного контроля РБ (was Vitebsk Region)"},
+  "4bff4a51e584c928cc106e25": {"city": "Popovka", "country": "Russia", "_note": "ДПС (was Smolensk Region)"},
+  "64840d4262468b5cbcca3f69": {"city": "Vettsy", "country": "Russia", "_note": "Роснефть Зерно (was Smolensk Region)"},
+  "64fe5f8b66335a30510851fc": {"city": "Zyuzki", "country": "Russia", "_note": "Роснефть (was Smolensk Region)"},
+  "578a0293498e6cad289f99e6": {"city": "Vishnyowka", "country": "Belarus", "_note": "Минская кольцевая автодорога 2 (МКАД-2) (was Minsk District)"},
+  "5edb765579f44f0008d8f64d": {"city": "Artyomki", "country": "Russia", "_note": "Минское Шоссе (was Smolensk Region)"},
+  "4e7c76c6aeb7527f4d1bc2f6": {"city": "Pskov", "country": "Russia", "_note": "ТНК (was Pskov Region)"},
+  "50821ed3e4b0be59d57dcf81": {"city": "Kamennaya Gora", "country": "Russia", "_note": "АЗС Роснефть (was Smolensk Region)"}
 }

@@ -1,6 +1,8 @@
 {
   "_comment": "\"City|Country\" -> ISO 3166-2 code for the regions card (explore.regions), when Nominatim's code at the city's median point is wrong or missing: border gateways whose point sits across the line, cities with no ISO code at the queried zoom, Malta's councils Nominatim left blank. null = never count. Checked by hand 2026-11-09.",
   "Vitebsk Region|Belarus": "BY-VI",
+  "Sentsyury|Belarus": "BY-VI",
+  "Buda|Russia": "RU-SMO",
   "Medininkai|Lithuania": "LT-VL",
   "Ungheni|Romania": "RO-IS",
   "Mohyliv-Podilskyy|Ukraine": "UA-05",
