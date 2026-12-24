@@ -1000,5 +1000,60 @@
     "city": "Senitsa",
     "country": "Belarus",
     "_note": "Юбилейный: blank city in Swarm, the guess took Shchomyslitsa; owner chose Senitsa (2026-12-24)"
+  },
+  "4ec4de0182313b6730131a57": {
+    "city": "Senitsa",
+    "country": "Belarus",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Machulishchy (2026-12-24)"
+  },
+  "4d235193f7a9a143a453479f": {
+    "city": "Raubichi",
+    "country": "Belarus",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Minsk (2026-12-24)"
+  },
+  "4f6b57dee4b0816c355cc558": {
+    "city": "Würenlos",
+    "country": "Switzerland",
+    "_note": "check-in at the village itself; Swarm says Baden (2026-12-24)"
+  },
+  "5335e4d0498eb0fb42374862": {
+    "city": "Killwangen",
+    "country": "Switzerland",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Würenlos (2026-12-24)"
+  },
+  "5232c6f511d2d4a9fb153f13": {
+    "city": "Twann",
+    "country": "Switzerland",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Biel/Bienne (2026-12-24)"
+  },
+  "4c99b75c80958cfa2eae3cd4": {
+    "city": "Poiana Brașov",
+    "country": "Romania",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Brașov (2026-12-24)"
+  },
+  "4be50ef8910020a1149ed214": {
+    "city": "Birkirkara",
+    "country": "Malta",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Balzan (2026-12-24)"
+  },
+  "4d3355ca8c42a1cd3b14f15d": {
+    "city": "Paola",
+    "country": "Malta",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Cospicua (2026-12-24)"
+  },
+  "4e0cb7ca483b3608f10b5e53": {
+    "city": "Pietà",
+    "country": "Malta",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Imsida (2026-12-24)"
+  },
+  "4c82dd6f74d7b60c16f984d8": {
+    "city": "Rabat",
+    "country": "Malta",
+    "_note": "check-in at the town itself; blank city in Swarm, the guess took Mdina (2026-12-24)"
+  },
+  "514b822de4b04d63a8cbf1bb": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "А100 on the Р-1 just outside Minsk (address: Щомыслицкий с/с); the owner counts it as Minsk (2026-12-24)"
   }
 }
