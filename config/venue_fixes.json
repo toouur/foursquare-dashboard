@@ -980,5 +980,25 @@
     "city": "Cricova",
     "country": "Moldova",
     "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Vatra) (2026-12-24)"
+  },
+  "5b530cb9492814002c8276a2": {
+    "city": "Chișinău",
+    "country": "Moldova",
+    "_note": "Rutiera Chișinău - Comrat: blank city in Swarm, the guess took Ialoveni, the check-in is at the Chișinău bus station (2026-12-24)"
+  },
+  "5cdef3a9de3bbf002c29a62b": {
+    "city": "Chișinău",
+    "country": "Moldova",
+    "_note": "Autobuzul Chișinău > Sibiu: blank city in Swarm, the guess took Ialoveni, the check-in is at the Chișinău bus station (2026-12-24)"
+  },
+  "6acb8af4d8178125c1a966ad": {
+    "city": "Cricova",
+    "country": "Moldova",
+    "_note": "Arcul Cricova: blank city in Swarm, the guess took Vatra; owner chose Cricova (2026-12-24)"
+  },
+  "4f4fa438e4b0db329855d9ee": {
+    "city": "Senitsa",
+    "country": "Belarus",
+    "_note": "Юбилейный: blank city in Swarm, the guess took Shchomyslitsa; owner chose Senitsa (2026-12-24)"
   }
 }
