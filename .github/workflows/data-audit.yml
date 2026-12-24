@@ -42,6 +42,29 @@ jobs:
           python-version: "3.14"
           cache: pip
       - run: pip install -r requirements.txt
+      # Code drift between the two dashboards: a change made on one side only
+      # (scripts/sync_shared.py; deliberate differences: config/shared_diffs.json).
+      - uses: actions/checkout@v7
+        with:
+          repository: darya-shvvv/swarm-journal
+          path: other-dashboard
+          fetch-depth: 1
+      - name: Shared code drift
+        env:
+          TG_TOKEN: ${{ inputs.dry_run && '' || secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if ! python scripts/sync_shared.py --other other-dashboard --check > drift.txt; then
+            { echo '### Shared code drift'; echo '```'; cat drift.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+              curl -fsS "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+                --data-urlencode chat_id="${TG_CHAT}" \
+                --data-urlencode text="⚠️ Код двух дашбордов разошёлся:
+          $(head -c 3000 drift.txt)" > /dev/null
+            fi
+          fi
+          rm -f drift.txt
+
       - name: Audit
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

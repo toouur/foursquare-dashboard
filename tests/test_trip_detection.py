@@ -536,3 +536,14 @@ class TestDepartureThroughInferredCity:
     def test_frozen_era_keeps_the_old_stop(self):
         trips = detect_trips(self._rows(), min_checkins=5, home_eras=FROZEN_ERA)
         assert trips[-1]["checkins"][0]["city"] != "Minsk"
+
+
+def test_home_city_pin_from_the_bus_is_not_the_arrival():
+    """"Back in Minsk" posted on the road, the bus station 17 minutes later: the
+    trip ends at the station."""
+    rows = [home(T0)] + [away(T0 + (i + 1) * HOUR) for i in range(6)]
+    rows.append(home(T0 + 8 * HOUR, category="City", venue="Minsk", venue_id="c" * 24))
+    rows.append(home(T0 + 8 * HOUR + 1000, category="Bus Station", venue="Central bus station",
+                     venue_id="s" * 24))
+    trips = detect_trips(rows, min_checkins=5, home_eras=FROZEN_ERA)
+    assert trips[0]["checkins"][-1]["category"] == "Bus Station"

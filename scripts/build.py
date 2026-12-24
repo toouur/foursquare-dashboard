@@ -1972,6 +1972,14 @@ try {
         except Exception as _tae:
             _pass_failed("gen_travel_atlas", _tae)
 
+    # ── Every counter shown twice, recounted from the rows (check_consistency.py) ─
+    # Reads the finished pages, writes consistency.json; never stops the build.
+    try:
+        import check_consistency as _cons
+        _cons.run(args.output_dir, rows, _photos_by_checkin, config_dir)
+    except Exception as _cce:
+        _pass_failed("check_consistency", _cce)
+
     _rc = report_pass_failures(args.allow_partial)
     if _rc:
         sys.exit(_rc)

@@ -646,3 +646,11 @@ def test_mass_orphan_prune_is_refused(env, monkeypatch):
     with pytest.raises(SystemExit):
         _run(env, csv_path)
     assert env.fake.ids("venues") == {"vA", "vB", "vC"}
+
+
+def test_tip_and_venue_diff_take_the_place_the_site_shows():
+    from d1_normalize import normalize_place
+    seen = {"v1": {"city": "Minsk", "country": "Belarus"}}
+    assert normalize_place("v1", "Минск", "Беларусь", seen) == ("Minsk", "Belarus")
+    assert normalize_place("v2", "Минск", "Беларусь", seen) == ("Minsk", "Belarus")   # string rules
+    assert normalize_place("v3", None, None, seen) == (None, None)

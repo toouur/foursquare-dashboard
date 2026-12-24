@@ -188,6 +188,29 @@ def build_blank_city_resolver(review_csv_path: str | Path):
 
         return best_city if best_dist <= MAX_DIST_KM else None
 
+    def centroid_with_dist(row: dict):
+        """(city, km) of the nearest review-CSV centroid in the row's country."""
+        try:
+            lat, lng = float(row["lat"]), float(row["lng"])
+        except (ValueError, TypeError, KeyError):
+            return None, float("inf")
+        best = (None, float("inf"))
+        for clat, clng, ccity in centroids.get(row.get("country", ""), []):
+            d = _haversine(lat, lng, clat, clng)
+            if d < best[1]:
+                best = (ccity, d)
+        return best
+
+    def by_ts(row: dict) -> str | None:
+        ts = row.get("date", "").strip()
+        return ts_map.get(ts) if ts else None
+
+    # The "neighbours" fill (settings.yaml blank_city_fill) uses the passes one by
+    # one: the reviewed exact-ts match first, the loose 90 km centroid only after
+    # this dataset's own neighbours.
+    resolve.by_ts = by_ts                       # type: ignore[attr-defined]
+    resolve.by_centroid = lambda row: resolve({**row, "date": ""})  # type: ignore[attr-defined]
+    resolve.centroid_with_dist = centroid_with_dist                 # type: ignore[attr-defined]
     return resolve
 
 
@@ -292,6 +315,11 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
     venue_category_fixes = _load_file("venue_category_fixes.json")  # per-venue_id category overrides
     city_merge    = _load_file("city_merge.yaml")
     cats_raw      = _load_file("categories.json")
+    # Raw local-language country spellings -> canonical English name.
+    country_aliases = {k: v for k, v in _load_file("country_aliases.json").items()
+                       if not k.startswith("_")}
+    settings_path = config_dir / "settings.yaml"
+    settings = (yaml.safe_load(settings_path.read_text(encoding="utf-8")) or {}) if settings_path.exists() else {}
 
     return {
         "country_fixes":   country_fixes,
@@ -306,9 +334,184 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
         "venue_category_fixes": {k: (v.get("category") if isinstance(v, dict) else v)
                                  for k, v in venue_category_fixes.items() if not k.startswith("_")},
         "city_merge":      city_merge,
+        "country_aliases": country_aliases,
+        # how a blank city is filled: "review" (default) or "neighbours", see apply_transforms
+        "blank_city_fill": settings.get("blank_city_fill") or "review",
         "category_groups": cats_raw.get("category_groups", {}),
         "explorer_groups": cats_raw.get("explorer_groups", {}),
     }
+
+
+# ── Blank cities from the dataset's own neighbours ─────────────────────────────
+
+NEIGHBOUR_MAX_KM = 8.0          # same scale as upstream's blank-fix radii (5.5 / 8 km)
+NEIGHBOUR_MAX_GAP_S = 6 * 3600
+VOTE_KM = 1.0                  # majority vote among own check-ins this close
+# Foursquare "country" venues ("Russia (Россия)", "Türkiye") sit at the capital or
+# the country centroid, so their coordinates say nothing about where you were.
+PIN_CATEGORIES = {"Country"}
+OUTLIER_GAP_S = 60 * 60        # mis-pinned venue check: neighbours within an hour,
+OUTLIER_NEIGHBOURS_KM = 3.0     # next to each other,
+OUTLIER_AWAY_KM = 5.0           # while the venue point is this far from both
+
+
+def _fill_blank_from_neighbours(rows: list[dict], by_centroid=None, city_merge=None,
+                                centroid_with_dist=None) -> int:
+    """
+    Fill the cities still blank after city_fixes / city_merge / the reviewed
+    exact-ts match, most precise source first:
+
+      1. country-level pins (category Country): coordinates are fake, so take the
+         city of the nearest-in-time check-in in the same country (previous one
+         first — the arrival point, usually the border — else the next one),
+         within NEIGHBOUR_MAX_GAP_S;
+      2. the nearest geotagged check-in of this dataset in the same country,
+         within NEIGHBOUR_MAX_KM (Zelva bus station → Zel'va, not Slonim) —
+         unless a reviewed small-town centroid is even closer (a Pushkin park
+         stays Pushkin even with a "Saint Petersburg"-tagged point 3 km away);
+      3. previous and next check-ins agree on the city (same country, ≤ 6 h);
+      4. last resort: the review-CSV centroid within 90 km (the old behaviour).
+    """
+    city_merge = city_merge or {}
+
+    def _ll(r):
+        try:
+            return float(r.get("lat") or ""), float(r.get("lng") or "")
+        except ValueError:
+            return None
+
+    def _set(r, city):
+        city = unicodedata.normalize("NFC", city)
+        key = city.replace("\u2019", "'").replace("\u2018", "'")
+        r["city"] = city_merge.get(key, city_merge.get(city, city))
+        r["city_inferred"] = "1"
+
+    order = sorted(range(len(rows)), key=lambda i: _ts(rows[i]))
+
+    # Blank-city rows whose venue point is a detour that cannot have happened:
+    # the check-ins right before and right after (each within OUTLIER_GAP_S)
+    # are next to each other, yet this one is far from both — a mis-pinned
+    # venue (a church in Pryluky that Foursquare places on the edge of Minsk,
+    # 15 km away, between two Pryluky check-ins). Its coordinates are as
+    # useless as a country pin's, so it is placed by time, not geography.
+    # Requiring prev≈next keeps real travel (trains, roads, city pins seen
+    # from a bus) out: there the neighbours themselves are far apart.
+    bad_coords: set = set()
+    for k in range(1, len(order) - 1):
+        r = rows[order[k]]
+        if r.get("city"):
+            continue
+        prev, nxt = rows[order[k - 1]], rows[order[k + 1]]
+        p, a_, b_ = _ll(r), _ll(prev), _ll(nxt)
+        if not (p and a_ and b_):
+            continue
+        if _ts(r) - _ts(prev) > OUTLIER_GAP_S or _ts(nxt) - _ts(r) > OUTLIER_GAP_S:
+            continue
+        if (_haversine(*a_, *b_) <= OUTLIER_NEIGHBOURS_KM
+                and _haversine(*p, *a_) >= OUTLIER_AWAY_KM
+                and _haversine(*p, *b_) >= OUTLIER_AWAY_KM):
+            bad_coords.add(id(r))
+
+    is_pin = lambda r: (r.get("category") or "").strip() in PIN_CATEGORIES or id(r) in bad_coords  # noqa: E731
+    filled = 0
+
+    # 1. country pins — by time
+    for k, i in enumerate(order):
+        r = rows[i]
+        if r.get("city") or not is_pin(r):
+            continue
+        country = r.get("country")
+        for step in (-1, 1):
+            j = k + step
+            while 0 <= j < len(order):
+                o = rows[order[j]]
+                if abs(_ts(o) - _ts(r)) > NEIGHBOUR_MAX_GAP_S or o.get("country") != country:
+                    break
+                if o.get("city") and not is_pin(o):
+                    _set(r, o["city"])
+                    break
+                j += step
+            if r.get("city"):
+                filled += 1
+                break
+
+    # 2. own check-ins nearby (geographic). Foursquare labels one place
+    #    inconsistently (Catherine Park in Pushkin: some venues "Pushkin", some
+    #    "Saint Petersburg"), so within VOTE_KM take the majority city; otherwise
+    #    the nearest own check-in within NEIGHBOUR_MAX_KM — unless a reviewed
+    #    centroid is closer (Fanipol 8 km away beats a Minsk point 19 km away).
+    by_cell: dict = defaultdict(list)   # (country, lat°, lng°) → [(lat, lng, city)]
+    for r in rows:
+        if r.get("city") and not is_pin(r):
+            p = _ll(r)
+            if p:
+                by_cell[(r.get("country", ""), math.floor(p[0]), math.floor(p[1]))].append((p[0], p[1], r["city"]))
+    for r in rows:
+        if r.get("city") or is_pin(r):
+            continue
+        p = _ll(r)
+        if not p:
+            continue
+        country = r.get("country", "")
+        near: list = []
+        clat, clng = math.floor(p[0]), math.floor(p[1])
+        for dlat in (-1, 0, 1):
+            for dlng in (-1, 0, 1):
+                for lat, lng, city in by_cell.get((country, clat + dlat, clng + dlng), ()):
+                    km = _haversine(p[0], p[1], lat, lng)
+                    if km <= NEIGHBOUR_MAX_KM:
+                        near.append((km, city))
+        best_city, best_km = None, float("inf")
+        close = [c for km, c in near if km <= VOTE_KM]
+        if close:
+            votes = defaultdict(int)
+            for c in close:
+                votes[c] += 1
+            top = max(votes.values())
+            best_km, best_city = min((km, c) for km, c in near if km <= VOTE_KM and votes[c] == top)
+        elif near:
+            best_km, best_city = min(near)
+        if centroid_with_dist is not None:
+            c_city, c_km = centroid_with_dist(r)
+            if c_city and c_km <= NEIGHBOUR_MAX_KM and c_km < best_km and not close:
+                best_city = c_city
+        if best_city:
+            _set(r, best_city)
+            filled += 1
+
+    # 3. previous and next check-ins agree
+    for k, i in enumerate(order):
+        r = rows[i]
+        if r.get("city"):
+            continue
+        prev = rows[order[k - 1]] if k > 0 else None
+        nxt = rows[order[k + 1]] if k + 1 < len(order) else None
+        if not (prev and nxt and prev.get("city") and prev.get("city") == nxt.get("city")):
+            continue
+        if not (prev.get("country") == nxt.get("country") == r.get("country")):
+            continue
+        if _ts(nxt) - _ts(r) > NEIGHBOUR_MAX_GAP_S or _ts(r) - _ts(prev) > NEIGHBOUR_MAX_GAP_S:
+            continue
+        _set(r, prev["city"])
+        filled += 1
+
+    # 4. review-CSV centroid ≤ 90 km (never for country pins: their coords are fake)
+    if by_centroid is not None:
+        for r in rows:
+            if r.get("city") or is_pin(r):
+                continue
+            c = by_centroid(r)
+            if c:
+                _set(r, c)
+                filled += 1
+    return filled
+
+
+def _ts(r: dict) -> int:
+    try:
+        return int(r.get("date") or 0)
+    except ValueError:
+        return 0
 
 
 # ── Row-level transforms ───────────────────────────────────────────────────────
@@ -377,7 +580,12 @@ def apply_transforms(
     in-place. Returns the same list for convenience.
 
     Pass blank_city_resolver=build_blank_city_resolver(path) to fill in
-    blank city fields using coordinate + timestamp inference.
+    blank city fields using coordinate + timestamp inference. settings.yaml
+    `blank_city_fill` picks the method:
+      review     (default) the reviewed table decides, real check-ins only where it
+                 has nothing close — for an archive whose blanks were reviewed;
+      neighbours the check-ins around it decide (_fill_blank_from_neighbours), the
+                 reviewed table is the last resort — for a young, dense archive.
     """
     country_fixes = mappings.get("country_fixes", {})
     city_fixes    = mappings.get("city_fixes", {})
@@ -386,6 +594,8 @@ def apply_transforms(
     companion_aliases = mappings.get("companion_aliases", {})
     venue_category_fixes = mappings.get("venue_category_fixes", {})
     city_merge    = mappings.get("city_merge", {})
+    country_aliases = mappings.get("country_aliases", {})
+    by_neighbours = mappings.get("blank_city_fill") == "neighbours"
 
     blank_filled  = 0
     malformed_dates = 0
@@ -454,6 +664,11 @@ def apply_transforms(
         # returned by Foursquare for some check-ins → canonical "Turkey")
         if row.get("country") == "Türkiye":
             row["country"] = "Turkey"
+        # Every other local spelling (Россия, Republica Moldova, Ўзбекистон, …)
+        # via config/country_aliases.json.
+        _c = (row.get("country") or "").strip()
+        if _c in country_aliases:
+            row["country"] = country_aliases[_c]
 
         # Per-timestamp city override (city_fixes.json) — applied before
         # city_merge and blank-city inference so manual assignments win.
@@ -497,6 +712,8 @@ def apply_transforms(
 
     if blank_city_resolver is not None and (pending or generic):
         live = live_city_points(rows, skip=set(generic))
+        by_ts = getattr(blank_city_resolver, "by_ts", blank_city_resolver)
+        resolve_one = (lambda row, _live: by_ts(row)) if by_neighbours else blank_city_resolver
         for i in generic:
             # "Downtown" -> Cairo holds in Cairo; downtown Alexandria is inferred instead.
             r = rows[i]
@@ -508,10 +725,11 @@ def apply_transforms(
                     if c == r["city"]]
             if not near or min(near) > GENERIC_MERGE_KM:
                 r["city"] = ""
-                pending.append(i)
+                if not by_neighbours:
+                    pending.append(i)
         for i in pending:
             row = rows[i]
-            inferred = blank_city_resolver(row, live)
+            inferred = resolve_one(row, live)
             if inferred:
                 inferred = unicodedata.normalize("NFC", inferred)
                 # Also run city_merge on the inferred name — the review CSV may
@@ -522,6 +740,11 @@ def apply_transforms(
                               city_merge.get(inferred, inferred))
                 blank_filled += 1
                 row["city_inferred"] = "1"
+
+    if blank_city_resolver is not None and by_neighbours:
+        blank_filled += _fill_blank_from_neighbours(
+            rows, getattr(blank_city_resolver, "by_centroid", None), city_merge,
+            getattr(blank_city_resolver, "centroid_with_dist", None))
 
     # A whole-country check-in ("Russia" from a train, "Hungary" at the line)
     # inherits the city you were in a moment ago — often across the border, so

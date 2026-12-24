@@ -14,12 +14,13 @@ from transform import build_categorize_fn, group_category, straddle_sides
 
 from .anniversaries import anniversaries
 from .companions import collect_companions
+from .milestones import _f as _num
+from .milestones import _Localiser
 from .pulse import pulse
 from .rank_moves import rank_moves
 from .localtime import local_dt
 from .shouts import shout_analysis, shout_records
 from .trip_insights import trip_insights
-from .milestones import _f as _num, _Localiser
 from .trips import _COUNTRY_TZ, _localise, _parse_ts, _tz_at, detect_trips
 
 log = logging.getLogger(__name__)

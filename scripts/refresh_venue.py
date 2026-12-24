@@ -65,10 +65,9 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 CHECKINS_API = "https://api.foursquare.com/v2/users/self/checkins"
 API_V = "20231201"
 
-# The CSV is written back with ITS OWN header (whatever columns the file has).
-# A fixed 17-column list here once dropped created_by/overlaps/city_inferred/
-# checkin_id from the whole file (2026-12-22): with no checkin_id every row read
-# as invalid, and the D1 sync that followed pruned every venue as an orphan.
+# The CSV is written back with ITS OWN header (whatever columns the file has): a
+# fixed 17-column list here once dropped checkin_id & co from the whole file
+# (2026-12-22), and the D1 sync that followed pruned every venue as an orphan.
 
 
 def resolve_token(cli_token: str | None) -> str:

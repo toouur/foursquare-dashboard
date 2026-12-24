@@ -313,3 +313,11 @@ def test_on_this_day_section_present(built_site):
     """'On this day' index section (audit #10) is wired into the page."""
     index = (built_site / "index.html").read_text(encoding="utf-8")
     assert "on_this_day" in index, "on_this_day data not injected into index"
+
+
+def test_counters_agree_across_pages(built_site):
+    """The last pass (check_consistency.py) recounts every shared number."""
+    import json
+    doc = json.loads((built_site / "consistency.json").read_text(encoding="utf-8"))
+    assert doc["problems"] == []
+    assert doc["checks"] >= 12

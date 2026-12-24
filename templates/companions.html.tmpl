@@ -391,8 +391,7 @@ function show(idx){
   // once — however big the trip. Only a send-off does not count: a shared check-in in the
   // trip's DEPARTURE city (t[9], where its first check-in is) is the station, not the trip.
   // Only check-ins between the trip's own first and last check-in are looked at, so the evening
-  // at home after a day trip is out too (Cricova, 2026-10-11: Дмитрий joined only back in
-  // Chișinău). A trip that never leaves its first city has no "away" — there 3+ shared count.
+  // at home after a day trip is out too. A trip that never leaves its first city has no "away" — there 3+ shared count.
   const together=TRIPS_LITE.map(t=>{
     const f=t[7]??t[2], l=t[8]??t[3]+43200, dep=t[9]??'';
     const sp=all.filter(r=>r[0]>=f&&r[0]<=l);

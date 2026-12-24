@@ -295,6 +295,15 @@ The same counter is shown on several pages; each has ONE definition (2026-12-24,
 board (Swarm check-ins only, no reconstructed ones) measure different things on purpose;
 their labels say so.
 
+**Automatic check.** `scripts/check_consistency.py` is the last pass of `build.py`: it recounts
+countries, cities, years, trips, shouts, companions, photos and the places of tips/ratings from the
+check-ins, compares them with the finished pages and writes `consistency.json`. A difference is a
+warning, never a failed build. In `update-dashboard.yml` the step "Report counters that differ"
+compares that file with the copy online and sends only what is new or fixed to the private Telegram
+chat; it watches swarm-journal's published file too. Locally:
+`python scripts/check_consistency.py --site _site --data $DATA`. A page that shows a shared counter
+in a new place gets a check in `CHECKS`.
+
 ## Days in a country / city (index "By Days")
 
 A day counts for a city and its country only when a check-in that day shows you were

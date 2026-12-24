@@ -57,3 +57,13 @@ def test_country_row_keeps_a_border_twin_city():
     rows.insert(0, _row("Minsk", "Belarus", 53.9, 27.56, "0"))
     assert drop_foreign_city_on_country_rows(rows) == 1
     assert rows[4]["city"] == "Sculeni" and rows[5]["city"] == ""
+
+
+def test_neighbours_fill_takes_the_nearest_check_in_before_the_review(tmp_path):
+    """settings.yaml blank_city_fill: neighbours — a young, dense archive knows its
+    own towns better than the reviewed table's 90 km centroid."""
+    rows = [_row("Zelva", "Belarus", "53.150", "24.820", ts="1000"),
+            _row("", "Belarus", "53.152", "24.818", ts="900000")]
+    resolver = _review(tmp_path, [("Slonim", "Belarus", 53.09, 25.31)])
+    apply_transforms(rows, {"blank_city_fill": "neighbours"}, blank_city_resolver=resolver)
+    assert rows[1]["city"] == "Zelva" and rows[1]["city_inferred"] == "1"

@@ -1,0 +1,62 @@
+{
+  "_comment": "Approved differences between this repo and swarm-journal, see scripts/sync_shared.py. Refresh the hashes with --accept after a deliberate change.",
+  "diffs": {
+    "scripts/build.py": {
+      "why": "per-site passes: culture, visits counter, site_stats here; home_periods and dropping empty nav items there",
+      "sha": "c958956aeda2f1f9"
+    },
+    "scripts/d1_schema.sql": {
+      "why": "the visits tables exist only here",
+      "sha": "425f583b0cc7524f"
+    },
+    "scripts/gen_travel_atlas.py": {
+      "why": "private journal; the other one takes its texts and photo host from its config",
+      "sha": "bbff750ffce51311"
+    },
+    "templates/travel_atlas.html.tmpl": {
+      "why": "same as gen_travel_atlas.py",
+      "sha": "4a63cb2cdd047174"
+    },
+    "templates/index.html.tmpl": {
+      "why": "footer author, the culture card and the solution link",
+      "sha": "4d0e00fdba045354"
+    }
+  },
+  "only_here": [
+    "functions/api/hit.js",
+    "functions/api/visits.js",
+    "scripts/add_backfill_photo.py",
+    "scripts/audit_report.py",
+    "scripts/build_backfill.py",
+    "scripts/culture_sources.py",
+    "scripts/fetch_flights.py",
+    "scripts/fetch_imdb.py",
+    "scripts/fetch_imdb_local.py",
+    "scripts/fetch_imdb_playwright.py",
+    "scripts/fetch_lastfm.py",
+    "scripts/fetch_vivino.py",
+    "scripts/gen_culture.py",
+    "scripts/gen_visits.py",
+    "scripts/import_liveinternet.py",
+    "scripts/import_polarsteps.py",
+    "scripts/llm_ladder.py",
+    "scripts/metrics/culture.py",
+    "scripts/refresh_backfill_venue.py",
+    "scripts/refresh_city_review.py",
+    "scripts/resolve_recheck_rebase.py",
+    "scripts/resolve_routes_rebase.py",
+    "scripts/scrape_forum_concerts.py",
+    "scripts/sweep_overlaps.py",
+    "scripts/sync_doc_counts.py",
+    "scripts/sync_readme_stats.py",
+    "scripts/sync_shared.py",
+    "scripts/telegram_checkin_echo.py",
+    "scripts/telegram_on_this_day.py",
+    "scripts/telegram_send.py",
+    "scripts/update_device_names.py",
+    "scripts/visits_report.py"
+  ],
+  "only_there": [
+    "scripts/import_to_d1.py"
+  ]
+}

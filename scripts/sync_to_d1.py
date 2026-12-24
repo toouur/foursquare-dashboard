@@ -47,6 +47,7 @@ from pathlib import Path
 
 import d1_client as d1
 import transform as _transform
+from d1_normalize import normalize_place
 from metrics import collect_companions
 
 HERE = Path(__file__).parent
@@ -248,15 +249,15 @@ def parse_checkins(csv_path: str, config_dir: str | None = None, city_review: st
     return rows, dict(venue_meta)
 
 
-def parse_tips(tips_path: str):
+def parse_tips(tips_path: str, visited: dict | None = None):
+    """`visited` = venue_id -> meta of the check-ins: a tip shows the place its venue has there."""
     tips = json.load(open(tips_path, encoding="utf-8"))
     return [[
         t.get("id"), _int(t.get("ts")),
         _str(t.get("text")),
         _str(t.get("venue")),
         _str(t.get("venue_id")),
-        _str(t.get("city")),
-        _str(t.get("country")),
+        *map(_str, normalize_place(t.get("venue_id"), t.get("city"), t.get("country"), visited)),
         _float(t.get("lat")), _float(t.get("lng")),
         _str(t.get("category")),
         _int(t.get("agree_count")), _int(t.get("disagree_count")),
@@ -297,7 +298,7 @@ def parse_trips(trips_path: str):
     return rows
 
 
-def parse_lists(lists_path: str, visited_vids: set):
+def parse_lists(lists_path: str, visited_vids: set, visited: dict | None = None):
     data = json.load(open(lists_path, encoding="utf-8"))
     raw = data.get("items") or (data if isinstance(data, list) else [])
     list_rows, lv_rows = [], []
@@ -315,6 +316,7 @@ def parse_lists(lists_path: str, visited_vids: set):
             if not vid:
                 continue
             loc  = v.get("location") or {}
+            city, country = normalize_place(vid, loc.get("city"), loc.get("country"), visited)
             cats = v.get("categories") or []
             cat  = cats[0] if cats else {}
             icon = cat.get("icon") or {}
@@ -335,10 +337,10 @@ def parse_lists(lists_path: str, visited_vids: set):
                 _str(icon.get("suffix")),
                 _float(loc.get("lat")), _float(loc.get("lng")),
                 _str(loc.get("address")),
-                _str(loc.get("city")),
+                _str(city),
                 _str(loc.get("state")),
                 _str(loc.get("cc")),
-                _str(loc.get("country")),
+                _str(country),
                 formatted_address,
                 1 if vid in visited_vids else 0,
                 0,
@@ -1252,14 +1254,14 @@ def main() -> None:
     if args.force_tips:
         print("  tips     : FORCE full resync — wiping and reinserting", flush=True)
         d1.query("DELETE FROM tips")
-        tip_rows = parse_tips(args.tips)
+        tip_rows = parse_tips(args.tips, venue_meta)
         d1.batch_upsert(SQL_TIPS, tip_rows, label="tips     ")
         _save_sync_hash("tips", _rows_hash(tip_rows))
         touched.update(('tips',))
         changed = True
         fts_dirty["tips_fts"] = True
     elif args.tips_changed == "true":
-        tip_rows = parse_tips(args.tips)
+        tip_rows = parse_tips(args.tips, venue_meta)
         h = _rows_hash(tip_rows)
         if h == sync_hashes.get("tips"):
             print("  tips     : skipped (content hash unchanged)", flush=True)
@@ -1285,9 +1287,9 @@ def main() -> None:
         _save_sync_hash("ratings", _rows_hash(rating_rows))
         touched.update(('ratings',))
         changed = True
+    elif args.ratings_changed == "true" and not args.ratings:
+        print("  ratings  : skipped (no ratings file)", flush=True)
     elif args.ratings_changed == "true":
-        if not args.ratings:
-            sys.exit("--ratings-changed=true requires --ratings")
         rating_rows = parse_ratings(args.ratings)
         h = _rows_hash(rating_rows)
         if h == sync_hashes.get("ratings"):
@@ -1344,6 +1346,11 @@ def main() -> None:
             vid = rec.get("venue_id")
             field = rec.get("field")
             if vid and field in ALLOWED_FIELDS:
+                # D1 holds the names the site shows, so a raw Foursquare city or
+                # country goes through the same rules (a pinned venue keeps its pin).
+                if field in ("city", "country") and rec.get("new_value"):
+                    val = rec["new_value"]
+                    rec = {**rec, "new_value": normalize_place(vid, val, val)[field == "country"]}
                 by_venue.setdefault(vid, []).append(rec)
         # Separate merge records (field='venue_id') from metadata field updates
         merge_diffs = [r for r in diffs if r.get("field") == "venue_id" and r.get("venue_id") and r.get("new_value")]
@@ -1521,16 +1528,17 @@ def main() -> None:
         print("  lists    : FORCE full resync — wiping and reinserting", flush=True)
         d1.query("DELETE FROM list_venues")
         d1.query("DELETE FROM lists")
-        list_rows, lv_rows = parse_lists(args.lists, visited_vids)
+        list_rows, lv_rows = parse_lists(args.lists, visited_vids, venue_meta)
         d1.batch_upsert(SQL_LISTS,       list_rows, label="lists    ")
         d1.batch_upsert(SQL_LIST_VENUES, lv_rows,   label="list_venues")
         _save_sync_hash("lists", _rows_hash([list_rows, lv_rows]))
         touched.update(('lists', 'list_venues'))
         changed = True
+    elif args.lists_changed == "true" and not args.lists:
+        # lists.json is optional in the data repo: no file means nothing to sync.
+        print("  lists    : skipped (no lists file)", flush=True)
     elif args.lists_changed == "true":
-        if not args.lists:
-            sys.exit("--lists-changed=true requires --lists")
-        list_rows, lv_rows = parse_lists(args.lists, visited_vids)
+        list_rows, lv_rows = parse_lists(args.lists, visited_vids, venue_meta)
         h = _rows_hash([list_rows, lv_rows])
         if h == sync_hashes.get("lists"):
             print("  lists    : skipped (content hash unchanged)", flush=True)
@@ -1655,7 +1663,10 @@ def main() -> None:
         spent on a question a single row answers.
         """
         try:
-            res = d1.query(f"SELECT rowid FROM {table} LIMIT 1")
+            # The index's own shadow table, NOT `{table}`: these are external-content
+            # tables, so selecting from them reads the BASE table and answers a row
+            # even when the index is empty.
+            res = d1.query(f"SELECT 1 FROM {table}_docsize LIMIT 1")
         except Exception:
             return True    # unknown → treat as "may be empty" and rebuild
         return not res

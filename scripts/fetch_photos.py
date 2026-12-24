@@ -131,6 +131,8 @@ def main() -> None:
 
     # Load existing photos.json
     if photos_path.exists():
+        # An unreadable file stops the run: starting from {} would write the file
+        # back with nothing but the newest photos.
         photos_by_checkin: dict[str, list[str]] = json.loads(
             photos_path.read_text(encoding="utf-8")
         )
@@ -138,7 +140,7 @@ def main() -> None:
         photos_by_checkin = {}
 
     # Load check-in IDs from CSV (preserve insertion order → newest first after sort)
-    with open(args.csv, encoding="utf-8") as fh:
+    with open(args.csv, encoding="utf-8-sig") as fh:
         rows = list(csv.DictReader(fh))
 
     # Sort newest first so new check-ins are processed first

@@ -85,7 +85,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
                photos_by_checkin=None, pix_url="", trips=None, likes_by_checkin=None, rows=None):
     """`rows`: build.py's transformed rows (backfill merged, rentals pinned) — the ONE source
     every number on the site comes from. Re-reading csv_path alone made this page's counts
-    drift from "Across the Map" (Darya 4,152 vs 4,132, 2026-12-20)."""
+    drift from "Across the Map"."""
     TEMPLATE = Path(tmpl_path).read_text(encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).parent))
     from transform import load_mappings, apply_transforms, build_blank_city_resolver
@@ -133,7 +133,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
     local = _Localiser()
     overrides = load_companion_countries(config_dir)
     # Everyone, not a top 30: once the sweeps found more people, a one-check-in
-    # companion (Anna Grosul) silently fell off the bottom of the list.
+    # companion silently fell off the bottom of the list.
     for name, checkins in comp_sorted:
         ci = []
         for r in sorted(checkins, key=lambda x: int(x.get('date',0) or 0), reverse=True):

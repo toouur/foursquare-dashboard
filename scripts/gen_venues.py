@@ -21,7 +21,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
                rows=None):
     """`rows`: build.py's transformed rows, which include the reconstructed backfill
     (rf*) check-ins. Re-reading csv_path alone dropped them, so this page showed
-    Суперпрод at 769 while stats/index/venue pages said 773 (2026-11-07)."""
+    one venue at 769 while stats/index/venue pages said 773."""
     TEMPLATE = Path(tmpl_path).read_text(encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).parent))
     if rows is None:

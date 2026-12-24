@@ -253,17 +253,14 @@
   "Niteroi": "Niterói"  # ok — ASCII form
 
   # ══ BULGARIA ══
-  "Santo Cristo": "Rio de Janeiro"  # ok — downtown Rio neighborhood, 2.7km from city center
 
   "София": "Sofia"  # ok — Cyrillic
-  "Varna Municipality": "Varna"  # ok — municipality = city
 
   # ══ CAMBODIA ══
   "Daun Penh": "Phnom Penh"  # ok — central district
   "Phnom Pehn": "Phnom Penh"  # ok — typo
   "Chroy Changvar": "Phnom Penh"  # ok — district
   "Krong Siem Reap": "Siem Reap"  # ok — Khmer administrative prefix
-  "Angkor": "Siem Reap"  # ok — Angkor temple complex is in Siem Reap province
 
   # ══ CHILE ══
   "Providencia": "Santiago"  # ok — municipality of Santiago
@@ -337,13 +334,6 @@
 
   # ══ EGYPT / ALEXANDRIA ══
   "Ar Raml": "Alexandria"  # ok — district of Alexandria
-  "Al Gomrok": "Alexandria"  # ok — district of Alexandria
-  "As Sayalah Sharq": "Alexandria"  # ok
-  "Al Azaritah WA Ash Shatebi": "Alexandria"  # ok
-  "Shatby": "Alexandria"  # ok — neighbourhood
-  "Al-Shatbi": "Alexandria"  # ok
-  "Al Mansheyah Al Kubra": "Alexandria"  # ok
-  "Manshiyya": "Alexandria"  # ok
   "Dahshūr": "Dahshur"  # ok — keeping simplified (small site, no diacritic in common use)
   "'Izbat al Baḩr": "Alexandria"  # ok — coastal area of Alexandria
 
@@ -372,9 +362,7 @@
   "Mohandesin": "Cairo"  # ok — variant spelling
   "Mohandessin": "Cairo"  # ok — variant
   "Mohandiseen": "Cairo"  # ok — variant
-  "Bāb ash Sha'rīyah": "Cairo"  # ok
   "Rawḑ al Faraj": "Cairo"  # ok
-  "Al 'Abbāsīyah": "Cairo"  # ok
   "Bāb al Lūq": "Cairo"  # ok
   "Bab El Louk": "Cairo"  # ok
   "El Saiyida Zeinab": "Cairo"  # ok
@@ -395,8 +383,6 @@
   "Madīnat an Naşr": "Cairo"  # ok — Nasr City
   "Al Matar": "Cairo"  # ok — airport area
   "Ad Doqi": "Cairo"  # ok — Dokki
-  "Al Ma'ādī": "Al Maadi"  # ok — kept as separate city entry
-  "Ma'ādī al Khabīrī": "Al Maadi"  # ok — Maadi area
   "Al Basātīn": "Cairo"  # ok
   "Al Baghalah": "Cairo"  # ok
   "Al Abageyah": "Cairo"  # ok
@@ -404,7 +390,6 @@
   "Abdeen": "Cairo"  # ok
   "Abdin": "Cairo"  # ok
   "Al Khalīfah": "Cairo"  # ok
-  "Al Qal'ah": "Cairo"  # ok — Cairo Citadel area
   "Al Qalaa": "Cairo"  # ok
   "Al Abājīyah": "Cairo"  # ok
   "Qesm Al Khalifah": "Cairo"  # ok
@@ -419,9 +404,7 @@
   "Bab Al Shearia": "Cairo"  # ok
   "Abbassiya": "Cairo"  # ok
   "Al Zaher": "Cairo"  # ok
-  "Al 'Ajūzah": "Cairo"  # ok
   "Gazirat Mit Oqbah": "Cairo"  # ok
-  "Mīt 'Uqbah": "Cairo"  # ok
   "Al 'Aţţārīn": "Alexandria"  # ok
   "Ramsis": "Cairo"  # ok — Ramses area
   "El Zabalin": "Cairo"  # ok
@@ -487,7 +470,6 @@
   "Athina": "Athens"  # ok — Greek name
   "Athens Center": "Athens"  # ok
   "Spata": "Athens"  # ok — location of Athens airport
-  "Néa Filadélfeia": "Athens"  # ok — municipality of Athens area
   "Νέας Φιλαδέλφειας": "Athens"  # ok — Greek form
   "Nea Ionia": "Athens"  # ok — municipality
   "Acropolis": "Athens"  # ok — landmark area
@@ -496,7 +478,6 @@
   "Αργυρούπολης": "Athens"  # ok — Greek form of Argyroupoli
   "Πετράλωνα": "Athens"  # ok — neighbourhood
   "Ν. Κόσμος": "Athens"  # ok — Neos Kosmos neighbourhood
-  "Paianía": "Athens"  # ok — municipality near Athens
   "Nea Smyrni": "Athens"  # ok — municipality
   "Νέας Σμύρνης": "Athens"  # ok — Greek form
   "Elliniko": "Athens"  # ok — municipality, former airport
@@ -539,9 +520,6 @@
   "Thāne": "Mumbai"  # ok — suburb of Mumbai
   "Borivli": "Mumbai"  # ok — suburb of Mumbai
   "Kolkata & Howrah": "Kolkata"  # ok — compound label for Howrah-Kolkata Ferry
-  "Pahar Ganj": "New Delhi"  # ok — central Delhi neighbourhood
-  "New Aruna Nagar": "New Delhi"  # ok — northwest Delhi neighbourhood
-  "Āmer": "Jaipur"  # ok — Amber Fort is within Jaipur district
 
   # ══ INDONESIA ══
   "Kecamatan Taman Sari": "Jakarta"  # ok — kecamatan = sub-district of Jakarta
@@ -816,7 +794,6 @@
   "Chorzow": "Chorzów"  # ok — ASCII form
   "Grójec": "Grójec"  # ok — canonical
   "Grojec": "Grójec"  # ok — ASCII form
-  "Babięta": "Babięta"  # ok — canonical village
   "Babieta": "Babięta"  # ok — ASCII form
   "Szczecin": "Szczecin"  # ok — already Latin, no merge needed
   "Bydgoszcz": "Bydgoszcz"  # ok — already Latin
@@ -1194,7 +1171,6 @@
   "Đống Đa": "Hanoi"  # ok — district
   "Hồ Tây": "Hanoi"  # ok — West Lake area
   "Hà Nội": "Hanoi"  # ok — Vietnamese name
-  "Hai Ba Trưng": "Hanoi"  # ok — variant without diacritics
   "Sóc Sơn": "Hanoi"  # ok — district with Noi Bai airport
   "Thanh Xuân": "Hanoi"  # ok — district
   "Trúc Bạch": "Hanoi"  # ok — neighbourhood
@@ -1300,7 +1276,6 @@
   "بورسعيد": "Port Said"
   "زمالك": "Cairo"
   "وسط البلد": "Cairo"
-  "Ma'ādī al Khabīrī": "Cairo"
 
   # Iran
   "یزد": "Yazd"
@@ -1322,7 +1297,6 @@
   "Città del Vaticano": "Vatican City"  # approved singleton review rank 804
   "Somma Lombardo": "Milan"  # approved singleton review rank 805
   "Kuropaty": "Minsk"  # approved singleton review rank 806
-  "Kogon": "Bukhara"  # approved singleton review rank 814
   "Voghjaberd": "Voghjaberd"  # approved singleton review rank 824
   "Hovhannavank": "Ohanavan"  # approved singleton review rank 826
   "Gjoemri": "Gyumri"  # approved singleton review rank 830
@@ -1382,12 +1356,10 @@
   "Mijory": "Miory"  # user-approved merge update
   "Miyory": "Miory"  # user-approved merge update
   "Staroje Sialo": "Staroye Selo"  # user-approved merge update
-  "Saint-Denis": "Paris"  # user-approved merge update
   "Uplistsikhe": "Uplitskhite"  # user-approved merge update
   "Neu Lindenberg": "Berlin"  # user-approved merge update
   "Glyfada": "Athens"  # user-approved merge update
   "Kazan'": "Kazan"  # user-approved merge update
-  "Sevilla": "Seville"  # user-approved merge update
   "Beckendried": "Beckenried"  # user-approved merge update
   "Ixelles": "Brussels"  # user-approved merge update
   "Linkeroever": "Antwerp"  # user-approved merge update
@@ -1419,7 +1391,6 @@
   "Nevel’": "Nevel"  # ok — RSQM — Pskov region city
   "Shlissel’burg": "Shlissel'burg"  # ok — RSQM — Ladoga fortress city
   "Skidzyel’": "Skidel"  # ok — RSQM — Belarusian Latin
-  "Valer’yanovo": "Valeryanovo"  # ok — RSQM — village near Minsk
   "Smarhon’": "Smarhon"  # ok — RSQM — 7 checkins
   "Lyepyel’": "Lyepyel"  # ok — RSQM — 2 checkins
   "Valer’yanovo": "Valeryanovo"  # ok — RSQM — already listed above, dedup OK
@@ -1492,8 +1463,6 @@
   "Bāb ash Sha‘rīyah": "Cairo"  # ok — LSQM form (Foursquare)
 
   # ══ EGYPT / ALEXANDRIA DISTRICTS ══
-  "Al ‘Aţţārīn": "Alexandria"  # ok — El-Attarin district, Alexandria (31.20,29.90)
-  "’Izbat al Baḩr": "Alexandria"  # ok — Alexandria coastal area (31.19,29.89)
   "Al ‘Aţţārīn": "Alexandria"  # ok — LSQM form (Foursquare)
   "’Izbat al Baḩr": "Alexandria"  # ok — RSQM leading quote (Foursquare)
   "‘Izbat al Baḩr": "Alexandria"  # ok — LSQM leading quote (Foursquare)
