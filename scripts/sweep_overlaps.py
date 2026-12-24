@@ -24,8 +24,9 @@ leaves gaps. This walks each friend's list and:
 Cost: one API call per person (most have no shared check-ins) plus one per further
 100 shared check-ins: ~250-400 calls per full run.
 
-Swarm times out (5xx) on some people's history. Such a page is asked for again in
-smaller pieces; a person who still fails is skipped and named in the report, and
+Swarm answers 5xx on the whole history of a person you share thousands of check-ins
+with, but serves it by date: such a history is halved until each span loads. A
+person who still fails is skipped and named in the report, and
 everyone else's result is kept. Exit 1 only when MAX_FAILED or more are skipped.
 """
 from __future__ import annotations
@@ -51,7 +52,8 @@ log = logging.getLogger(__name__)
 API = "https://api.foursquare.com/v2"
 API_V = "20231201"
 PAGE = 100
-MIN_PAGE = 10       # the smallest page tried when Swarm answers 5xx
+HISTORY_START = 1230768000      # 2009-01-01, before the first Foursquare check-in
+MIN_SPAN = 7 * 86400            # the shortest date span tried when Swarm answers 5xx
 MAX_FAILED = 10     # this many skipped people = Swarm is down, not one bad history
 SLEEP = 0.4
 ME = "self"
@@ -95,26 +97,41 @@ def friends(token: str, getter=requests.get) -> dict[str, str]:
         offset += 500
 
 
-def shared_checkins(token: str, friend_id: str, getter=requests.get) -> list[dict]:
-    """Every check-in of mine Swarm lists with this friend, with its overlaps."""
+def _history(token: str, friend_id: str, getter, span: dict) -> list[dict]:
     out: list[dict] = []
-    offset, page = 0, PAGE
+    offset = 0
     while True:
-        try:
-            resp = _get(token, "users/self/historysearch",
-                        {"friendId": friend_id, "limit": page, "offset": offset}, getter, attempts=3)
-        except ServerError:
-            if page <= MIN_PAGE:
-                raise
-            page = max(MIN_PAGE, page // 3)
-            log.info("  server errors at offset %d, retrying with pages of %d", offset, page)
-            continue
+        resp = _get(token, "users/self/historysearch",
+                    {"friendId": friend_id, "limit": PAGE, "offset": offset, **span}, getter, attempts=3)
         items = (resp.get("checkins") or {}).get("items") or []
         out.extend(items)
-        if len(items) < page:
+        if len(items) < PAGE:
             return out
-        offset += page
+        offset += PAGE
         time.sleep(SLEEP)
+
+
+def shared_checkins(token: str, friend_id: str, getter=requests.get) -> list[dict]:
+    """Every check-in of mine Swarm lists with this friend, with its overlaps.
+    Whole history first; on 5xx by date spans, each halved until it loads."""
+    try:
+        return _history(token, friend_id, getter, {})
+    except ServerError:
+        log.info("  server errors on the whole history, reading it by dates")
+    found: dict[str, dict] = {}
+    spans = [(HISTORY_START, int(time.time()) + 86400)]
+    while spans:
+        lo, hi = spans.pop()
+        try:      # the bounds overlap by a second on each side; ids drop the repeats
+            for ci in _history(token, friend_id, getter,
+                               {"afterTimestamp": lo - 1, "beforeTimestamp": hi + 1}):
+                found[str(ci.get("id"))] = ci
+        except ServerError:
+            if hi - lo <= MIN_SPAN:
+                raise
+            mid = (lo + hi) // 2
+            spans += [(lo, mid), (mid, hi)]
+    return list(found.values())
 
 
 def known_people(rows: list[dict], likes: dict | None = None) -> dict[str, str]:

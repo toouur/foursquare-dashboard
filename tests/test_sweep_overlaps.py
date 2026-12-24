@@ -66,15 +66,18 @@ class _Resp:
         return {"response": {"checkins": {"items": self._items}}}
 
 
-def test_server_errors_shrink_the_page_and_keep_every_checkin(monkeypatch):
+def test_server_errors_split_the_history_by_date(monkeypatch):
     monkeypatch.setattr(so.time, "sleep", lambda s: None)
-    history = [{"id": str(i)} for i in range(75)]
+    history = [{"id": str(i), "createdAt": 1400000000 + i * 86400} for i in range(900)]
 
     def getter(url, params, timeout):
-        if params["limit"] > 40:                       # Swarm times out on big pages
-            return _Resp(504)
-        return _Resp(200, history[params["offset"]:params["offset"] + params["limit"]])
-    assert so.shared_checkins("t", "5", getter) == history
+        hits = [c for c in history if params.get("afterTimestamp", 0) < c["createdAt"]
+                < params.get("beforeTimestamp", 9e9)]
+        if len(hits) > 250:                            # Swarm gives up on a long history
+            return _Resp(500)
+        return _Resp(200, hits[params["offset"]:params["offset"] + params["limit"]])
+    got = so.shared_checkins("t", "5", getter)
+    assert sorted(int(c["id"]) for c in got) == list(range(900))
 
 
 def test_one_failing_person_does_not_stop_the_sweep(monkeypatch, tmp_path, capsys):
