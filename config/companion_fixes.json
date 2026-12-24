@@ -828,5 +828,12 @@
   "51116ac7e4b0b3fb94bfea0e": {"overlaps_name": "Максим Солодкий", "overlaps_id": "39817835", "_note": "Педагогическая 24, 2013-02-05: Swarm overlaps add Максим Солодкий (sweep_overlaps 2026-12)"},
   "53fddd06498e7877efb20d22": {"overlaps_name": "Anastasia Babileva", "overlaps_id": "66078875", "_note": "Délice d'Ange, 2014-08-27: Swarm overlaps add Anastasia Babileva (sweep_overlaps 2026-12)"},
   "53ff1b56498eafc35f443c79": {"overlaps_name": "Anastasia Babileva", "overlaps_id": "66078875", "_note": "Coffee Beans, 2014-08-28: Swarm overlaps add Anastasia Babileva (sweep_overlaps 2026-12)"},
-  "55ccabbb498ea683735166b2": {"overlaps_name": "Anastasia Babileva", "overlaps_id": "66078875", "_note": "Andy's Pizza, 2015-08-13: Swarm overlaps add Anastasia Babileva (sweep_overlaps 2026-12)"}
+  "55ccabbb498ea683735166b2": {"overlaps_name": "Anastasia Babileva", "overlaps_id": "66078875", "_note": "Andy's Pizza, 2015-08-13: Swarm overlaps add Anastasia Babileva (sweep_overlaps 2026-12)"},
+  "66ce277643cc311c8a7f6edc": {"with_name": "Evgeniya L., NIkita Boyko", "with_id": "587159938, 50740862", "_note": "Lacul nr. 2, 2024-08-27: NIkita Boyko lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "66ce252d903392380d8ddad2": {"with_name": "Evgeniya L., NIkita Boyko", "with_id": "587159938, 50740862", "_note": "Valea Trandafirilor, 2024-08-27: NIkita Boyko lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "64582eab655eb91c2bb7f172": {"with_name": "NIkita Boyko, 塔妮雅", "with_id": "50740862, 1387007568", "_note": "Sound Garden, 2023-05-07: both lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "644cd72c41646b1283376a71": {"with_name": "NIkita Boyko, 塔妮雅", "with_id": "50740862, 1387007568", "_note": "The Stone Flower Fountain, 2023-04-29: 塔妮雅 lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "62717193af6416088dd57778": {"with_name": "Дмитрий Брыксенков, 塔妮雅", "with_id": "494921984, 1387007568", "_note": "Galeria Shopping Mall, 2022-05-03: 塔妮雅 lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "6311270e975acd38f5c8685d": {"with_name": "Александр Брыксенков, 塔妮雅", "with_id": "1392149517, 1387007568", "_note": "Yandex Taxi, 2022-09-01: 塔妮雅 lost from `with` on Swarm; owner confirmed they were there (2026-12-24)"},
+  "669d2e4c71fc674aa5dadd2e": {"remove_ids": "17313818", "_note": "Мост через ж/д, 2024-07-21: Андрей Гусаров added by accident and removed by the owner (2026-12-24)"}
 }
