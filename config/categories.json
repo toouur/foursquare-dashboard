@@ -619,7 +619,9 @@
       "Radio Station",
       "Healthcare Clinic",
       "Nail Salon",
+      "Brow Bar",
       "Photography Studio",
+      "Photography Service",
       "Barbershop",
       "Beauty Salon",
       "Public Bathroom",
@@ -1296,6 +1298,7 @@
       "Business Service",
       "Print, TV, Radio and Outdoor Advertising Service",
       "Photography Studio",
+      "Photography Service",
       "Construction"
     ],
     "Beauty": [
@@ -1303,6 +1306,7 @@
       "Barbershop",
       "Beauty Salon",
       "Nail Salon",
+      "Brow Bar",
       "Health and Beauty Service"
     ],
     "Sport & Recreation": [

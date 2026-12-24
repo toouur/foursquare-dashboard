@@ -44,7 +44,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, cities_data=None,
         m = re.search(r'const WORLD_CITIES_100K=(\[[\s\S]*?\]);', tmpl_src, re.DOTALL)
         if m: wc_data = m.group(1)
 
-    html = TEMPLATE.replace('WC_DATA_PLACEHOLDER', wc_data).replace('VISITED_DATA_PLACEHOLDER', visited_json).replace('{{COUNTRIES}}', str(country_count))
+    html = TEMPLATE.replace('WC_DATA_PLACEHOLDER', wc_data).replace('VISITED_DATA_PLACEHOLDER', visited_json).replace('{{COUNTRIES}}', str(country_count)).replace('{{CITIES}}', f'{len(json.loads(visited_json)):,}')
     Path(out_path).write_text(html, encoding='utf-8')
     print(f"world_cities.html -> {out_path}  ({Path(out_path).stat().st_size//1024}KB)")
 

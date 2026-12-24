@@ -20,8 +20,8 @@ from __future__ import annotations
 
 import math
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 
+from .localtime import local_dt
 from .trips import _home_at, _parse_ts
 
 REFURB = "refurbished"
@@ -72,6 +72,7 @@ def compute_coverage(rows: list[dict], home_city: str,
     """
     home_history = home_history or []
     pts: list[tuple[int, float, float, str]] = []
+    month_of: list[tuple[int, int]] = []
     for r in rows:
         if (r.get("source_app") or "") == REFURB:
             continue
@@ -80,6 +81,8 @@ def compute_coverage(rows: list[dict], home_city: str,
         if lat is None or lng is None or d is None or (lat == 0 and lng == 0):
             continue
         pts.append((int(d.timestamp()), lat, lng, (r.get("city") or "").strip()))
+        ld = local_dt(int(d.timestamp()), lat, lng, r.get("country"))
+        month_of.append((ld.year, ld.month))
 
     # Centroid of each home city from its own check-ins (no network, no gazetteer).
     homes = {home_city, *(c for _, c in home_history)}
@@ -91,12 +94,11 @@ def compute_coverage(rows: list[dict], home_city: str,
     centroid = {c: (s[0] / s[2], s[1] / s[2]) for c, s in sums.items() if s[2]}
 
     month_d2: dict[tuple[int, int], list[float]] = defaultdict(list)
-    for ts, lat, lng, _ in pts:
+    for (ts, lat, lng, _), ym in zip(pts, month_of, strict=True):
         h = centroid.get(_home_at(ts, home_city, home_history))
         if h is None:
             continue
-        dt = datetime.fromtimestamp(ts, tz=timezone.utc)
-        month_d2[(dt.year, dt.month)].append(_haversine(lat, lng, h[0], h[1]) ** 2)
+        month_d2[ym].append(_haversine(lat, lng, h[0], h[1]) ** 2)
 
     month_rg = {k: math.sqrt(sum(v) / len(v)) for k, v in month_d2.items()}
     vals = sorted(month_rg.values())

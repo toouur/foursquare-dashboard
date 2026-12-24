@@ -132,7 +132,7 @@ const ROWS = [
   ['checkins', 'Check-ins'], ['days', 'Active days'], ['per_day', 'Check-ins per active day'],
   ['venues', 'Venues'], ['new_venues', 'New venues'], ['cities', 'Cities'], ['new_cities', 'New cities'],
   ['countries', 'Countries'], ['trips', 'Trips started'], ['trip_days', 'Days on trips'],
-  ['farthest_km', 'Farthest day (km)'], ['rg_km', 'Radius of gyration (km)'], ['home_pct', 'At home city (%)'],
+  ['farthest_km', 'Farthest from home (km)'], ['rg_km', 'Radius of gyration (km)'], ['home_pct', 'At home city (%)'],
   ['companions', 'Companions'], ['shouts', 'Shouts'], ['photos', 'Photos'], ['reconstructed', 'Reconstructed']
 ];
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -239,7 +239,8 @@ def build_page(
     stats_data = stats_data or {}
     facts = compute_year_facts(rows or [], home_city, home_history, trips=trips,
                                photos_by_checkin=photos_by_checkin,
-                               distance_from_home=stats_data.get("distance_from_home"),
+                               daily_max_km=stats_data.get("daily_max_km"),
+                               new_country_by_year=stats_data.get("new_country_by_year"),
                                coverage=stats_data.get("coverage"))
     body = json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
     (out_dir / "year_facts.json").write_text(body, encoding="utf-8")

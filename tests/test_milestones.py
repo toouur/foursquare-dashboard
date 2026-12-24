@@ -87,7 +87,7 @@ def test_events_skip_plain_visits_and_carry_gaps():
 
 
 def test_records():
-    rec = compute_milestones(_history(), distance_from_home=[["2013-04-10", 1100.4], ["2013-04-11", 3]])["records"]
+    rec = compute_milestones(_history(), daily_max_km=[["2013-04-10", 1100.4], ["2013-04-11", 3]])["records"]
     assert rec["farthest_day"] == {"date": "2013-04-10", "km": 1100}
     assert rec["busiest_day"]["n"] == 50 and rec["busiest_day"]["cities"] == ["Chișinău"]
     assert rec["top_venue"]["venue_id"] == "bus" and rec["top_venue"]["n"] == 50

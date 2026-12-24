@@ -16,6 +16,7 @@ from .anniversaries import anniversaries
 from .companions import collect_companions
 from .pulse import pulse
 from .rank_moves import rank_moves
+from .localtime import local_dt
 from .shouts import shout_analysis, shout_records
 from .trip_insights import trip_insights
 from .milestones import _f as _num, _Localiser
@@ -1086,7 +1087,7 @@ def process(
             t = int(r["date"]); la = float(r["lat"]); lo = float(r["lng"])
             if la == 0 and lo == 0:
                 continue
-            _seg_rows.append((t, la, lo))
+            _seg_rows.append((t, la, lo, _lt(r).year))
         except (ValueError, KeyError, TypeError):
             pass
     _mode_km_by_year: dict[int, dict[str, float]] = defaultdict(lambda: {m: 0.0 for m in _MODES})
@@ -1094,8 +1095,8 @@ def process(
     _flight_legs = []   # [year, from_lat, from_lng, to_lat, to_lng, km]
     _walk_km_total = 0.0
     for i in range(1, len(_seg_rows)):
-        t0, la0, lo0 = _seg_rows[i - 1]
-        t1, la1, lo1 = _seg_rows[i]
+        t0, la0, lo0, _ = _seg_rows[i - 1]
+        t1, la1, lo1, yr = _seg_rows[i]
         dt = t1 - t0
         if dt <= 0 or dt > 86400:           # cap to 24h between pts
             continue
@@ -1122,7 +1123,6 @@ def process(
         # behaviour so a missing flights.csv doesn't erase the flight layer.
         if mode == "flight" and _flight_windows and not _in_flight_window(t0, t1):
             mode = "rail_likely" if d_km > 200 else "ground"
-        yr = datetime.fromtimestamp(t1, tz=timezone.utc).year
         _mode_km_by_year[yr][mode] += d_km
         _co2_by_year[yr] += d_km * _CO2[mode]
         if mode == "flight":
@@ -1194,13 +1194,16 @@ def process(
     for k in sorted(_daily_dist.keys()):
         m = sum(_daily_dist[k]) / len(_daily_dist[k])
         distance_from_home.append([k, round(m)])
+    # The farthest single check-in of each day: "farthest from home" means this
+    # everywhere (the daily mean above said 13,483 km where the trips said 13,510).
+    daily_max_km: list[list] = [[k, round(max(v))] for k, v in sorted(_daily_dist.items())]
     # Nomad score: % of days where mean > 50km
     _nomad_days = sum(1 for k, m in distance_from_home if m > 50)
     nomad_kpis = {
         "nomad_days":    _nomad_days,
         "total_days":    len(distance_from_home),
         "nomad_pct":     round(_nomad_days * 100 / len(distance_from_home), 1) if distance_from_home else 0,
-        "max_dist_km":   round(max((m for _, m in distance_from_home), default=0)),
+        "max_dist_km":   max((m for _, m in daily_max_km), default=0),
     }
 
     # ── Tier 1.4 — Daily extremes (first / last check-in of day drift) ───────
@@ -1800,7 +1803,7 @@ def process(
         if "http" in _txt.lower():
             continue
         try:
-            _sy = datetime.fromtimestamp(int(_rec["ts"]), tz=timezone.utc).year
+            _sy = local_dt(int(_rec["ts"]), _rec.get("lat"), _rec.get("lng"), _rec.get("country")).year
         except (ValueError, OSError, KeyError):
             continue
         _shout_pool[_sy].append(_txt)
@@ -2030,6 +2033,7 @@ def process(
         "flight_legs":        flight_legs,
         "cohort_retention":   cohort_retention,
         "distance_from_home": distance_from_home,
+        "daily_max_km":       daily_max_km,
         "nomad_kpis":         nomad_kpis,
         "daily_extremes":     daily_extremes,
         "companion_lifecycle":companion_lifecycle,

@@ -551,7 +551,7 @@ a{color:inherit;}
 
   <!-- 33. Records & Milestones -->
   <div data-tab="overview time" class="card full" id="milestonesCard" style="display:none;">
-    <div class="card-title">Records &amp; Milestones <em>&middot; personal bests and the echo bot's labels over all history</em></div>
+    <div class="card-title">Records &amp; Milestones <em>&middot; personal bests and the echo bot's labels, Swarm check-ins only: a place first seen in a reconstructed one is not counted as new</em></div>
     <div class="streak-row" id="msRecords"></div>
     <div class="ms-chips" id="msCounts"></div>
     <div class="scroll-list ms-list" id="msEvents" style="max-height:460px"></div>
@@ -1510,7 +1510,7 @@ new Chart(document.getElementById('catChart'),{
   document.getElementById('distHomeCard').style.display='';
   document.getElementById('nomadKpis').innerHTML=
     '<div class="streak-stat"><div class="s-num">'+(nk.nomad_pct||0)+'%</div><div class="s-lbl">Days &gt; 50 km</div></div>'
-   +'<div class="streak-stat"><div class="s-num">'+(nk.max_dist_km||0).toLocaleString()+' km</div><div class="s-lbl">Furthest day</div></div>';
+   +'<div class="streak-stat"><div class="s-num">'+(nk.max_dist_km||0).toLocaleString()+' km</div><div class="s-lbl">Farthest from home</div></div>';
   // Bands by year: share of days whose mean distance fell in each ring.
   (function(){
     var R=[[10,'< 10 km','#4ecdc4'],[100,'10–100','#7fb7be'],[1000,'100–1,000','#e8b04a'],[1e9,'1,000+','#e07a5f']];
@@ -1718,7 +1718,7 @@ new Chart(document.getElementById('catChart'),{
   document.getElementById('milestonesCard').style.display='';
   var R=M.records||{},tiles=[];
   function tile(n,l,sub){tiles.push('<div class="streak-stat"><div class="s-num">'+n+'</div><div class="s-lbl">'+l+(sub?'<br><span style="font-size:10px;opacity:.7">'+sub+'</span>':'')+'</div></div>');}
-  if(R.farthest_day)tile(R.farthest_day.km.toLocaleString()+' km','Farthest day',esc(R.farthest_day.date));
+  if(R.farthest_day)tile(R.farthest_day.km.toLocaleString()+' km','Farthest from home',esc(R.farthest_day.date));
   if(R.busiest_day)tile(R.busiest_day.n,'Busiest day',esc(R.busiest_day.date));
   if(R.most_countries_day)tile(R.most_countries_day.n,'Countries in a day',esc(R.most_countries_day.date));
   if(R.most_cities_day)tile(R.most_cities_day.n,'Cities in a day',esc(R.most_cities_day.date));
@@ -2274,7 +2274,7 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
     ['Busiest hour',ph+':00',n(hr[ph])+' check-ins in that hour'],
     ['One-time places',Math.round(100*once/up)+'%',n(once)+' of '+n(up)+' visited once'],
     ['Around the Earth',((S.total_km||0)/40075).toFixed(1)+'×',n(S.total_km)+' km between check-ins'],
-    ['Days away',(nk.nomad_pct||0)+'%',n(nk.nomad_days)+' days away from home'],
+    ['Days away',(nk.nomad_pct||0)+'%',n(nk.nomad_days)+' days spent over 50 km from home'],
     ['Most loyal',loyal?loyal[0]:'—',loyal?(loyal[2]||[]).length+' different years · '+(loyal[1]||''):''],
   ];
   const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

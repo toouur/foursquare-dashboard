@@ -19,6 +19,8 @@ import yaml
 
 from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals
 from metrics import compute_coverage, compute_explore, compute_milestones, process
+from gen_tips import place_from_checkins as _place_tips
+from metrics.localtime import local_dt as _local_dt, row_local as _row_local
 from metrics.trip_insights import trip_used_plane
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
@@ -197,7 +199,7 @@ def build(data, trips, out_dir='.', extra_replacements=None, pix_dir_json='""'):
     with open(os.path.join(out_dir, 'map_data.json'), 'w', encoding='utf-8') as f:
         json.dump(map_payload, f, ensure_ascii=False, separators=(',', ':'))
     # STATS without the map keys — do NOT mutate `data` (later generators read it).
-    stats_slim = {k: v for k, v in data.items() if k not in _MAP_KEYS and k != 'explore'}
+    stats_slim = {k: v for k, v in data.items() if k not in _MAP_KEYS and k not in ('explore', 'daily_max_km')}
     # The index only shows the Temperature Hunter; the rest of explore stays on stats.html.
     _hunt = ((data.get('explore') or {}).get('weather') or {}).get('hunter')
     if _hunt:
@@ -489,7 +491,7 @@ if __name__ == "__main__":
     _name_report: dict = {}
     data, trips = process(rows, mappings, home_city=home_city, min_trip_checkins=min_checkins, trip_names=trip_names, trip_exclude=trip_exclude, trip_end_overrides=trip_end_overrides, trip_start_overrides=trip_start_overrides, trip_tags=trip_tags, new_country_year_overrides=nc_yr_overrides, flights=_metrics_flights, home_history=home_history, home_venue_ids=home_venue_ids, home_eras=home_eras, trip_name_report=_name_report)
     try:
-        data["milestones"] = compute_milestones(rows, data.get("distance_from_home"))
+        data["milestones"] = compute_milestones(rows, data.get("daily_max_km"))
     except Exception as _mse:
         _pass_failed("milestones", _mse)
     try:
@@ -900,14 +902,13 @@ if __name__ == "__main__":
 
         all_tips = json.loads(tips_path.read_text(encoding="utf-8"))
         all_tips.sort(key=lambda t: -t.get("ts", 0))
+        _place_tips(all_tips, rows)
         recent30 = []
         for t in all_tips[:30]:
             ts = t.get("ts", 0)
             date_str = ""
             if ts:
-                from datetime import datetime, timezone as _tz
-                dt = datetime.fromtimestamp(ts, tz=_tz.utc)
-                date_str = dt.strftime("%d %b %Y")
+                date_str = _local_dt(ts, t.get("lat"), t.get("lng"), t.get("country")).strftime("%d %b %Y")
             raw_country = t.get("country") or ""
             raw_city = t.get("city") or ""
             nc = _CTRY_NORM.get(raw_country, raw_country)
@@ -945,6 +946,7 @@ if __name__ == "__main__":
             continue
         _ts = int(r.get("date", 0) or 0)
         _first_ts = _venue_meta[vid]["first_ts"] if vid in _venue_meta else _ts
+        _day = _row_local(r).strftime("%d %b %Y") if _ts else ""
         _venue_meta[vid] = {
             "city":     r.get("city", ""),
             "country":  r.get("country", ""),
@@ -953,6 +955,8 @@ if __name__ == "__main__":
             "lng":      r.get("lng", ""),
             "last_ts":  _ts,
             "first_ts": _first_ts,
+            "last_d":   _day,
+            "first_d":  _venue_meta[vid]["first_d"] if vid in _venue_meta else _day,
         }
 
     # Build closed-venue set from tips
@@ -981,10 +985,7 @@ if __name__ == "__main__":
                 nc  = _CTRY_NORM.get(raw_country, raw_country)
                 nci = _city_merge.get(raw_city, raw_city)
                 last_ts = meta.get("last_ts", 0)
-                date_str = ""
-                if last_ts:
-                    from datetime import datetime, timezone as _tz
-                    date_str = datetime.fromtimestamp(last_ts, tz=_tz.utc).strftime("%d %b %Y")
+                date_str = meta.get("last_d", "")
                 created_at = int(e.get("createdAt") or 0) or int(meta.get("first_ts") or 0)
                 result.append({
                     "id":         vid,
@@ -1042,7 +1043,7 @@ if __name__ == "__main__":
             _ts = int(_r.get("date", 0) or 0)
             _date_str = ""
             if _ts:
-                _date_str = datetime.fromtimestamp(_ts, tz=timezone.utc).strftime("%d %b %Y")
+                _date_str = _row_local(_r).strftime("%d %b %Y")
             _recent_photos.append({
                 "srcs":     [_pix_dir_uri + "/" + f for f in _photos],
                 "venue":    _r.get("venue", ""),
@@ -1055,6 +1056,7 @@ if __name__ == "__main__":
     # ── Load lists.json for lists.html ───────────────────────────────────────
     lists_path = Path(args.lists) if args.lists else Path(args.input).resolve().parent / "lists.json"
     _lists_data_json = "[]"
+    _lists_countries: set[str] = set()
     if lists_path.exists():
         try:
             _raw_lists = json.loads(lists_path.read_text(encoding="utf-8"))
@@ -1084,15 +1086,13 @@ if __name__ == "__main__":
                         continue
                     _meta = _venue_meta.get(_vid, {})
                     _vloc = _v.get("location") or {}
-                    _raw_country = _meta.get("country", "") or _vloc.get("country", "")
+                    _raw_country = _meta.get("country", "") or (_vloc.get("country") or "").strip()
                     _raw_city    = _meta.get("city", "") or _vloc.get("city", "")
                     _nc  = _CTRY_NORM.get(_raw_country, _raw_country)
                     _nci = _city_merge.get(_raw_city, _raw_city)
                     _last_ts  = _meta.get("last_ts", 0)
                     _first_ts = _meta.get("first_ts", 0)
-                    _ld = ""
-                    if _first_ts:
-                        _ld = datetime.fromtimestamp(_first_ts, tz=timezone.utc).strftime("%d %b %Y")
+                    _ld = _meta.get("first_d", "")
                     _vout: dict = {"id": _vid, "n": (_v.get("name") or "").strip()}
                     _u = (_v.get("canonicalUrl") or "").strip()
                     if _u: _vout["u"] = _u
@@ -1147,6 +1147,7 @@ if __name__ == "__main__":
             for _l in _lists_out:
                 _vs: list[dict] = _l.pop("venues")  # type: ignore[assignment]
                 _ct = _LCounter(v.get("nc") or v.get("country") for v in _vs if (v.get("nc") or v.get("country")))
+                _lists_countries |= {str(c) for c in _ct}
                 _l["nv"] = sum(1 for v in _vs if v.get("visited"))
                 _l["ctop"] = _ct.most_common(1)[0][0] if _ct else ""
                 _l["lts"] = max((v.get("lts") or 0 for v in _vs), default=0)
@@ -1231,9 +1232,8 @@ if __name__ == "__main__":
     # comment-only), each carrying its comment thread.
     _recent_shouts = []
     for s in shouts_for_page[:30]:
-        from datetime import datetime as _dt, timezone as _tz
         try:
-            _d = _dt.fromtimestamp(s["ts"], tz=_tz.utc)
+            _d = _local_dt(s["ts"], s.get("lat"), s.get("lng"), s.get("country"))
             _date_str = _d.strftime("%d %b %Y")
         except (ValueError, OSError):
             _date_str = ""
@@ -1315,11 +1315,11 @@ if __name__ == "__main__":
         (_here / "gen_worldcities.py","world_cities.html", "world_cities.html.tmpl", {"cities_data": data.get("cities"), "country_count": len(data['countries'])}),
         (_here / "gen_venues.py",     "venues.html",       "venues.html.tmpl",       {"photos_by_checkin": _photos_by_checkin, "pix_url": _pix_dir_uri,
                                                                                       "rows": rows}),
-        (_here / "gen_tips.py",       "tips.html",         "tips.html.tmpl",         {"tips_path": str(tips_path), "pix_url": _pix_dir_uri, "country_count": len(data['countries'])}),
+        (_here / "gen_tips.py",       "tips.html",         "tips.html.tmpl",         {"tips_path": str(tips_path), "pix_url": _pix_dir_uri, "rows": rows, "country_count": len(data['countries'])}),
         (_here / "gen_stats.py",      "stats.html",        "stats.html.tmpl",        {"stats_data": data, "anomalies_html": _anomalies_html}),
         (_here / "gen_search.py",     "search.html",       "search.html.tmpl",       {"rows": rows, "all_tips": all_tips, "trips": trips, "metrics": data}),
         (_here / "gen_ratings.py",    "ratings.html",      "ratings.html.tmpl",      {"likes": _likes, "neutral": _neutral, "dislikes": _dislikes, "country_count": len(data['countries'])}),
-        (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json}),
+        (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json, "country_count": len(_lists_countries)}),
         (_here / "gen_guide.py",      "guide.html",        "guide.html.tmpl",        {"rows": rows, "mappings": mappings}),
         (_here / "gen_shouts.py",     "shouts.html",       "shouts.html.tmpl",       {"shouts": shouts_for_page, "country_count": len(data['countries']), "swarm_user_id": fs_user_id}),
     ]:

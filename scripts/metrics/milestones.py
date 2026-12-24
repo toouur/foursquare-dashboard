@@ -106,7 +106,7 @@ def labels_for(*, first_in_country: bool, first_in_city: bool, days_since_city: 
     return labels
 
 
-def compute_milestones(rows: list[dict], distance_from_home: list | None = None,
+def compute_milestones(rows: list[dict], daily_max_km: list | None = None,
                        top_n: int = 400) -> dict:
     """Label the whole history once and derive the records board.
 
@@ -198,9 +198,9 @@ def compute_milestones(rows: list[dict], distance_from_home: list | None = None,
     events.reverse()
 
     records: dict[str, dict] = {}
-    if distance_from_home:
+    if daily_max_km:
         try:
-            dd, km = max(distance_from_home, key=lambda x: float(x[1]))
+            dd, km = max(daily_max_km, key=lambda x: float(x[1]))
             records["farthest_day"] = {"date": str(dd), "km": round(float(km))}
         except (ValueError, TypeError, IndexError):
             pass

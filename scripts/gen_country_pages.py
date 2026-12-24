@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from metrics.companions import collect_companions
+from metrics.localtime import row_local
 from metrics.venues import _f, _Localiser, clean_shout
 
 CTRY_CODE: dict[str, str] = {}
@@ -89,8 +90,7 @@ def _esc(s) -> str:
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def _fmt_date(ts: int) -> str:
-    d = datetime.fromtimestamp(ts, tz=timezone.utc)
+def _fmt_date(d: datetime) -> str:
     return f"{d.day} {_MONTHS[d.month - 1]} {d.year}"
 
 
@@ -589,7 +589,7 @@ def _once_and_not_yet(crows: list[dict], cat_cfg: dict, global_eg: Counter) -> s
     if once:
         chips = []
         for r in once[:ONCE_SHOWN]:
-            yr = datetime.fromtimestamp(_ts(r), tz=timezone.utc).year if _ts(r) else ""
+            yr = row_local(r).year if _ts(r) else ""
             chips.append(f'<a class="chip" href="/venue.html#{_esc(r["venue_id"].strip())}">'
                          f'{_esc((r.get("venue") or "").strip())}<b>{yr}</b></a>')
         out += (f'<section><div class="sec-h">Been once · {len(once):,} places</div>'
@@ -647,10 +647,11 @@ def _render(
     global_eg: Counter | None = None,
     regions_by_country: dict | None = None,
     iso: dict | None = None,
+    n_days: int = 0,
 ) -> None:
     """One country-<slug>.html or city-<slug>.html page plus its log JSON."""
     is_city = kind == "city"
-    tss = sorted(t for t in (_ts(r) for r in crows) if t)
+    dated = sorted((r for r in crows if _ts(r)), key=_ts)
     hood_name = _hood_spellings(crows) if is_city else {}
 
     venues: Counter = Counter()
@@ -679,15 +680,15 @@ def _render(
         mates.update(collect_companions(r))
         ts = _ts(r)
         if ts:
-            d = datetime.fromtimestamp(ts, tz=timezone.utc)
+            d = row_local(r)
             by_year[d.year] += 1
             days.add(d.date())
 
     sub = []
     if is_city and country:
         sub.append(f'<a href="/country-{country_slug(country)}.html">{_esc(country)}</a>')
-    if tss:
-        sub.append(_esc(f"first visit {_fmt_date(tss[0])} · last {_fmt_date(tss[-1])}"))
+    if dated:
+        sub.append(_esc(f"first visit {_fmt_date(row_local(dated[0]))} · last {_fmt_date(row_local(dated[-1]))}"))
     for y0, y1 in home_spans or []:
         sub.append(f'<b class="home-tag">home {y0}–{y1}</b>' if y1 != y0 else f'<b class="home-tag">home {y0}</b>')
 
@@ -695,7 +696,8 @@ def _render(
         _kpi(f"{len(crows):,}", "check-ins")
         + _kpi(f"{len(venues):,}", "venues")
         + (_kpi(f"{len(by_year):,}", "years") if is_city else _kpi(f"{len(places):,}", "cities"))
-        + _kpi(f"{len(days):,}", "days")
+        # a border crossing or a flyover makes no day "By days": say what these days are
+        + _kpi(f"{n_days or len(days):,}", "days" if n_days else "days in transit")
     )
 
     # Year bars (home years tinted on a city page)
@@ -789,7 +791,7 @@ def _render(
             hero_style = f' style="background-image:url(\'{pix_base}/t/{_esc(shots[len(shots) // 2])}\')"'
             hero_cls = ""
         for r in sorted(crows, key=_ts, reverse=True):
-            day = datetime.fromtimestamp(_ts(r), tz=timezone.utc).strftime("%Y-%m-%d") if _ts(r) else ""
+            day = row_local(r).strftime("%Y-%m-%d") if _ts(r) else ""
             for fn in (photos_by_checkin.get((r.get("checkin_id") or "").strip()) or []):
                 all_photos.append([fn, (r.get("venue") or "").strip(), day])
         if all_photos:
@@ -811,7 +813,7 @@ def _render(
         if not 20 <= len(s) <= 260 or s.lower().startswith(("with ", "- with")):
             continue
         try:
-            yr = datetime.fromtimestamp(_ts(r), tz=timezone.utc).year
+            yr = row_local(r).year
         except (ValueError, OSError):
             continue
         score = abs(len(s) - 110)
@@ -921,8 +923,7 @@ def build_page(
                 trips_by_city[cy].append(t)
 
     pix_base = pix_url.rstrip("/") if pix_url else ""
-    all_years = {y for y in (datetime.fromtimestamp(t, tz=timezone.utc).year
-                             for t in (_ts(r) for r in rows) if t)}
+    all_years = {row_local(r).year for r in rows if _ts(r)}
     year_span = list(range(min(all_years), max(all_years) + 1)) if all_years else []
     local = _Localiser()
     for stale in [*out_dir.glob("country_ck_*.json"), *out_dir.glob("city_ck_*.json"),
@@ -944,24 +945,29 @@ def build_page(
                               "boundaries": boundaries or {},
                               "cat_cfg": cat_cfg, "global_eg": global_eg,
                               "regions_by_country": regions_by_country, "iso": iso}
+    # The same day counts as "By days" on the index: transit points and flyovers do
+    # not make a day (Russia said 336 here and 298 there).
+    days_country = {c[0]: c[1] for c in (stats_data or {}).get("countries_by_days") or []}
+    days_city = {c[0]: c[1] for c in (stats_data or {}).get("cities_by_days") or []}
     n_pages = 0
     for country, crows in by_country.items():
         if len(crows) < min_checkins:
             continue
         _render(kind="country", name=country, slug=country_slug(country), crows=crows, country=country,
-                trips_here=trips_by_country.get(country, []), **common)
+                trips_here=trips_by_country.get(country, []), n_days=days_country.get(country, 0), **common)
         n_pages += 1
 
     now_year = year_span[-1] if year_span else datetime.now(timezone.utc).year
     for cy in big:
         crows = by_city[cy]
-        first_year = min((datetime.fromtimestamp(_ts(r), tz=timezone.utc).year for r in crows if _ts(r)),
+        first_year = min((row_local(r).year for r in crows if _ts(r)),
                          default=now_year)
         spans = [(y0 or first_year, y1) for y0, y1 in _home_spans(cy, home_city, home_history, now_year)]
-        home_years = {datetime.fromtimestamp(_ts(r), tz=timezone.utc).year for r in crows
+        home_years = {row_local(r).year for r in crows
                       if _ts(r) and _home_at(_ts(r), home_city, home_history) == cy}
         _render(kind="city", name=cy, slug=slugs[cy], crows=crows, country=city_country[cy],
-                trips_here=trips_by_city.get(cy, []), home_spans=spans, home_years=home_years, **common)
+                trips_here=trips_by_city.get(cy, []), home_spans=spans, home_years=home_years,
+                n_days=days_city.get(cy, 0), **common)
         n_pages += 1
 
     if stats_data is not None:

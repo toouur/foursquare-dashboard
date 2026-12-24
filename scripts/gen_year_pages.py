@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from make_thumbs import thumb_url
+from metrics.localtime import row_local
 from year_covers import load_month_cover_overrides, load_month_notes, select_year_covers
 
 CTRY_CODE: dict[str, str] = {}
@@ -401,7 +402,7 @@ def _compose_month_narrative(
         except (ValueError, TypeError):
             ts = 0
         if ts:
-            d = datetime.fromtimestamp(ts, tz=timezone.utc)
+            d = row_local(r)
             day_counter[d.day] += 1
             if d.weekday() >= 5:
                 weekend_n += 1
@@ -1245,7 +1246,7 @@ def build_page(
             continue
         if not ts:
             continue
-        yr = datetime.fromtimestamp(ts, tz=timezone.utc).year
+        yr = row_local(r).year
         by_year_rows[yr].append(r)
 
     # Index photos by year via the checkin_id → date lookup
@@ -1258,7 +1259,7 @@ def build_page(
         except ValueError:
             continue
         if cid and ts:
-            cid_year[cid] = datetime.fromtimestamp(ts, tz=timezone.utc).year
+            cid_year[cid] = row_local(r).year
             cid_row[cid] = r
     photos_by_year: dict[int, list[dict]] = defaultdict(list)
     photos_by_yr_mo: dict[tuple[int, int], list[dict]] = defaultdict(list)
@@ -1268,7 +1269,7 @@ def build_page(
         if not yr or not fnames or not r:
             continue
         ts = int(r.get("date", 0) or 0)
-        mo = datetime.fromtimestamp(ts, tz=timezone.utc).month if ts else 0
+        mo = row_local(r).month if ts else 0
         for fn in fnames:
             entry = {
                 "src": f"{pix_url.rstrip('/')}/{fn}" if pix_url else fn,
@@ -1300,7 +1301,7 @@ def build_page(
             continue
         if not ts:
             continue
-        d = datetime.fromtimestamp(ts, tz=timezone.utc)
+        d = row_local(r)
         rec = {"text": clean, "venue": r.get("venue", ""), "city": r.get("city", ""),
                "country": r.get("country", ""), "ts": ts}
         shouts_by_year[d.year].append(rec)
@@ -1310,6 +1311,7 @@ def build_page(
     # "new venues" within a given month for narrative flavour.
     venue_first_seen_yr_mo: dict[str, tuple[int, int]] = {}
     country_first_seen_yr_mo: dict[str, tuple[int, int]] = {}
+    new_year = {c: int(y) for y, cs in stats_data.get("new_country_by_year") or [] for c in cs}
     for r in sorted(rows, key=lambda r: int(r.get("date") or 0)):
         try:
             ts_r = int(r.get("date") or 0)
@@ -1317,13 +1319,14 @@ def build_page(
             continue
         if not ts_r:
             continue
-        d_r = datetime.fromtimestamp(ts_r, tz=timezone.utc)
+        d_r = row_local(r)
         ym = (d_r.year, d_r.month)
         vid = (r.get("venue_id") or r.get("venue") or "").strip()
         if vid and vid not in venue_first_seen_yr_mo:
             venue_first_seen_yr_mo[vid] = ym
         country = (r.get("country") or "").strip()
-        if country and country not in country_first_seen_yr_mo:
+        # a country new in a later year by settings.yaml (Turkey 2020) waits for it
+        if country and country not in country_first_seen_yr_mo and d_r.year >= new_year.get(country, 0):
             country_first_seen_yr_mo[country] = ym
     # Rows were iterated in ts order, so insertion order IS discovery order —
     # position N means "the Nth country ever visited".
@@ -1429,7 +1432,7 @@ def build_page(
             try:
                 ts_y = int(r.get("date", 0) or 0)
                 if ts_y:
-                    d_y = datetime.fromtimestamp(ts_y, tz=timezone.utc)
+                    d_y = row_local(r)
                     mo_y = d_y.month
                     mon_y_counter[mo_y] += 1
                     mon_days[mo_y].add(d_y.date())
@@ -1548,7 +1551,7 @@ def build_page(
                 ts_r = int(r.get("date", 0) or 0)
                 if not ts_r:
                     continue
-                rows_by_mo[datetime.fromtimestamp(ts_r, tz=timezone.utc).month].append(r)
+                rows_by_mo[row_local(r).month].append(r)
             except ValueError:
                 continue
 

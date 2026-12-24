@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHARED = (
     "scripts/fetch_geo_context.py",
     "scripts/gen_stats.py",
+    "scripts/metrics/localtime.py",
     "scripts/metrics/explore.py",
     "scripts/metrics/frontiers.py",
     "scripts/metrics/rhythms.py",

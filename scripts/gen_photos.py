@@ -15,6 +15,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from metrics.localtime import row_local, wall_ts
+
 
 def _esc(s: str) -> str:
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
@@ -30,7 +32,8 @@ def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
     """The photo list as string tables + rows — 24k objects with a full URL and
     a repeated venue/city/country each were ~6 MB inline. unpackPhotos() in the
     page rebuilds the same {src, venue, city, country, date, ts} objects.
-    A row is [file, venue#, city#, country#, ts]; file drops PIX_PREFIX, or
+    A row is [file, venue#, city#, country#, ts], ts being the wall-clock time at the
+    place (the page only formats it as a date); file drops PIX_PREFIX, or
     starts with '!' when it does not have it."""
     tables: dict[str, dict[str, int]] = {"V": {}, "C": {}, "K": {}}
 
@@ -42,7 +45,7 @@ def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
     for p in photos:
         f = p["src"][len(base):] if p["src"].startswith(base) else p["src"]
         f = f[len(PIX_PREFIX):] if f.startswith(PIX_PREFIX) else "!" + f
-        rows.append([f, ix("V", p["venue"]), ix("C", p["city"]), ix("K", p["country"]), p["ts"]])
+        rows.append([f, ix("V", p["venue"]), ix("C", p["city"]), ix("K", p["country"]), p.get("wall") or p["ts"]])
     return {"base": base, "pfx": PIX_PREFIX, "r": rows,
             **{t: list(m) for t, m in tables.items()}}
 
@@ -73,9 +76,10 @@ def build_page(
         if not cid:
             continue
         ts = int(r.get("date", 0) or 0)
-        date_str = ""
+        date_str, wall = "", 0
         if ts:
-            date_str = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%d %b %Y")
+            date_str = row_local(r).strftime("%d %b %Y")
+            wall = wall_ts(r)
         raw_city = r.get("city", "")
         raw_country = r.get("country", "")
         ci_meta[cid] = {
@@ -84,6 +88,7 @@ def build_page(
             "country": ctry_norm.get(raw_country, raw_country),
             "date":    date_str,
             "ts":      ts,
+            "wall":    wall,
         }
 
     # Build flat photo list sorted by timestamp desc.
@@ -106,6 +111,7 @@ def build_page(
                 "country": meta.get("country", ""),
                 "date":    meta.get("date", ""),
                 "ts":      ts,
+                "wall":    meta.get("wall", 0),
             })
     if orphaned:
         print(f"  gen_photos: skipped {orphaned} photo(s) with no matching check-in "
@@ -147,18 +153,18 @@ def build_page(
 
     # Build country→cities hierarchy for the filter accordion
     from collections import Counter, defaultdict
+    # every photo counts for its country; the city pills list cities with 5+ photos
+    country_counts: Counter = Counter(p["country"] for p in all_photos if p.get("country"))
     city_country: dict[str, str] = {}
     for p in all_photos:
         if p.get("city") and p.get("country"):
             city_country[p["city"]] = p["country"]
     city_counts = Counter(p["city"] for p in all_photos if p.get("city"))
-    country_counts: Counter = Counter()
     country_cities: dict[str, list] = defaultdict(list)
     for city, count in city_counts.items():
         if count < 5:
             continue
         country = city_country.get(city, "")
-        country_counts[country] += count
         country_cities[country].append({"city": city, "count": count})
     # Sort countries by total photo count, cities within by count
     countries_data = []
@@ -173,16 +179,16 @@ def build_page(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Photos — Check-in Journal</title>
-<meta name="description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {country_count} countries.">
+<meta name="description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {len(country_counts) or country_count} countries.">
 <link rel="canonical" href="https://4sq.andrei-patsiomkin.workers.dev/photos.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Check-in Journal">
 <meta property="og:title" content="Photos — Check-in Journal">
-<meta property="og:description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {country_count} countries.">
+<meta property="og:description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {len(country_counts) or country_count} countries.">
 <meta property="og:url" content="https://4sq.andrei-patsiomkin.workers.dev/photos.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Photos — Check-in Journal">
-<meta name="twitter:description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {country_count} countries.">
+<meta name="twitter:description" content="Venue and place photos from Foursquare check-ins, organised by trip and location across {len(country_counts) or country_count} countries.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css">
 <style>
@@ -558,7 +564,7 @@ fetch({photos_url_json}).then(r=>{{if(!r.ok)throw new Error('HTTP '+r.status);re
 photoStats();
 function photoStats(){{
   // distinct cities of the photos themselves (COUNTRIES only lists each country's top cities)
-  const nCities=new Set(PHOTOS_NEWEST.map(p=>(p.city||'')+'|'+(p.country||'')).filter(k=>k[0]!=='|')).size;
+  const nCities=new Set(PHOTOS_NEWEST.map(p=>p.city).filter(Boolean)).size;
   document.getElementById('phCountries').textContent=COUNTRIES.length+' countries';
   document.getElementById('phCities').textContent=nCities.toLocaleString('en-US')+' cities';
   const ys=PHOTOS_NEWEST.map(p=>p.ts).filter(Boolean);

@@ -274,6 +274,27 @@ check-in is a call or a famous building. Display keeps Foursquare's category. A
 `venue_category_fixes.json` pin always wins — pin a friend's flat abroad to
 "Apartment or Condo" when the rule gets one wrong.
 
+## One number, one rule on every page
+
+The same counter is shown on several pages; each has ONE definition (2026-12-24,
+`tests/test_same_numbers.py`):
+
+- **Date, month, year of a check-in**: local time at the place, `metrics.localtime`
+  (`row_local`, `local_dt`; `wall_ts` for pages that format in the browser). Never
+  `datetime.fromtimestamp(ts, utc)` for something a reader sees. Feed month index and
+  route shards stay UTC: they are storage keys.
+- **Days in a country / city**: the "By Days" rules below, also on country and city pages.
+- **Farthest from home**: the single farthest check-in (`daily_max_km` in the stats).
+- **Shout**: text left after companion tags are cut off (`metrics.shouts.shout_text`).
+- **New countries**: `stats_data["new_country_by_year"]` (honours
+  `new_country_year_overrides`).
+- **City / country of a tip**: those of the check-ins at the venue
+  (`gen_tips.place_from_checkins`).
+
+"Days away" (days with a check-in over 50 km from home) and trip days, and the records
+board (Swarm check-ins only, no reconstructed ones) measure different things on purpose;
+their labels say so.
+
 ## Days in a country / city (index "By Days")
 
 A day counts for a city and its country only when a check-in that day shows you were

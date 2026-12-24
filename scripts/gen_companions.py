@@ -143,7 +143,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, social_data=None,
             ph = (photos_by_checkin or {}).get(r.get('checkin_id', '')) or []
             # the venue's local weekday × hour (0..167) for the profile's rhythm grid
             ld = local(dt, _f(r.get('lat')), _f(r.get('lng')), (r.get('country') or '').strip())
-            ci.append([ts, dt.strftime('%d %b %Y'), dt.strftime('%H:%M'),
+            ci.append([ts, ld.strftime('%d %b %Y'), ld.strftime('%H:%M'),
                        r.get('venue',''), r.get('city',''), r.get('country',''),
                        r.get('category',''), r.get('venue_id',''), ph[0] if ph else '',
                        ld.weekday() * 24 + ld.hour])

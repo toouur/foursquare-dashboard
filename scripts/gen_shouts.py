@@ -3,8 +3,9 @@
 
 """gen_shouts.py — Generate shouts.html (all shout-bearing check-ins)."""
 import json
-from datetime import datetime, timezone
 from pathlib import Path
+
+from metrics.localtime import local_dt
 
 
 def build_page(
@@ -26,8 +27,7 @@ def build_page(
     for s in shouts:
         ts = s["ts"]
         try:
-            d = datetime.fromtimestamp(ts, tz=timezone.utc)
-            date_str = d.strftime("%d %b %Y")
+            date_str = local_dt(ts, s.get("lat"), s.get("lng"), s.get("country")).strftime("%d %b %Y")
         except (ValueError, OSError):
             date_str = ""
         out.append({
@@ -44,12 +44,14 @@ def build_page(
             "comments":   s.get("comments", []),
         })
 
+    n_text = sum(1 for s in out if s["text"])
+    n_countries = len({s["country"] for s in out if s["text"] and s["country"]})
     data_json = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (
         tmpl
         .replace("SHOUTS_DATA_PLACEHOLDER", data_json)
-        .replace("{{COUNTRIES}}", str(country_count))
-        .replace("{{SHOUTS_TOTAL}}", f"{len(out):,}")
+        .replace("{{COUNTRIES}}", str(n_countries or country_count))
+        .replace("{{SHOUTS_TOTAL}}", f"{n_text:,}")
         .replace("{{SWARM_USER_ID}}", swarm_user_id or "")
     )
     Path(out_path).write_text(html, encoding="utf-8")

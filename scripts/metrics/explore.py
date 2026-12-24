@@ -27,7 +27,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict, deque
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 from transform import group_category
@@ -35,6 +35,7 @@ from transform import group_category
 from . import frontiers as fr
 from . import horizons as hz
 from . import rhythms as rh
+from .localtime import row_local
 from .trips import _home_at, _localise, _parse_ts
 
 TILE_ZOOM = 14
@@ -314,6 +315,7 @@ def regions(rows: list[dict], reg: dict, iso: dict | None = None, fixes: dict | 
     check-ins that year outside the region home was in)."""
     iso, fixes, flags = iso or {}, fixes or {}, flags or {}
     first: dict[str, int] = {}
+    first_year: dict[str, int] = {}
     per_year: dict[int, Counter] = defaultdict(Counter)
     home_codes: dict[int, set[str]] = defaultdict(set)
     names, totals = iso.get("names") or {}, iso.get("totals") or {}
@@ -332,9 +334,10 @@ def regions(rows: list[dict], reg: dict, iso: dict | None = None, fixes: dict | 
         slot = by_c[country].setdefault(code, [name, 0, code, 0])
         slot[1] += 1
         ts = int(r.get("date") or 0)
-        y = datetime.fromtimestamp(ts, tz=timezone.utc).year
+        y = row_local(r).year
         if code not in first or ts < first[code]:
             first[code] = ts
+            first_year[code] = y
             slot[3] = y
         per_year[y][code] += 1
         if home_city and r.get("city") == _home_at(ts, home_city, home_history):
@@ -352,8 +355,8 @@ def regions(rows: list[dict], reg: dict, iso: dict | None = None, fixes: dict | 
     ctry_of = {g[2]: c["country"] for c in out for g in c["regions"]}
     years = []
     for y in sorted(per_year):
-        new = sorted((c for c, ts in first.items()
-                      if datetime.fromtimestamp(ts, tz=timezone.utc).year == y), key=lambda c: first[c])
+        new = sorted((c for c in first
+                      if first_year[c] == y), key=lambda c: first[c])
         away = [(c, k) for c, k in per_year[y].most_common() if c not in home_codes[y]]
         years.append({"year": y, "new": len(new), "names": [name_of[c] for c in new[:10]],
                       "total": len(per_year[y]),

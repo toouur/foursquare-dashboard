@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import logging
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 
 from .companions import collect_companions
+from .localtime import local_dt
 
 log = logging.getLogger(__name__)
 
@@ -126,7 +126,7 @@ def shout_analysis(rows: list[dict]) -> dict:
     shouts: list[tuple[int, str, str, str]] = []  # (year, country, city, text)
     for rec in records:
         try:
-            yr = datetime.fromtimestamp(rec["ts"], tz=timezone.utc).year
+            yr = local_dt(rec["ts"], rec.get("lat"), rec.get("lng"), rec.get("country")).year
         except (ValueError, OSError):
             continue
         shouts.append((yr, rec.get("country", ""), rec.get("city", ""), rec["text"]))
@@ -231,40 +231,37 @@ def _build_companion_denylist(rows: list[dict]) -> set[str]:
 _MARKER_RE = _re.compile(r"\[[a-z_]+(?::[^\]]*)?\]")
 
 
-def shout_records(rows: list[dict]) -> list[dict]:
-    """Return check-ins that carry a real text shout, sorted newest-first.
+_WORD_RE = _re.compile(r"[^\W_]+", _re.UNICODE)
 
-    Filters keep only substantive content:
+
+def shout_text(raw: str | None, companion_names: set[str]) -> str:
+    """The person's own words in a shout, or "" when there are none. Every shout
+    count on the site goes through here. Filters keep only substantive content:
       1. Strip trailing " — with X" companion suffix.
       2. Drop shouts whose entire content is just "with X" attribution.
       3. Drop bare companion-name shouts ("Joanna", "Максим") — same
          attribution data leaked in without the "with" prefix.
       4. Drop pure-punctuation shouts (".", "!", "?") which have no signal.
     """
-    companion_names = _build_companion_denylist(rows)
-    # Tokenise candidate text into words for the bare-name check.
-    word_re = _re.compile(r"[^\W_]+", _re.UNICODE)
+    # machine markers on reconstructed rows ([geo_pinned], [coords_approx:…])
+    # are not words — drop them before the shout is shown or counted
+    s = _MARKER_RE.sub("", raw or "").strip()
+    clean = _SHOUT_SUFFIX_RE.sub("", s).strip()
+    if not clean or _SHOUT_WITH_ONLY_RE.match(clean):
+        return ""
+    toks = _WORD_RE.findall(clean)
+    if not toks or all(t.lower() in companion_names for t in toks):
+        return ""
+    return clean
 
+
+def shout_records(rows: list[dict]) -> list[dict]:
+    """Return check-ins that carry a real text shout (see shout_text), newest first."""
+    companion_names = _build_companion_denylist(rows)
     out: list[dict] = []
     for r in rows:
-        # machine markers on reconstructed rows ([geo_pinned], [coords_approx:…])
-        # are not words — drop them before the shout is shown or counted
-        s = _MARKER_RE.sub("", r.get("shout") or "").strip()
-        if not s:
-            continue
-        clean = _SHOUT_SUFFIX_RE.sub("", s).strip()
+        clean = shout_text(r.get("shout"), companion_names)
         if not clean:
-            continue
-        # Skip pure companion-attribution shouts ("with Joanna", "— with Tata")
-        if _SHOUT_WITH_ONLY_RE.match(clean):
-            continue
-        # Skip if every alphanumeric token is itself a known companion name
-        # (covers bare "Joanna", "Максим", "NIkita Tata" etc.)
-        toks = word_re.findall(clean)
-        if toks and all(t.lower() in companion_names for t in toks):
-            continue
-        # Skip pure-punctuation shouts (no word tokens at all)
-        if not toks:
             continue
         try:
             ts = int(r["date"])
@@ -343,6 +340,8 @@ def merge_comments_into_shouts(
                 "country":    (r.get("country") or "").strip(),
                 "category":   (r.get("category") or "").strip(),
                 "companions": collect_companions(r),
+                "lat":        r.get("lat") or None,
+                "lng":        r.get("lng") or None,
                 "checkin_id": cid,
                 "comments":   items,
             })

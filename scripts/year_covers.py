@@ -44,8 +44,9 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
 from pathlib import Path
+
+from metrics.localtime import row_local
 
 _MONTH_KEY_RE = re.compile(r"^(\d{4})-(\d{1,2})$")
 _NOTE_KEY_RE = re.compile(r"^(\d{4})-(\d{1,2})-note$")
@@ -133,7 +134,7 @@ def select_year_covers(
         except (ValueError, TypeError):
             continue
         if cid and ts:
-            cid_year[cid] = datetime.fromtimestamp(ts, tz=timezone.utc).year
+            cid_year[cid] = row_local(r).year
             cid_row[cid] = r
 
     # Gather scored candidates per year + a filename → (year, cid, ts) index

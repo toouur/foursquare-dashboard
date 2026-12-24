@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tips — Check-in Journal</title>
-<meta name="description" content="1,900+ personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
+<meta name="description" content="{{TIPS_TOTAL}} personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
 <link rel="canonical" href="https://4sq.pages.dev/tips.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Check-in Journal">
 <meta property="og:title" content="Tips — Check-in Journal">
-<meta property="og:description" content="1,900+ personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
+<meta property="og:description" content="{{TIPS_TOTAL}} personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
 <meta property="og:url" content="https://4sq.pages.dev/tips.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Tips — Check-in Journal">
-<meta name="twitter:description" content="1,900+ personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
+<meta name="twitter:description" content="{{TIPS_TOTAL}} personal Foursquare tips for venues across {{COUNTRIES}} countries, with agree counts and venue status. Sorted by date, popularity or venue type.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -220,11 +220,11 @@ const TABS_DATA = TABS_DATA_PLACEHOLDER;
 // ── Page insight ───────────────────────────────────────────────────────────
 (function(){
   if (!ALL.length) return;
-  var ctrSet = new Set(ALL.map(function(t){return t.country;}).filter(Boolean));
+  var ctrSet = new Set(ALL.map(function(t){return t.nc||t.country;}).filter(Boolean));
   var oldest = ALL[ALL.length - 1];
   var newest = ALL[0];
-  var oldYr  = oldest && oldest.ts ? new Date(oldest.ts * 1000).getFullYear() : '';
-  var newYr  = newest && newest.ts ? new Date(newest.ts * 1000).getFullYear() : '';
+  var oldYr  = oldest && oldest.date ? oldest.date.slice(-4) : '';
+  var newYr  = newest && newest.date ? newest.date.slice(-4) : '';
   var yearSpan = (oldYr && newYr && oldYr !== newYr) ? oldYr + '–' + newYr : (oldYr || '');
   var txt = ALL.length.toLocaleString() + ' tips written across ' + ctrSet.size + ' countries'
     + (yearSpan ? ', ' + yearSpan : '') + '. '

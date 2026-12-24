@@ -11,7 +11,6 @@ searches, filters, re-sorts or scrolls past the top — inlining all ~34k venues
 """
 import csv, hashlib, json, sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
 
 TOP_N = 500
@@ -29,24 +28,32 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
         from transform import load_mappings, apply_transforms
         rows = list(csv.DictReader(open(csv_path, encoding='utf-8')))
         rows = apply_transforms(rows, load_mappings(config_dir))
+    from metrics.localtime import row_local
+    from metrics.milestones import _f
     photos_by_checkin = photos_by_checkin or {}
     vm = defaultdict(lambda: {'count':0,'name':'','city':'','country':'','category':'','vid':'','years':set(),'photo':('', 0)})
     for r in rows:
         vid = r.get('venue_id','').strip()
-        if not vid: continue
         vname = r.get('venue','').strip()
         if not vname: continue
-        vm[vid]['count'] += 1
-        vm[vid]['name'] = vname
-        vm[vid]['city'] = r.get('city','')
-        vm[vid]['country'] = r.get('country','')
-        vm[vid]['category'] = r.get('category','')
-        vm[vid]['vid'] = vid
+        key = vid
+        if not vid:
+            # a reconstructed place without a Foursquare id: one per spot, as in
+            # metrics.stats unique_places (this page said 34,410, the index 34,430)
+            la, lo = _f(r.get('lat')), _f(r.get('lng'))
+            if la is None or lo is None: continue
+            key = f'@{la:.3f},{lo:.3f}'
+        vm[key]['count'] += 1
+        vm[key]['name'] = vname
+        vm[key]['city'] = r.get('city','')
+        vm[key]['country'] = r.get('country','')
+        vm[key]['category'] = r.get('category','')
+        vm[key]['vid'] = vid
         ts = int(r.get('date',0) or 0)
-        if ts: vm[vid]['years'].add(datetime.fromtimestamp(ts, tz=timezone.utc).year)
+        if ts: vm[key]['years'].add(row_local(r).year)
         pics = photos_by_checkin.get(r.get('checkin_id', '')) or []
-        if pics and ts >= vm[vid]['photo'][1]:          # the latest photo taken there
-            vm[vid]['photo'] = (pics[0], ts)
+        if pics and ts >= vm[key]['photo'][1]:          # the latest photo taken there
+            vm[key]['photo'] = (pics[0], ts)
     venues = sorted(vm.values(), key=lambda v: -v['count'])
     vout = [[v['name'],v['city'],v['country'],v['category'],v['count'],sorted(v['years']),v['vid']] for v in venues]
     body = json.dumps(vout, ensure_ascii=False, separators=(',',':'))

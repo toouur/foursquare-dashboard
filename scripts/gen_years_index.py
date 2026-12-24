@@ -11,10 +11,10 @@ sorted newest-first with the vivid narrative front and centre.
 """
 
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 
 from make_thumbs import thumb_url
+from metrics.localtime import row_local
 from year_covers import select_year_covers
 
 
@@ -23,7 +23,7 @@ def _plural(n: int, singular: str, plural: str | None = None) -> str:
     return f"{n:,} {word}"
 
 
-def life_narrative(year_summaries: list[dict]) -> str:
+def life_narrative(year_summaries: list[dict], total_km: int = 0) -> str:
     """Compose the cross-year "summary of my life" lede for the /years hero.
 
     Warm-memoir voice: first-person, reflective, understated. Every clause is
@@ -42,7 +42,7 @@ def life_narrative(year_summaries: list[dict]) -> str:
     # new_* count first-time places per year, so their sum is the lifetime distinct total.
     n_countries = sum(y.get("new_countries", 0) for y in ys)
     n_cities = sum(y.get("new_cities", 0) for y in ys)
-    total_km = sum(y.get("distance_km", 0) for y in ys)
+    total_km = total_km or sum(y.get("distance_km", 0) for y in ys)
 
     # The place whose name headlines the most years — "where I kept coming back".
     city_years: Counter = Counter()
@@ -154,7 +154,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None,
     for r in rows:
         ts = int(r.get("date") or 0)
         if ts and r.get("source_app") != "refurbished":
-            real_years.add(datetime.fromtimestamp(ts, tz=timezone.utc).year)
+            real_years.add(row_local(r).year)
     peak = max((ys.get("total", 0) for ys in year_summaries), default=0) or 1
     strip_html = "".join(
         f'<a class="ybar{"" if ys["year"] in real_years or not rows else " recon"}" href="#y{ys["year"]}">'
@@ -191,7 +191,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None,
         )
 
     # Cross-year "summary of my life" lede — grows on its own as years accrue.
-    life_html = life_narrative(year_summaries)
+    life_html = life_narrative(year_summaries, round(stats_data.get("total_km") or 0))
 
     html = HTML.format(
         hero_photo=hero_photo,

@@ -67,7 +67,7 @@ def test_eras_are_computed_from_their_own_rows():
 def test_travel_facts():
     trips = [{"start_date": "2016-09-01", "duration": 3}, {"start_date": "2015-12-31", "duration": 2}]
     yf = compute_year_facts(_rows(), "Minsk", ERAS, trips=trips,
-                            distance_from_home=[["2016-09-01", 470], ["2015-03-01", 2]],
+                            daily_max_km=[["2016-09-01", 470], ["2015-03-01", 2]],
                             coverage={"years": [{"y": 2016, "rg": 120}]})
     assert yf["years"]["2016"]["trips"] == 1 and yf["years"]["2016"]["trip_days"] == 3
     assert yf["years"]["2016"]["farthest_km"] == 470 and yf["years"]["2016"]["rg_km"] == 120

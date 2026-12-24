@@ -4,8 +4,9 @@
 """gen_tips.py — Generate tips.html from data/tips.json."""
 import json
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
+
+from metrics.localtime import local_dt
 
 # Foursquare API returns country names in local language; CTRY_NORM maps the
 # raw forms to canonical English used everywhere else (flag dict, timezone
@@ -29,7 +30,24 @@ def _load_country_aliases() -> dict:
 CTRY_NORM = _load_country_aliases()
 
 
-def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_url="", country_count=0):
+def place_from_checkins(tips: list[dict], rows: list[dict] | None) -> None:
+    """A tip arrives with the place spelled in the venue's own language or blank
+    (Napoli, Беларусь, Nederland). Where the venue has a check-in, take the city and
+    country the rest of the site shows for it; the page counted 62 countries, 45 real."""
+    last: dict[str, tuple[int, str, str]] = {}
+    for r in rows or []:
+        vid = (r.get("venue_id") or "").strip()
+        ts = int(r.get("date") or 0)
+        if vid and ts >= last.get(vid, (0, "", ""))[0]:
+            last[vid] = (ts, (r.get("city") or "").strip(), (r.get("country") or "").strip())
+    for t in tips:
+        _, city, country = last.get((t.get("venue_id") or "").strip(), (0, "", ""))
+        if country:
+            t["country"] = country
+            t["city"] = city or t.get("city") or ""
+
+
+def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_url="", country_count=0, rows=None):
     TEMPLATE = Path(tmpl_path).read_text(encoding="utf-8")
 
     tips_file = Path(tips_path) if tips_path else Path(csv_path).parent / "tips.json"
@@ -37,7 +55,9 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
     if not tips_file.exists():
         html = (TEMPLATE
                 .replace("TIPS_DATA_PLACEHOLDER", "[]")
-                .replace("TABS_DATA_PLACEHOLDER", "{}"))
+                .replace("TABS_DATA_PLACEHOLDER", "{}")
+                .replace("{{TIPS_TOTAL}}", "0")
+                .replace("{{COUNTRIES}}", str(country_count)))
         Path(out_path).write_text(html, encoding="utf-8")
         print(f"tips.html -> {out_path}  (no tips data — run fetch_tips.py first)")
         return
@@ -55,11 +75,12 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
 
     tips = json.loads(tips_file.read_text(encoding="utf-8"))
     tips.sort(key=lambda t: -t.get("ts", 0))
+    place_from_checkins(tips, rows)
 
     for t in tips:
         ts = t.get("ts", 0)
         if ts:
-            dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+            dt = local_dt(ts, t.get("lat"), t.get("lng"), CTRY_NORM.get(t.get("country") or "", t.get("country")))
             t["date"] = dt.strftime("%d %b %Y")
             t["time"] = dt.strftime("%H:%M")
         else:
@@ -99,7 +120,8 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
     html = (TEMPLATE
             .replace("TIPS_DATA_PLACEHOLDER", tips_json)
             .replace("TABS_DATA_PLACEHOLDER", tabs_json)
-            .replace("{{COUNTRIES}}", str(country_count)))
+            .replace("{{TIPS_TOTAL}}", f"{len(tips):,}")
+            .replace("{{COUNTRIES}}", str(len(country_counts) or country_count)))
     Path(out_path).write_text(html, encoding="utf-8")
     size = Path(out_path).stat().st_size // 1024
     print(f"tips.html -> {out_path}  ({size}KB, {len(tips):,} tips)")

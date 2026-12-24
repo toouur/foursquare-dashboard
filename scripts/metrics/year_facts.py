@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 from .companions import collect_companions
 from .milestones import _f, _Localiser
+from .shouts import _build_companion_denylist, shout_text
 from .trips import _home_at, _parse_ts
 
 REFURB = "refurbished"
@@ -31,7 +32,7 @@ def _top(c: Counter, n: int = TOP) -> list[list]:
 
 
 def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]],
-           photos_by_checkin: dict, home_city: str, home_history: list) -> dict:
+           photos_by_checkin: dict, home_city: str, home_history: list, names: set[str]) -> dict:
     venues: set[str] = set()
     cities: Counter[str] = Counter()
     countries: Counter[str] = Counter()
@@ -69,7 +70,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
         if vid and cat != HOME_CATEGORY and r.get("venue"):
             vnames[r["venue"]] += 1
         comp.update(collect_companions(r))
-        if (r.get("shout") or "").strip():
+        if shout_text(r.get("shout"), names):      # not Swarm's own "with A, B"
             shouts += 1
         photos += len(photos_by_checkin.get(r.get("checkin_id") or "") or [])
         if not is_rf:
@@ -93,16 +94,20 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
 
 def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tuple[int, str]] | None = None,
                        trips: list[dict] | None = None, photos_by_checkin: dict | None = None,
-                       distance_from_home: list | None = None, coverage: dict | None = None) -> dict:
+                       daily_max_km: list | None = None, coverage: dict | None = None,
+                       new_country_by_year: list | None = None) -> dict:
     """Returns ``{years: {"2015": facts}, eras: [{id, label, city, from, to, facts}]}``.
 
     `from`/`to` are UTC ``YYYY-MM-DD`` (to exclusive, null for the current era).
     Year facts also carry `trips`, `trip_days`, `farthest_km` and `rg_km`; era
-    facts carry the same summed over their span.
+    facts carry the same summed over their span. `new_country_by_year` (stats) is
+    the site's one answer to which year a country was new, with the overrides from
+    settings.yaml applied; without it the first check-in decides.
     """
     home_history = home_history or []
     trips = trips or []
     photos_by_checkin = photos_by_checkin or {}
+    names = _build_companion_denylist(rows)
     loc = _Localiser()
     items: list[tuple[datetime, dict]] = []
     for r in rows:
@@ -140,7 +145,7 @@ def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tupl
                 by_era[i].append(it)
                 break
 
-    dist = [(str(d), float(km)) for d, km in (distance_from_home or [])]
+    dist = [(str(d), float(km)) for d, km in (daily_max_km or [])]
     rg = {y["y"]: y["rg"] for y in (coverage or {}).get("years", [])}
 
     def _travel(lo: str, hi: str | None) -> dict:
@@ -151,9 +156,13 @@ def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tupl
 
     years = {}
     for y in sorted(by_year):
-        f = _facts(by_year[y], firsts, photos_by_checkin, home_city, home_history)
+        f = _facts(by_year[y], firsts, photos_by_checkin, home_city, home_history, names)
         f.update(_travel(f"{y}-01-01", f"{y + 1}-01-01"))
         f["rg_km"] = rg.get(y)
+        if new_country_by_year:
+            order = list(firsts["country"])
+            f["new_countries"] = sorted((c for yr, cs in new_country_by_year if str(yr) == str(y) for c in cs),
+                                        key=lambda c: order.index(c) if c in order else len(order))
         years[str(y)] = f
 
     def _day(ts: int | None) -> str | None:
@@ -163,7 +172,7 @@ def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tupl
     for i, ((a, b, city), its) in enumerate(zip(bounds, by_era)):
         if not its:
             continue
-        f = _facts(its, firsts, photos_by_checkin, home_city, home_history)
+        f = _facts(its, firsts, photos_by_checkin, home_city, home_history, names)
         f.update(_travel(_day(a) or "0000-00-00", _day(b)))
         f["rg_km"] = None
         y0, y1 = its[0][0].year, its[-1][0].year

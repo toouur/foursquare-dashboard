@@ -352,20 +352,22 @@ function show(idx){
   const [name,count,all,uid]=COMP[cur];
   if(!all.length){document.getElementById('main').innerHTML='<div class="pf-eyebrow" style="padding:40px 0">Could not load '+esc(name)+'’s check-ins — reload the page.</div>';const c=COMP[cur];if(c._failed){c[2]=c._failed;c._loading=null;c._failed=null;}return;}
   const ts=all.map(r=>r[0]), first=Math.min(...ts), last=Math.max(...ts);
+  // the day at the place (r[1] is its local date): what the bars and dates are drawn from
+  const ws=all.map(r=>Date.parse(r[1]+' UTC')/1000), wf=Math.min(...ws), wl=Math.max(...ws);
   const firstRow=all.find(r=>r[0]===first), lastRow=all.find(r=>r[0]===last);
   const venueLink=r=>r[7]?`<a href="/venue.html#${esc(r[7])}">${esc(r[3]||'—')}</a>`:esc(r[3]||'—');
   // by year, or by month for a companionship shorter than three calendar years
-  const y0=dUTC(first).getUTCFullYear(), y1=dUTC(last).getUTCFullYear();
+  const y0=dUTC(wf).getUTCFullYear(), y1=dUTC(wl).getUTCFullYear();
   let bars='', byLbl;
   if(y1-y0<2){
     byLbl='by month';
-    const m0=y0*12+dUTC(first).getUTCMonth(), m1=y1*12+dUTC(last).getUTCMonth(), cnt=new Array(m1-m0+1).fill(0);
-    ts.forEach(t=>{const d=dUTC(t);cnt[d.getUTCFullYear()*12+d.getUTCMonth()-m0]++;});
+    const m0=y0*12+dUTC(wf).getUTCMonth(), m1=y1*12+dUTC(wl).getUTCMonth(), cnt=new Array(m1-m0+1).fill(0);
+    ws.forEach(t=>{const d=dUTC(t);cnt[d.getUTCFullYear()*12+d.getUTCMonth()-m0]++;});
     const mx=Math.max(...cnt);
     bars=cnt.map((v,i)=>{const m=(m0+i)%12,y=Math.floor((m0+i)/12);return `<div class="pf-bar" title="${MON[m]} ${y}: ${v}"><span class="v">${v||''}</span><i style="height:${Math.max(3,Math.round(120*v/mx))}px"></i><span class="l">${MON[m][0]}${m===0||i===0?'<br>'+String(y).slice(2):''}</span></div>`;}).join('');
   }else{
     byLbl='by year';
-    const cnt={};ts.forEach(t=>{const y=dUTC(t).getUTCFullYear();cnt[y]=(cnt[y]||0)+1;});
+    const cnt={};ws.forEach(t=>{const y=dUTC(t).getUTCFullYear();cnt[y]=(cnt[y]||0)+1;});
     const mx=Math.max(...Object.values(cnt));
     for(let y=y0;y<=y1;y++){const v=cnt[y]||0;bars+=`<div class="pf-bar" title="${y}: ${v}"><span class="v">${v||''}</span><i style="height:${Math.max(3,Math.round(120*v/mx))}px"></i><span class="l">${String(y).slice(2)}</span></div>`;}
   }
@@ -402,7 +404,7 @@ function show(idx){
   PF_GAL=PIX?all.filter(r=>r[8]).map(r=>({src:PIX+'/'+r[8],cap:r[1]+' · '+(r[3]||'')})):[];
   const strip=PF_GAL.slice(0,12).map(photoTile).join('');
   const yrs=(last-first)/86400/365.25;
-  const since=MON[dUTC(first).getUTCMonth()]+' '+dUTC(first).getUTCFullYear();
+  const since=MON[dUTC(wf).getUTCMonth()]+' '+dUTC(wf).getUTCFullYear();
   document.getElementById('main').innerHTML=`
     <div class="pf-hero"><div class="pf-av" style="background:${GRAD[idx%GRAD.length]}">${esc(initial(name))}</div><div>
       <div class="pf-eyebrow">Companion · since ${since}</div>
@@ -410,15 +412,15 @@ function show(idx){
     </div></div>
     <div class="pf-kpis">
       <div class="pf-kpi"><b>${count.toLocaleString()}</b><span>check-ins together</span></div>
-      <div class="pf-kpi"><b>${yrs<1?Math.max(1,Math.round(yrs*12))+' mo':Math.round(yrs)+' yr'+(Math.round(yrs)===1?'':'s')}</b><span>since the first one</span></div>
+      <div class="pf-kpi"><b>${yrs<1?Math.max(1,Math.round(yrs*12))+' mo':Math.round(yrs)+' yr'+(Math.round(yrs)===1?'':'s')}</b><span>from first to latest</span></div>
       <div class="pf-kpi"><b>${nCities}</b><span>cities · ${nCtry} countr${nCtry===1?'y':'ies'}</span></div>
       <div class="pf-kpi"><b>${together.length}</b><span>trips together</span></div>
       ${LIKED_BY[uid]?`<div class="pf-kpi"><b>♥ ${LIKED_BY[uid].toLocaleString()}</b><span>of your check-ins liked</span></div>`:''}
     </div>
     <div class="bento">
       <div class="box s4"><h3>Check-ins together ${byLbl}</h3><div class="pf-bars">${bars}</div></div>
-      <div class="box s2"><h3>First &amp; latest</h3><div class="pf-date">${dShort(first)}</div><div class="pf-where">${venueLink(firstRow)}</div>
-        <div class="pf-date l">${dShort(last)}</div><div class="pf-where" style="margin-bottom:0">${venueLink(lastRow)}</div></div>
+      <div class="box s2"><h3>First &amp; latest</h3><div class="pf-date">${dShort(wf)}</div><div class="pf-where">${venueLink(firstRow)}</div>
+        <div class="pf-date l">${dShort(wl)}</div><div class="pf-where" style="margin-bottom:0">${venueLink(lastRow)}</div></div>
       <div class="box s3"><h3>Your places</h3>${places}</div>
       <div class="box s3"><h3>When you meet · weekday × hour</h3><div class="heat">${heatHtml}</div><h3 style="margin-top:20px">Cities</h3><div class="pf-cities">${cities}</div></div>
       ${tripsHtml?`<div class="box s6"><h3>Trips together · ${together.length}</h3><div class="tgrid" id="pfTrips">${tripsHtml}</div>
@@ -506,7 +508,7 @@ show(idx>=0?idx:0);
     if (el2 && comp.length) {
       var topName = comp[0][0] || '';
       var topCnt  = comp[0][1] || 0;
-      el2.textContent = comp.length + ' companions tracked. '
+      el2.textContent = COMP.length + ' companions tracked. '
         + (topName ? topName + ' leads with ' + topCnt.toLocaleString() + ' shared check-ins. ' : '')
         + 'Every name here is a shared memory.';
     }
