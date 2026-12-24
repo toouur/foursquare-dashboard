@@ -268,7 +268,12 @@ def main(argv: list[str] | None = None) -> int:
     log.info("me=%s, %d friends", me, len(names))
     if args.probe:
         fid = (args.friends.split(",")[0].strip() if args.friends else next(iter(names), "65059151"))
-        resp = _get(token, "users/self/historysearch", {"friendId": fid, "limit": 5})
+        ask = {"friendId": fid, "limit": 5}
+        try:
+            resp = _get(token, "users/self/historysearch", ask, attempts=3)
+        except ServerError:      # a history too long to serve whole: the last two months will do
+            resp = _get(token, "users/self/historysearch",
+                        {**ask, "afterTimestamp": int(time.time()) - 60 * 86400})
         items = (resp.get("checkins") or {}).get("items") or []
         hit = sum(1 for c in items if any(str((o.get("user") or {}).get("id")) == fid
                                          for o in (c.get("overlaps") or {}).get("items") or []))
