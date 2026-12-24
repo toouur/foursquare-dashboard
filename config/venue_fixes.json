@@ -1471,5 +1471,8 @@
   "578a0293498e6cad289f99e6": {"city": "Vishnyowka", "country": "Belarus", "_note": "Минская кольцевая автодорога 2 (МКАД-2) (was Minsk District)"},
   "5edb765579f44f0008d8f64d": {"city": "Artyomki", "country": "Russia", "_note": "Минское Шоссе (was Smolensk Region)"},
   "4e7c76c6aeb7527f4d1bc2f6": {"city": "Pskov", "country": "Russia", "_note": "ТНК (was Pskov Region)"},
-  "50821ed3e4b0be59d57dcf81": {"city": "Kamennaya Gora", "country": "Russia", "_note": "АЗС Роснефть (was Smolensk Region)"}
+  "50821ed3e4b0be59d57dcf81": {"city": "Kamennaya Gora", "country": "Russia", "_note": "АЗС Роснефть (was Smolensk Region)"},
+  "536dfd88498ee2fceadf7f7c": {"city": "Zarechye", "country": "Belarus", "_note": "Центр Парусного Спорта (was Minsk)"},
+  "520e387111d2d3f77a485d6d": {"city": "Mamaia", "country": "Romania", "_note": "Plaja Flora (was Constanța)"},
+  "4c742c7466be6dcb67f9bc0f": {"city": "Khutir-Mykhailivskyi", "country": "Ukraine", "_note": "Хутір-Михайлівський station, Sumy Oblast (was blank)"}
 }
