@@ -328,7 +328,7 @@ never qualify. Audit of 2026-11-13: it brought back 4 home days, nothing else.
 A whole-country check-in ("Russia" from the Minsk–Moscow train) never carries a city of
 another country (`transform.drop_foreign_city_on_country_rows`): the city goes blank, the
 country stays. "Another country" = no real check-in puts that city in this country, so a
-border twin (Sculeni, Ungheni) keeps its name on both sides.
+border twin (Sculeni) keeps its name on both sides.
 
 Two guards against a city being named from far away (review of 2026-11-13):
 - **Generic merge names** (`transform.GENERIC_CITY_NAMES`: Downtown, Centre, Old Town…)

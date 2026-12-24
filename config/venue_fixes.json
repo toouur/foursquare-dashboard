@@ -401,7 +401,7 @@
     "_note": "Пором на кордоні"
   },
   "4f4c34d8e4b088c4ace3be85": {
-    "city": "Ungheni",
+    "city": "Ungheni-Prut",
     "country": "Romania",
     "_note": "Frontiera Ungheni Prut [RO] / Ungheni [MD]"
   },
@@ -681,7 +681,7 @@
     "_note": "Podul peste Prut"
   },
   "50204b65e4b0112a681172a0": {
-    "city": "Ungheni",
+    "city": "Ungheni-Prut",
     "country": "Romania",
     "_note": "Eiffel Bridge (Podul Eiffel)"
   },
@@ -1435,5 +1435,12 @@
     "city": "Kronshtadt",
     "country": "Russia",
     "_note": "Док Петровский (was Saint Petersburg)"
-  }
+  },
+  "4d986aa761a3a1cd4ad6cc42": {"city": "Zarechye", "country": "Belarus", "_note": "Заславское водохранилище (was Minsk)"},
+  "535d3a72498e3be0ff81dbe3": {"city": "Zarechye", "country": "Belarus", "_note": "Минское море (пляж #3) (was Minsk)"},
+  "4ff98713e4b01a84ee9daef4": {"city": "Zarechye", "country": "Belarus", "_note": "4 Пляж Минское море (was Minsk District)"},
+  "64bab1ecbeeca7588d48071e": {"city": "Miory", "country": "Belarus", "_note": "Дева Мария (was Yaznenski, a rural council; the point is in the town)"},
+  "64bacecaa55f60553edf8449": {"city": "Miory", "country": "Belarus", "_note": "Памятник Воинам-Интернационалистам (was Yaznenski)"},
+  "64baac1af1bb5151f53f6a3d": {"city": "Miory", "country": "Belarus", "_note": "Площадь Павших Борцов (was Yaznenski)"},
+  "64bacd6d6d8ffe5522bde247": {"city": "Miory", "country": "Belarus", "_note": "Улица Ленина (was Yaznenski)"}
 }
