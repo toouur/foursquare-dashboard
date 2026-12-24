@@ -1114,19 +1114,21 @@
       "Food and Beverage Retail",
       "Discount Store",
       "Warehouse or Wholesale Store",
-      "Butcher",
       "Health Food Store",
-      "Fruit and Vegetable Store",
-      "Fish Market"
+      "Gourmet Store"
     ],
     "Markets": [
       "Market",
       "Farmers Market",
       "Flea Market",
-      "Gourmet Store",
       "Christmas Market",
-      "Night Market",
-      "Cheese Store"
+      "Night Market"
+    ],
+    "Specialty Food": [
+      "Butcher",
+      "Fish Market",
+      "Cheese Store",
+      "Fruit and Vegetable Store"
     ],
     "Shopping Malls": [
       "Shopping Mall",
