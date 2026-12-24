@@ -252,6 +252,8 @@ def _world_cities(s: Site) -> str:
 def _placeholders(s: Site) -> str:
     bad = []
     for f in sorted(s.dir.glob("*.html")):
+        if f.name == "solution.html":     # hand-written page ABOUT the templates: quotes their marks
+            continue
         m = re.search(r"\{\{[A-Z_]+\}\}", s.page(f.name))
         if m:
             bad.append(f"{f.name}: {m.group(0)}")

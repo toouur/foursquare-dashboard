@@ -50,6 +50,14 @@ def test_venue_seen_in_many_towns_is_placed_by_its_latest_check_in(tmp_path):
     assert "tips places" not in [p["check"] for p in cc.run(tmp_path, rows)]
 
 
+def test_unfilled_placeholder_is_found_but_not_in_the_page_about_templates(tmp_path):
+    rows = _site(tmp_path)
+    (tmp_path / "solution.html").write_text("the {{CTRY_CODE_JSON}} mark", encoding="utf-8")
+    assert cc.run(tmp_path, rows) == []
+    (tmp_path / "feed.html").write_text("{{CTRY_CODE_JSON}}", encoding="utf-8")
+    assert [p["check"] for p in cc.run(tmp_path, rows)] == ["placeholders"]
+
+
 def _notify(tmp_path, now, live, others=None):
     f = tmp_path / cc.OUT_NAME
     f.write_text(json.dumps({"checks": 9, "problems": now}), encoding="utf-8")
