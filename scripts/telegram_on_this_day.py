@@ -65,6 +65,7 @@ from transform import load_mappings, apply_transforms, build_blank_city_resolver
 from metrics.trips import _parse_ts, _localise, _home_at  # noqa: E402
 from metrics.companions import collect_companions  # noqa: E402
 import llm_ladder  # noqa: E402
+import telegram_send  # noqa: E402
 
 log = logging.getLogger("on_this_day")
 
@@ -476,11 +477,11 @@ def tg_send(token: str, chat_id: str, texts: list[str], albums: list[tuple[str, 
             session=requests) -> bool:
     api = f"https://api.telegram.org/bot{token}"
     for text in texts:
-        resp = session.post(f"{api}/sendMessage", data={
-            "chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true",
-        }, timeout=30)
-        if not resp.ok:
-            log.error("sendMessage failed: %s %s", resp.status_code, resp.text[:300])
+        # telegram_send retries a dropped connection, 429 and 5xx (the echo failed
+        # on "Connection reset by peer" 2026-12-07 and 2026-12-22), never a read timeout.
+        ok, detail = telegram_send.send_message(token, chat_id, text, session=session)
+        if not ok:
+            log.error("sendMessage failed: %s", detail)
             return False
     for caption, urls in albums:
         try:

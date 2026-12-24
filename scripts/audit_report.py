@@ -207,7 +207,7 @@ def main() -> int:
     print(render(twins, unknown, suspects, review_missing))
 
     if args.telegram and (twins or unknown or suspects or review_missing):
-        import requests
+        import telegram_send
         token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         if not token or not chat:
             print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set — not sent", file=sys.stderr)
@@ -216,11 +216,10 @@ def main() -> int:
         if os.environ.get("GITHUB_RUN_ID"):
             run_url = (f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/"
                        f"{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{os.environ['GITHUB_RUN_ID']}")
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30, data={
-            "chat_id": chat, "text": telegram_text(twins, unknown, suspects, run_url, review_missing),
-            "parse_mode": "HTML", "disable_web_page_preview": "true"})
-        if r.status_code != 200:
-            print(f"Telegram sendMessage failed: {r.status_code} {r.text[:300]}", file=sys.stderr)
+        ok, detail = telegram_send.send_message(
+            token, chat, telegram_text(twins, unknown, suspects, run_url, review_missing))
+        if not ok:
+            print(f"Telegram sendMessage failed: {detail}", file=sys.stderr)
             return 1
     return 0
 

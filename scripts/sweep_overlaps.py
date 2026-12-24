@@ -40,6 +40,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent))
 import transform  # noqa: E402
+import telegram_send  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -271,9 +272,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.telegram and (added or untagged):
         tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         if tok and chat:
-            requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
-                          data={"chat_id": chat, "text": text[:3900],
-                                "disable_web_page_preview": "true"})
+            ok, detail = telegram_send.send_message(tok, chat, text[:3900], html=False)
+            if not ok:
+                log.warning("Telegram sendMessage failed: %s", detail)
     return 0
 
 

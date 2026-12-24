@@ -244,6 +244,15 @@ def test_tg_send_photo_failure_is_not_fatal():
     assert otd.tg_send("t", "c", ["hi"], [], session=FakeSession(FakeResp(status=401))) is False
 
 
+def test_tg_send_retries_a_dropped_message(monkeypatch):
+    # the check-in echo failed on "Connection reset by peer" (2026-12-07, 2026-12-22)
+    monkeypatch.setattr(otd.telegram_send.time, "sleep", lambda s: None)
+    s = FakeSession(requests.ConnectionError("Connection reset by peer"), FakeResp({}))
+    assert otd.tg_send("t", "c", ["hi"], [], session=s) is True
+    assert len(s.calls) == 2 and all(u.endswith("/sendMessage") for u, _ in s.calls)
+    down = FakeSession(*(requests.ConnectionError("down") for _ in range(3)))
+    assert otd.tg_send("t", "c", ["hi"], [], session=down) is False and len(down.calls) == 3
+
 # ── Story store ─────────────────────────────────────────────────────────────
 
 def test_story_store_round_trip_keeps_every_date(tmp_path):

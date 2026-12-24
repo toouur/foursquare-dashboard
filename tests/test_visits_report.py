@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 
+import requests
+
 import visits_report as vr
 
 
@@ -251,7 +253,7 @@ def test_ping_marks_returning_visitors_in_one_query(monkeypatch):
 def test_ping_without_visitors_sends_nothing_and_moves_the_watermark(monkeypatch):
     calls = []
     monkeypatch.setattr(vr.d1, "query", lambda sql, params=None, **kw: calls.append(sql) or [])
-    monkeypatch.setattr(vr.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sent")))
+    monkeypatch.setattr(requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sent")))
     assert vr.main(["--ping"]) == 0
     assert calls[-1].startswith("INSERT OR REPLACE INTO sync_state")
     assert not any(s.startswith("DELETE") for s in calls)                      # retention stays weekly
@@ -268,7 +270,7 @@ def test_ping_watermark_moves_only_after_a_send(monkeypatch):
 
     class R:
         ok, status_code, text = False, 500, "boom"
-    monkeypatch.setattr(vr.requests, "post", lambda *a, **k: R())
+    monkeypatch.setattr(requests, "post", lambda *a, **k: R())
     assert vr.main(["--ping"]) == 1
     assert not any("sync_state (key" in s for s in calls)
     R.ok = True
@@ -291,14 +293,14 @@ def _scripted_post(monkeypatch, outcomes):
         if isinstance(out, Exception):
             raise out
         return out
-    monkeypatch.setattr(vr.requests, "post", post)
+    monkeypatch.setattr(requests, "post", post)
     monkeypatch.setattr(vr.time, "sleep", slept.append)
     return sent, slept
 
 
 def test_telegram_send_retries_a_connection_reset(monkeypatch):
     """2026-12-15: 'Connection reset by peer' in the TLS handshake failed the ping."""
-    reset = vr.requests.ConnectionError("('Connection aborted.', ConnectionResetError(104, 'reset'))")
+    reset = requests.ConnectionError("('Connection aborted.', ConnectionResetError(104, 'reset'))")
     sent, slept = _scripted_post(monkeypatch, [reset, _Resp(200)])
     assert vr.send_telegram("t0k", "1", "hi") == (True, "")
     assert len(sent) == 2 and slept == [vr.TG_BACKOFF[0]]
@@ -314,13 +316,13 @@ def test_telegram_send_retries_429_and_5xx_then_gives_up(monkeypatch):
 def test_telegram_send_does_not_retry_4xx_or_a_read_timeout(monkeypatch):
     sent, _ = _scripted_post(monkeypatch, [_Resp(400, "bad chat")])
     assert vr.send_telegram("t0k", "1", "hi") == (False, "400 bad chat") and len(sent) == 1
-    sent, _ = _scripted_post(monkeypatch, [vr.requests.ReadTimeout("read timed out")])
+    sent, _ = _scripted_post(monkeypatch, [requests.ReadTimeout("read timed out")])
     ok, detail = vr.send_telegram("t0k", "1", "hi")
     assert not ok and "read timed out" in detail and len(sent) == 1   # may already be delivered
 
 
 def test_telegram_send_keeps_the_token_out_of_the_error(monkeypatch):
-    err = vr.requests.ConnectionError("Max retries exceeded with url: /botSECRET123/sendMessage")
+    err = requests.ConnectionError("Max retries exceeded with url: /botSECRET123/sendMessage")
     _scripted_post(monkeypatch, [err, err, err])
     ok, detail = vr.send_telegram("SECRET123", "1", "hi")
     assert not ok and "SECRET123" not in detail and "/bot***/" in detail
@@ -333,7 +335,7 @@ def test_ping_connection_failure_is_an_annotation_not_a_traceback(monkeypatch, c
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t0k")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "1")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
-    reset = vr.requests.ConnectionError("Connection reset by peer")
+    reset = requests.ConnectionError("Connection reset by peer")
     _scripted_post(monkeypatch, [reset] * vr.TG_ATTEMPTS)
     assert vr.main(["--ping"]) == 1
     assert "::error title=Visits report::Telegram sendMessage failed: connection error" in capsys.readouterr().out

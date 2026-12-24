@@ -40,9 +40,8 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import requests
-
 import d1_client as d1
+import telegram_send
 
 log = logging.getLogger("visits_report")
 RETENTION_DAYS = 90
@@ -357,41 +356,19 @@ def run_ddl(stmt: str) -> None:
             raise
 
 
-TG_ATTEMPTS = 3
-TG_BACKOFF = (5, 20)   # seconds before the 2nd and 3rd attempt
+TG_ATTEMPTS = telegram_send.ATTEMPTS
+TG_BACKOFF = telegram_send.BACKOFF   # seconds before the 2nd and 3rd attempt
 
 
 def send_telegram(token: str, chat: str, text: str) -> tuple[bool, str]:
     """POST one message to the alerts chat; (ok, error detail).
 
     A connection reset in the TLS handshake (failed 2026-12-15 15:29 UTC, the
-    first red run in ~45 days) used to escape as a traceback. Retry what
-    cannot have delivered the message: a failed connection, 429 and 5xx.
-    A read timeout is NOT retried, since Telegram may already have sent it.
-    The detail never carries the bot token (it is part of the request URL)."""
-    def redact(s: str) -> str:
-        return s.replace(token, "***") if token else s
-
-    detail = ""
-    for attempt in range(TG_ATTEMPTS):
-        if attempt:
-            time.sleep(TG_BACKOFF[min(attempt, len(TG_BACKOFF)) - 1])
-        try:
-            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30, data={
-                "chat_id": chat, "text": _fit(text), "parse_mode": "HTML",
-                "disable_web_page_preview": "true"})
-        except requests.ConnectionError as exc:
-            detail = redact(f"connection error: {exc}")
-        except requests.RequestException as exc:
-            return False, redact(f"request error: {exc}")
-        else:
-            if r.ok:
-                return True, ""
-            detail = redact(f"{r.status_code} {r.text[:300]}")
-            if r.status_code != 429 and r.status_code < 500:
-                return False, detail
-        log.warning("Telegram sendMessage attempt %d/%d failed: %s", attempt + 1, TG_ATTEMPTS, detail)
-    return False, detail
+    first red run in ~45 days) used to escape as a traceback. The retry now
+    lives in telegram_send.post, shared with every bot: a failed connection,
+    429 and 5xx are retried, a read timeout is NOT (Telegram may already have
+    sent it). The detail never carries the bot token."""
+    return telegram_send.send_message(token, chat, _fit(text))
 
 
 def _fail(msg: str) -> int:
