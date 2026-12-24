@@ -56,3 +56,40 @@ def test_known_people_covers_non_friends():
     likes = {"cid": [["21874795", "Ecaterina Albu"], ["1", "A again"]]}
     got = so.known_people(rows, likes)
     assert got == {"1": "A", "2": "B", "3": "C", "4": "", "5": "", "21874795": "Ecaterina Albu"}
+
+
+class _Resp:
+    def __init__(self, status, items=()):
+        self.status_code, self._items, self.text = status, list(items), ""
+
+    def json(self):
+        return {"response": {"checkins": {"items": self._items}}}
+
+
+def test_server_errors_shrink_the_page_and_keep_every_checkin(monkeypatch):
+    monkeypatch.setattr(so.time, "sleep", lambda s: None)
+    history = [{"id": str(i)} for i in range(75)]
+
+    def getter(url, params, timeout):
+        if params["limit"] > 40:                       # Swarm times out on big pages
+            return _Resp(504)
+        return _Resp(200, history[params["offset"]:params["offset"] + params["limit"]])
+    assert so.shared_checkins("t", "5", getter) == history
+
+
+def test_one_failing_person_does_not_stop_the_sweep(monkeypatch, tmp_path, capsys):
+    row = _row("a")
+    csv_path = tmp_path / "checkins.csv"
+    csv_path.write_text(",".join(row) + "\n" + ",".join(row.values()) + "\n", encoding="utf-8")
+    (tmp_path / "companion_fixes.json").write_text('{\n  "_comment": "x"\n}\n', encoding="utf-8")
+
+    def shared(token, fid):
+        if fid == "6":
+            raise so.ServerError("historysearch: server errors after retries")
+        return [_ci("a", (fid, None))]
+    monkeypatch.setattr(so, "my_id", lambda t: ME)
+    monkeypatch.setattr(so, "friends", lambda t: {"6": "Broken", "5": "Eve"})
+    monkeypatch.setattr(so, "shared_checkins", shared)
+    assert so.main(["--csv", str(csv_path), "--config-dir", str(tmp_path), "--token", "t"]) == 0
+    assert json.loads((tmp_path / "companion_fixes.json").read_text(encoding="utf-8"))["a"]["overlaps_id"] == "5"
+    assert "NOT CHECKED" in capsys.readouterr().out

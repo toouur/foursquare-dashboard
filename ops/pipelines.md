@@ -46,7 +46,19 @@ IMDB_COOKIE='…' python scripts/fetch_imdb.py --out $DATA/imdb_ratings.json --p
 python scripts/fetch_vivino.py --out $DATA/vivino_ratings.json
 ```
 
+## Fetch Foursquare lists
+`fetch_lists.py` → `lists.json` (`fetch-lists.yml`, weekly Sun 08:20 UTC, then D1 and a
+deploy). It reads the directory of lists and re-reads only those whose `updatedAt` or place
+count moved (a place can vanish without `updatedAt` moving); the `full` input reads them all
+(~330 calls). A short answer never shrinks the file: an incomplete directory stops the run,
+a list that did not load keeps its places and its old marks, is read again next time, and
+the run ends red. What left a list: diff `lists.json` between two data-repo commits.
+
 ## Fetch Last.fm scrobbles (per-year "year in sound")
+**Not updating since 2026-12-01**: Last.fm closed the read API to free keys and
+`user.getRecentTracks` answers error 33 "Pro Required". The last scrobbles are from
+2026-11-29. Error 33 exits 2, so the weekly run is red until a new source is chosen.
+
 No CSV export — pulls `user.getRecentTracks` with `LASTFM_API_KEY`. Two-file model:
 `lastfm_state.json` (full per-year artist→plays counters + month histogram + `last_ts`
 watermark, ~700KB incremental cache) and `lastfm_years.json` (compact derived per-year

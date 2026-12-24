@@ -244,3 +244,12 @@ def test_bootstrap_also_seeds_raw(tmp_path):
     st = lf.bootstrap_from_export(p, "u", raw)
     assert st["total"] == 1
     assert raw["2015"] == [{"ts": _ts(2015), "artist": "Air", "track": "Sexy Boy", "album": "Moon Safari"}]
+
+
+def test_pro_required_fails_loudly(monkeypatch, tmp_path, capsys):
+    """Error 33 (read API closed to free keys, 2026-12-01) must turn the job red."""
+    def refuse(*a, **k):
+        raise lf.LastfmError(33, "Pro Required")
+    monkeypatch.setattr(lf, "fetch_since", refuse)
+    assert lf.main(["--api-key", "k", "--state", str(tmp_path / "s.json")]) == 2
+    assert "KEY_VALID=false" in capsys.readouterr().out

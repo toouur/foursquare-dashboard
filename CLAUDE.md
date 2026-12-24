@@ -51,7 +51,7 @@ Venue renames, monthly re-fetch and deletions: `ops/d1.md`.
 
 ### Run tests / lint
 ```bash
-# Offline suite (676 unit + parity tests, no network/secrets, seconds) — run before committing script changes
+# Offline suite (700 unit + parity tests, no network/secrets, seconds) — run before committing script changes
 python -m pytest tests/ -m "not live" -q
 
 # Live suite (22 API contract + 33 Playwright E2E + 8 axe-core a11y against the deployed site)
@@ -105,8 +105,8 @@ Full map: `ops/internals.md`. Most used:
 - `scripts/sweep_overlaps.py` — monthly `sweep-overlaps.yml`: every friend's shared check-ins via Swarm history search; missing overlaps → `companion_fixes.json` (committed + deploy), untagged-later → private Telegram chat only
 - `config/companion_aliases.json` — second Swarm accounts of one person (alias id → canonical id/name), applied in transform after companion_fixes; D1 reconciles the rewritten rows
 - `scripts/audit_report.py` — monthly `data-audit.yml`: city twins, unknown categories, category suspects (reviewed ids in `config/category_audit_ok.json`), cities missing from the blank-city review table (fix: `scripts/refresh_city_review.py --write`) → private Telegram chat
-- Tests: `tests/` — pytest suite (739 tests: 676 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
-- Type-check config: `setup.cfg` `[mypy]` — tree is CLEAN in CI (0 errors / 108 files) and must stay so.
+- Tests: `tests/` — pytest suite (763 tests: 700 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
+- Type-check config: `setup.cfg` `[mypy]` — tree is CLEAN in CI (0 errors / 110 files) and must stay so.
   NOTE: allow_redefinition does NOT cover names with an explicit annotation or cross-branch rebinds — rename instead.
 
 ## Invariants (details in ops/)
@@ -138,7 +138,7 @@ Full map: `ops/internals.md`. Most used:
   hand — the archive workflow diff must see the old name. → `ops/pipelines.md`, `ops/d1.md`
 - **Py↔JS parity**: `collectCompanions()` in `functions/api/feed.js` mirrors
   `metrics.collect_companions`; bump the feed `_v=` tag when the tuple shape changes.
-- **Nine workflows push the data repo** (8th `vivino.yml`, 9th `imdb.yml`); every commit step uses the BUG-014 bounded
+- **Ten workflows push the data repo** (9th `imdb.yml`, 10th `fetch-lists.yml`); every commit step uses the BUG-014 bounded
   rebase-and-retry loop, no repo-wide `concurrency` group. → `ops/internals.md`
 - **Last.fm raw layer is the truth** (`lastfm/scrobbles_<YYYY>.tsv`): repeats kept, every run
   replaces the last 14 days (late offline scrobbles), the year state is rebuilt from it. → `ops/pipelines.md`

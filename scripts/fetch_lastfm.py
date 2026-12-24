@@ -48,7 +48,7 @@ MODES
 EXIT / OUTPUT CONTRACT (for CI, mirrors fetch_flights.py):
   - Prints ``KEY_VALID=true|false`` and ``CHANGED=true|false`` to stdout.
   - Exit 0 : ok (aggregate written unless --check / no change).
-  - Exit 2 : auth invalid — bad/absent API key (Last.fm error 10 / missing key).
+  - Exit 2 : key refused — bad/absent API key, or error 33 "Pro Required".
   - Exit 1 : other/unexpected error (network, unreadable response).
 
 USAGE:
@@ -310,6 +310,12 @@ def _api_get(params: dict, retries: int = 4) -> dict:
     return body
 
 
+# Codes that will not go away by themselves → exit 2, the job turns red:
+# 4/10/26 = bad or suspended key; 33 = "Pro Required", what user.getRecentTracks
+# answers since Last.fm closed the read API to free keys on 2026-12-01.
+KEY_REFUSED = (4, 10, 26, 33)
+
+
 class LastfmError(RuntimeError):
     def __init__(self, code: int, message: str):
         super().__init__(f"Last.fm error {code}: {message}")
@@ -438,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
         except LastfmError as e:
             print("KEY_VALID=false"); print("CHANGED=false")
             log.error("%s", e)
-            return 2 if e.code in (10, 4, 26) else 1
+            return 2 if e.code in KEY_REFUSED else 1
         except Exception as e:
             print("KEY_VALID=false"); print("CHANGED=false")
             log.error("probe failed: %s", e)
@@ -488,10 +494,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         new = fetch_since(args.api_key, args.user, from_ts, to_ts)
     except LastfmError as e:
-        print("KEY_VALID=false" if e.code in (10, 4, 26) else "KEY_VALID=true")
+        print("KEY_VALID=false" if e.code in KEY_REFUSED else "KEY_VALID=true")
         print("CHANGED=false")
         log.error("%s", e)
-        return 2 if e.code in (10, 4, 26) else 1
+        return 2 if e.code in KEY_REFUSED else 1
     except Exception as e:
         print("KEY_VALID=true"); print("CHANGED=false")
         log.error("fetch failed: %s", e)

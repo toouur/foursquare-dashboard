@@ -25,7 +25,7 @@
 #
 # Exit contract from scripts/fetch_lastfm.py (mirrors fetch_flights.py):
 #   0  key OK (aggregate written if scrobbles changed)
-#   2  API key rejected  -> job FAILS on purpose so GitHub emails the owner
+#   2  key refused (bad key, or error 33 "Pro Required") -> job FAILS on purpose
 #   1  transient error    -> neutral, does NOT fail the run
 #
 # Required secrets:
@@ -128,5 +128,5 @@ jobs:
       - name: Alarm if API key rejected
         if: steps.fetch.outputs.code == '2'
         run: |
-          echo "::error::LASTFM_API_KEY was rejected (bad or absent key). Verify the LASTFM_API_KEY secret."
+          echo "::error::Last.fm refused LASTFM_API_KEY. Error 33 in the log = the read API needs Last.fm Pro since 2026-12-01; otherwise verify the secret."
           exit 1

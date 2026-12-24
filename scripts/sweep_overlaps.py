@@ -23,6 +23,10 @@ leaves gaps. This walks each friend's list and:
 
 Cost: one API call per person (most have no shared check-ins) plus one per further
 100 shared check-ins: ~250-400 calls per full run.
+
+Swarm times out (5xx) on some people's history. Such a page is asked for again in
+smaller pieces; a person who still fails is skipped and named in the report, and
+everyone else's result is kept. Exit 1 only when MAX_FAILED or more are skipped.
 """
 from __future__ import annotations
 
@@ -47,20 +51,30 @@ log = logging.getLogger(__name__)
 API = "https://api.foursquare.com/v2"
 API_V = "20231201"
 PAGE = 100
+MIN_PAGE = 10       # the smallest page tried when Swarm answers 5xx
+MAX_FAILED = 10     # this many skipped people = Swarm is down, not one bad history
 SLEEP = 0.4
 ME = "self"
 
 
-def _get(token: str, path: str, params: dict, getter=requests.get) -> dict:
-    for attempt in range(5):
-        r = getter(f"{API}/{path}", params={"oauth_token": token, "v": API_V, **params}, timeout=30)
+class ServerError(RuntimeError):
+    """Swarm kept answering 5xx (or not at all)."""
+
+
+def _get(token: str, path: str, params: dict, getter=requests.get, attempts: int = 5) -> dict:
+    for attempt in range(attempts):
+        try:
+            r = getter(f"{API}/{path}", params={"oauth_token": token, "v": API_V, **params}, timeout=30)
+        except (requests.Timeout, requests.ConnectionError):
+            time.sleep(2 ** attempt)
+            continue
         if r.status_code == 200:
             return r.json().get("response") or {}
         if r.status_code in (500, 502, 503, 504):
             time.sleep(2 ** attempt)
             continue
         raise RuntimeError(f"{path}: HTTP {r.status_code} {r.text[:200]}")
-    raise RuntimeError(f"{path}: server errors after retries")
+    raise ServerError(f"{path}: server errors after retries")
 
 
 def my_id(token: str, getter=requests.get) -> str:
@@ -84,15 +98,22 @@ def friends(token: str, getter=requests.get) -> dict[str, str]:
 def shared_checkins(token: str, friend_id: str, getter=requests.get) -> list[dict]:
     """Every check-in of mine Swarm lists with this friend, with its overlaps."""
     out: list[dict] = []
-    offset = 0
+    offset, page = 0, PAGE
     while True:
-        resp = _get(token, "users/self/historysearch",
-                    {"friendId": friend_id, "limit": PAGE, "offset": offset}, getter)
+        try:
+            resp = _get(token, "users/self/historysearch",
+                        {"friendId": friend_id, "limit": page, "offset": offset}, getter, attempts=3)
+        except ServerError:
+            if page <= MIN_PAGE:
+                raise
+            page = max(MIN_PAGE, page // 3)
+            log.info("  server errors at offset %d, retrying with pages of %d", offset, page)
+            continue
         items = (resp.get("checkins") or {}).get("items") or []
         out.extend(items)
-        if len(items) < PAGE:
+        if len(items) < page:
             return out
-        offset += PAGE
+        offset += page
         time.sleep(SLEEP)
 
 
@@ -182,7 +203,8 @@ def write_fixes(path: Path, add: dict, rows_by_id: dict, names: dict) -> int:
     return len(new_keys)
 
 
-def report(added: dict, untagged: list, missing: list, rows_by_id: dict, names: dict) -> str:
+def report(added: dict, untagged: list, missing: list, rows_by_id: dict, names: dict,
+           failed: list | tuple = ()) -> str:
     def line(cid: str) -> str:
         r = rows_by_id.get(cid) or {}
         d = datetime.fromtimestamp(int(r.get("date") or 0), timezone.utc).strftime("%Y-%m-%d")
@@ -198,6 +220,9 @@ def report(added: dict, untagged: list, missing: list, rows_by_id: dict, names: 
             out.append(f"  ? {line(cid)} — {names.get(uid, uid)} ({cid})")
     if missing:
         out.append(f"Swarm check-ins not in the CSV: {', '.join(missing[:20])}")
+    if failed:
+        out.append(f"NOT CHECKED, Swarm keeps failing on their history ({len(failed)}): "
+                   + ", ".join(names.get(f) or f for f in failed))
     return "\n".join(out)
 
 
@@ -252,8 +277,17 @@ def main(argv: list[str] | None = None) -> int:
     added: dict[str, list[str]] = {}
     untagged: list = []
     missing: list = []
+    failed: list[str] = []
     for fid in targets:
-        items = shared_checkins(token, fid)
+        try:
+            items = shared_checkins(token, fid)
+        except ServerError as e:
+            log.warning("%s: skipped, %s", names.get(fid) or fid, e)
+            failed.append(fid)
+            if len(failed) >= MAX_FAILED:
+                log.error("%d people failed, Swarm looks down: stopping", len(failed))
+                return 1
+            continue
         a, u, m = classify(items, rows_by_id, fixes, me)
         log.info("%s: %d shared, %d to add, %d untagged-later", names.get(fid, fid), len(items),
                  sum(len(v) for v in a.values()), len(u))
@@ -264,12 +298,12 @@ def main(argv: list[str] | None = None) -> int:
         untagged.extend(p for p in u if p not in untagged)
         missing.extend(c for c in m if c not in missing)
 
-    text = report(added, untagged, missing, rows_by_id, names)
+    text = report(added, untagged, missing, rows_by_id, names, failed)
     print(text)
     if not args.dry_run:
         n = write_fixes(Path(args.config_dir) / "companion_fixes.json", added, rows_by_id, names)
         print(f"WROTE={n}")
-    if args.telegram and (added or untagged):
+    if args.telegram and (added or untagged or failed):
         tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         if tok and chat:
             ok, detail = telegram_send.send_message(tok, chat, text[:3900], html=False)

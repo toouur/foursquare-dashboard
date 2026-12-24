@@ -5,7 +5,12 @@
 fetch_lists.py — Incrementally fetch Foursquare user lists into lists.json.
 
 Fetches all lists created by the user from the Foursquare v2 API.
-Only re-fetches list items for lists whose updatedAt timestamp changed.
+Only re-fetches items of lists whose updatedAt or place count changed (Foursquare
+does not always move updatedAt when a place disappears from a list).
+
+A short answer never shrinks the file: an incomplete list directory aborts the
+run, and a list whose items did not all arrive keeps its stored items AND its
+stored updatedAt, so the next run tries it again.
 
 Usage:
     python scripts/fetch_lists.py --token "$FOURSQUARE_TOKEN"
@@ -13,7 +18,8 @@ Usage:
 
 Outputs:
   - Writes lists.json in the same format as the Foursquare data export.
-  - Prints CHANGED=true/false to stdout (for GitHub Actions >> $GITHUB_OUTPUT).
+  - Prints CHANGED=true/false and FAILED=<lists not refreshed> to stdout
+    (for GitHub Actions >> $GITHUB_OUTPUT). Exit 1 = nothing could be read.
 """
 from __future__ import annotations
 
@@ -47,15 +53,17 @@ def _get(url: str, params: dict, timeout: int = 30) -> dict:
 
 
 def fetch_list_directory(token: str) -> list[dict]:
-    """Return list of {id, name, updatedAt, canonicalUrl, photo} for all user lists."""
+    """Return {id, name, updatedAt, canonicalUrl, photo, count} for all user lists.
+    Raises when Foursquare returns fewer lists than it says exist."""
     all_lists: list[dict] = []
-    offset = 0
+    offset = total = 0
     while True:
         resp = _get(
             f"{BASE}/users/self/lists",
             {"oauth_token": token, "group": "created", "limit": LIST_LIMIT, "offset": offset},
         )
         items = resp.get("lists", {}).get("items", [])
+        total = resp.get("lists", {}).get("count", 0) or total
         if not items:
             break
         for lst in items:
@@ -65,35 +73,33 @@ def fetch_list_directory(token: str) -> list[dict]:
                 "canonicalUrl": (lst.get("canonicalUrl") or "").strip(),
                 "updatedAt":   lst.get("updatedAt") or 0,
                 "photo":       lst.get("photo") or {},
+                "count":       (lst.get("listItems") or {}).get("count"),
             })
-        total = resp.get("lists", {}).get("count", 0)
         log.info("Fetched %d / %d lists", len(all_lists), total)
         if len(all_lists) >= total:
             break
         offset += LIST_LIMIT
         time.sleep(SLEEP)
+    if not all_lists or len(all_lists) < total:
+        raise RuntimeError(f"list directory incomplete: {len(all_lists)} of {total}")
     return all_lists
 
 
 def fetch_list_items(token: str, list_id: str) -> list[dict]:
-    """Fetch all venue items from a list."""
+    """Fetch all venue items from a list. Raises when some did not arrive."""
     items: list[dict] = []
-    offset = 0
-    # Get total count first
-    probe = _get(
-        f"{BASE}/lists/{list_id}",
-        {"oauth_token": token, "limit": 1, "offset": 0},
-    )
-    total = probe.get("list", {}).get("listItems", {}).get("count", 0)
-
+    offset = seen = total = 0
     while True:
         resp = _get(
             f"{BASE}/lists/{list_id}",
             {"oauth_token": token, "limit": ITEM_LIMIT, "offset": offset},
         )
-        raw = resp.get("list", {}).get("listItems", {}).get("items", [])
+        block = resp.get("list", {}).get("listItems", {})
+        raw = block.get("items", [])
+        total = block.get("count", 0) or total
         if not raw:
             break
+        seen += len(raw)   # items without a venue (a photo, a deleted place) count too
         for item in raw:
             venue = item.get("venue") or {}
             vid = str(venue.get("id") or "").strip()
@@ -109,11 +115,13 @@ def fetch_list_items(token: str, list_id: str) -> list[dict]:
                     "categories":   venue.get("categories") or [],
                 },
             })
-        log.info("  List %s: %d / %d items", list_id, len(items), total)
-        if len(items) >= total:
+        log.info("  List %s: %d / %d items", list_id, seen, total)
+        if seen >= total:
             break
-        offset += ITEM_LIMIT
+        offset += len(raw)
         time.sleep(SLEEP)
+    if seen < total:
+        raise RuntimeError(f"incomplete: {seen} of {total} items")
     return items
 
 
@@ -124,18 +132,18 @@ def resolve_token(cli_token: str | None) -> str:
     return os.environ.get("FOURSQUARE_TOKEN", "").strip()
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--token", default="", help="Foursquare OAuth token")
     parser.add_argument("--out",   default="", help="Output lists.json path (auto-resolved if omitted)")
     parser.add_argument("--full",  action="store_true", help="Re-fetch all lists regardless of updatedAt")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     token = resolve_token(args.token)
     if not token:
         log.error("Missing token. Provide --token or set FOURSQUARE_TOKEN.")
         print("CHANGED=false")
-        return
+        return 1
 
     # Resolve output path
     if args.out:
@@ -147,24 +155,29 @@ def main() -> None:
         ]
         out_path = next((p for p in candidates if p.exists()), candidates[0])
 
-    # Load existing
+    # Load existing. An unreadable file must stop the run: carrying on would
+    # rewrite it without the items of every list that then fails to load.
     existing_by_id: dict[str, dict] = {}
     if out_path.exists():
-        try:
-            raw = json.loads(out_path.read_text(encoding="utf-8"))
-            existing_items = raw if isinstance(raw, list) else raw.get("items", [])
-            for lst in existing_items:
-                lid = str(lst.get("id") or "")
-                if lid:
-                    existing_by_id[lid] = lst
-        except Exception as exc:
-            log.warning("Could not read existing %s: %s", out_path, exc)
+        raw = json.loads(out_path.read_text(encoding="utf-8"))
+        existing_items = raw if isinstance(raw, list) else raw.get("items", [])
+        for lst in existing_items:
+            lid = str(lst.get("id") or "")
+            if lid:
+                existing_by_id[lid] = lst
 
     log.info("Fetching list directory…")
-    directory = fetch_list_directory(token)
+    try:
+        directory = fetch_list_directory(token)
+    except Exception as exc:
+        log.error("List directory not read, %s left as is: %s", out_path,
+                  str(exc).replace(token, "***"))
+        print("CHANGED=false")
+        return 1
     log.info("Found %d lists", len(directory))
 
     changed = False
+    fetched = failed = 0
     out_lists: list[dict] = []
 
     for meta in directory:
@@ -181,20 +194,36 @@ def main() -> None:
             except Exception:
                 existing_updated = 0
 
-        needs_refetch = args.full or (fresh_updated != existing_updated) or ("listItems" not in existing)
+        old_items = (existing.get("listItems") or {}).get("items", [])
+        # `count` compares Foursquare's own numbers of then and now; files written
+        # before it was stored fall back to the number of items they hold.
+        old_count = existing.get("remoteCount", len(old_items))
+        needs_refetch = (args.full or fresh_updated != existing_updated or "listItems" not in existing
+                         or (meta["count"] is not None and meta["count"] != old_count))
+        remote_count = meta["count"]
 
         if needs_refetch:
             log.info("Fetching items for '%s' (updated: %s)", meta["name"], fresh_updated)
             try:
                 list_items = fetch_list_items(token, lid)
+                fetched += 1
+                old_ids = {i["venue"]["id"] for i in old_items}
+                new_ids = {i["venue"]["id"] for i in list_items}
+                if old_ids != new_ids:
+                    log.info("  '%s': +%d / -%d places", meta["name"],
+                             len(new_ids - old_ids), len(old_ids - new_ids))
                 changed = True
             except Exception as exc:
-                log.error("Failed to fetch items for list %s: %s", lid, exc)
-                # Keep existing items
-                list_items = (existing.get("listItems") or {}).get("items", [])
+                # requests puts the full URL, token included, into its messages.
+                log.error("Failed to fetch items for list %s: %s", lid, str(exc).replace(token, "***"))
+                failed += 1
+                # Keep the stored items and the stored marks → retried next run.
+                list_items = old_items
+                fresh_updated = existing_updated
+                remote_count = existing.get("remoteCount", -1)
         else:
             log.info("Skipping '%s' (unchanged)", meta["name"])
-            list_items = (existing.get("listItems") or {}).get("items", [])
+            list_items = old_items
 
         out_lists.append({
             "id":          lid,
@@ -202,15 +231,23 @@ def main() -> None:
             "canonicalUrl": meta["canonicalUrl"],
             "updatedAt":   fresh_updated,
             "photo":       meta["photo"],
+            "remoteCount": remote_count,
             "listItems": {
                 "count": len(list_items),
                 "items": list_items,
             },
         })
 
-    # Check if count of lists changed
-    if len(out_lists) != len(existing_by_id):
+    # Lists deleted (or added) on Foursquare
+    gone = [lst for lid, lst in existing_by_id.items() if lid not in {m["id"] for m in directory}]
+    for lst in gone:
+        log.info("List '%s' no longer exists on Foursquare", lst.get("name"))
+    if gone or len(out_lists) != len(existing_by_id):
         changed = True
+    if failed and not fetched:
+        log.error("No list could be refreshed (%d failed), %s left as is", failed, out_path)
+        print(f"CHANGED=false\nFAILED={failed}")
+        return 1
 
     if changed:
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -222,8 +259,9 @@ def main() -> None:
     else:
         log.info("No changes detected in any list.")
 
-    print(f"CHANGED={'true' if changed else 'false'}")
+    print(f"CHANGED={'true' if changed else 'false'}\nFAILED={failed}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,77 +1,70 @@
 # .github/workflows/fetch-lists.yml
 #
-# Manual workflow: incrementally fetch all Foursquare user lists,
-# update lists.json in the private data repo, and rebuild the dashboard.
+# Foursquare lists (weekly): scripts/fetch_lists.py → lists.json in the private
+# data repo → D1 (lists, list_venues) → deploy (lists.html is built there).
 #
-# Incremental strategy: only re-fetches items for lists whose updatedAt
-# timestamp changed since the last fetch. Unchanged lists are skipped.
+# Incremental: only lists whose updatedAt or place count changed are read again.
+# `full` reads every list (~330 API calls). An incomplete answer never shrinks the
+# file: a list that did not load keeps its places and is retried next week (the run
+# ends red so it is noticed). To see what left a list, compare lists.json with the
+# previous commit in the data repo.
 #
-# Run this when you've added/updated lists on Foursquare and want the
-# dashboard to reflect the changes. Lists don't change often so this
-# is kept separate from the hourly update workflow.
+# 10th data-repo writer: commits only lists.json (BUG-014 push loop).
 #
-# Trigger: Actions tab → "Fetch Foursquare lists" → Run workflow
-#
-# Required secrets:
-#   FOURSQUARE_TOKEN  — Foursquare OAuth token
-#   DATA_REPO_PAT     — Fine-grained PAT with Contents read/write on foursquare-data
+# Required secrets: FOURSQUARE_TOKEN, DATA_REPO_PAT (Contents read/write on
+# foursquare-data), CF_D1_TOKEN, CF_ACCOUNT_ID, CF_D1_DATABASE_ID.
 
 name: Fetch Foursquare lists
 
 on:
+  schedule:
+    - cron: '20 8 * * 0'   # Sunday 08:20 UTC — clear of the other data-repo writers
   workflow_dispatch:
     inputs:
       full:
-        description: "Force re-fetch all lists (ignores updatedAt, slow)"
+        description: "Re-read every list, not only the changed ones"
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: read
+  actions: write   # dispatch the deploy workflow
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   fetch-lists:
+    if: vars.UPDATES_PAUSED != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      # ── 1. Checkout public repo (scripts live here) ───────────────────────
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      # ── 2. Checkout private data repo ────────────────────────────────────
-      - uses: actions/checkout@v7
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
         with:
           repository: toouur/foursquare-data
           token: ${{ secrets.DATA_REPO_PAT }}
           path: private-data
 
-      # ── 3. Python setup ──────────────────────────────────────────────────
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt
 
-      # ── 4. Fetch lists ────────────────────────────────────────────────────
       - name: Fetch Foursquare lists
         id: fetch
         env:
           FOURSQUARE_TOKEN: ${{ secrets.FOURSQUARE_TOKEN }}
         run: |
-          FULL_ARG=""
-          if [ "${{ github.event.inputs.full }}" = "true" ]; then
-            FULL_ARG="--full"
-          fi
-          python scripts/fetch_lists.py \
-            --token "$FOURSQUARE_TOKEN" \
-            --out private-data/lists.json \
-            $FULL_ARG >> "$GITHUB_OUTPUT"
+          python scripts/fetch_lists.py --out private-data/lists.json \
+            ${{ inputs.full && '--full' || '' }} >> "$GITHUB_OUTPUT"
 
-      # ── 5. Commit updated lists.json ──────────────────────────────────────
-      - name: Commit to private data repo
+      - name: Commit lists.json
         if: steps.fetch.outputs.CHANGED == 'true'
         run: |
           cd private-data
@@ -79,50 +72,18 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lists.json
           if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
-            git commit -m "chore: update lists.json [${TIMESTAMP}]"
-            git push
-          fi
-          cd ..
-
-      # ── 6. Rebuild dashboard ─────────────────────────────────────────────
-      - name: Rebuild dashboard
-        if: steps.fetch.outputs.CHANGED == 'true'
-        env:
-          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
-        run: |
-          PIX_URL_ARG=""
-          if [ -n "$R2_PUBLIC_URL" ]; then PIX_URL_ARG="--pix-url ${R2_PUBLIC_URL}"; fi
-          PHOTOS_ARG=""
-          if [ -f private-data/photos.json ]; then PHOTOS_ARG="--photos private-data/photos.json"; fi
-          RATINGS_ARG=""
-          if [ -f private-data/venueRatings.json ]; then RATINGS_ARG="--ratings private-data/venueRatings.json"; fi
-          python scripts/build.py \
-            --input private-data/checkins.csv \
-            --config-dir config \
-            --output-dir . \
-            --lists private-data/lists.json \
-            $PHOTOS_ARG $PIX_URL_ARG $RATINGS_ARG
-
-      # ── 7. Commit rebuilt HTML ────────────────────────────────────────────
-      - name: Commit updated HTML
-        if: steps.fetch.outputs.CHANGED == 'true'
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add lists.html index.html
-          [ -f private-data/ratings.json ] && git add ratings.html || true
-          if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
-            TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
-            git commit -m "chore: rebuild lists [${TIMESTAMP}]"
-            git push
+            git commit -m "chore: update lists.json [$(date -u +'%Y-%m-%d %H:%M UTC')]"
+            for i in 1 2 3 4 5; do
+              git push origin HEAD:main && break
+              [ "$i" = 5 ] && { echo "push failed after 5 attempts"; exit 1; }
+              echo "push rejected (attempt $i) — rebasing onto latest main"
+              git pull --rebase origin main
+            done
           fi
 
-      # ── 8. Sync lists to D1 ──────────────────────────────────────────────
+      # Smart diff: only list_venues rows that appeared or left are written.
       - name: Sync lists to D1
         if: steps.fetch.outputs.CHANGED == 'true'
         env:
@@ -130,16 +91,22 @@ jobs:
           CF_ACCOUNT_ID:     ${{ secrets.CF_ACCOUNT_ID }}
           CF_D1_DATABASE_ID: ${{ secrets.CF_D1_DATABASE_ID }}
         run: |
-          if [ -z "$CF_D1_TOKEN" ]; then
-            echo "CF_D1_TOKEN not set — skipping D1 sync."
-            exit 0
-          fi
-          RATINGS_ARG=""
-          if [ -f private-data/venueRatings.json ]; then RATINGS_ARG="--ratings private-data/venueRatings.json"; fi
           python scripts/sync_to_d1.py \
-            --csv   private-data/checkins.csv \
-            --tips  private-data/tips.json \
-            --lists private-data/lists.json \
-            --trips trips_meta.json \
-            $RATINGS_ARG \
+            --csv      private-data/checkins.csv \
+            --backfill private-data/backfill.csv \
+            --tips     private-data/tips.json \
+            --ratings  private-data/venueRatings.json \
+            --lists    private-data/lists.json \
             --lists-changed true
+
+      - name: Deploy
+        if: steps.fetch.outputs.CHANGED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update-dashboard.yml --ref main
+
+      - name: Alarm if some lists did not load
+        if: steps.fetch.outputs.FAILED != '' && steps.fetch.outputs.FAILED != '0'
+        run: |
+          echo "::error::${{ steps.fetch.outputs.FAILED }} list(s) could not be read; they keep their stored places and are retried next run."
+          exit 1
