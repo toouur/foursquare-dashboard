@@ -308,7 +308,7 @@
   # ══ CROATIA ══
   "Kaštel Štafilić": "Split"  # user-approved update
   "Kastel Stafilic": "Split"  # ok — ASCII → proper Croatian
-  "ヴェリカゴリツァ": "Velika Gorica"  # ok — Japanese script
+  "ヴェリカゴリツァ": "Zagreb"  # Zagreb Airport (ZAG) municipality
   "メトコビッチ": "Metković"  # ok — Japanese script
 
   # ══ CYPRUS ══
@@ -457,10 +457,10 @@
   "Lubeck": "Lübeck"  # ok — ASCII form
   "Würenlos": "Würenlos"  # ok — canonical
   "Wurenlos": "Würenlos"  # ok — ASCII form
-  "Warnemünde": "Warnemünde"  # ok — canonical
-  "Warnemunde": "Warnemünde"  # ok — ASCII form
-  "Schönefeld": "Schönefeld"  # ok — canonical (Berlin airport area)
-  "Schonefeld": "Schönefeld"  # ok — ASCII form
+  "Warnemünde": "Rostock"  # district of Rostock
+  "Warnemunde": "Rostock"  # district of Rostock
+  "Schönefeld": "Berlin"  # Berlin Brandenburg airport (BER)
+  "Schonefeld": "Berlin"  # Berlin Brandenburg airport (BER)
   "Düsseldorf": "Düsseldorf"  # ok — canonical
   "Dusseldorf": "Düsseldorf"  # ok — ASCII form
   "Dūsseldorf": "Düsseldorf"  # ok — macron mis-encoding of ü
@@ -553,7 +553,7 @@
   "Rajabasa": "Krakatau"  # ok — check-ins at Krakatau islands (coords ~-5.9,105.5)
   "Lampung": "Krakatau"  # ok — Dermaga Canti ferry dock, departure point for Krakatau
   "Pulau": "Krakatau"  # ok — check-ins at Cagar Alam Krakatau / Pulau Krakatau
-  "Penengahan": "Lampung"  # ok — Trans-Sumatra highway, South Lampung
+  "Penengahan": "Penengahan"  # village on the Trans-Sumatra highway
   "Kecamatan Talang Ubi": "South Sumatra"  # ok — check-ins at "South Sumatra" venue, Pali regency
   "Selat Sunda": "Selat Sunda"  # ok — on-sea check-ins at Merak–Bakauheni ferry crossing
 
@@ -674,8 +674,8 @@
   "Mgarr": "Mġarr"  # ok — ASCII form
   "Ċirkewwa": "Ċirkewwa"  # ok — canonical (ferry terminal)
   "Cirkewwa": "Ċirkewwa"  # ok — ASCII form
-  "Ir-Rabat Għawdex": "Ir-Rabat Għawdex"  # ok — canonical (Rabat Gozo)
-  "Rabat Gozo": "Ir-Rabat Għawdex"  # ok — common name
+  "Ir-Rabat Għawdex": "Victoria"  # the Maltese name of Victoria, Gozo
+  "Rabat Gozo": "Victoria"  # Victoria, Gozo
   "Għarb": "Għarb"  # ok — canonical
   "Gharb": "Għarb"  # ok — ASCII form
   "Siġġiewi": "Siġġiewi"  # ok — canonical
@@ -748,7 +748,7 @@
   "Скопје": "Skopje"  # ok — Macedonian Cyrillic
   "Shkupi": "Skopje"  # ok — Albanian name
   "Dolna Matka": "Skopje"  # ok — gorge/monastery near Skopje
-  "Крушопек": "Krushopek"  # ok — Cyrillic → village near Skopje
+  "Крушопек": "Skopje"  # village at the edge of Skopje
 
   # ══ OMAN / MUSCAT ══
   "Muţraḩ": "Muscat"  # ok — Muttrah, historic port, part of Muscat Governorate
@@ -852,12 +852,12 @@
   "Borsa": "Borșa"  # ok — ASCII form
   "Vișeu de Sus": "Vișeu de Sus"  # ok — canonical
   "Viseu de Sus": "Vișeu de Sus"  # ok — ASCII form
-  "Transfăgărășan": "Transfăgărășan"  # ok — canonical mountain road
-  "Transfagarasan": "Transfăgărășan"  # ok — ASCII form
+  "Transfăgărășan": "Cârțișoara"  # mountain road; the nearest village
+  "Transfagarasan": "Cârțișoara"  # mountain road; the nearest village
   "Poiana Brașov": "Poiana Brașov"  # ok — canonical ski resort
   "Poiana Brasov": "Poiana Brașov"  # ok — ASCII form
-  "Munții Bucegi": "Munții Bucegi"  # ok — canonical mountain area
-  "Muntii Bucegi": "Munții Bucegi"  # ok — ASCII form
+  "Munții Bucegi": "Bușteni"  # mountains; the nearest town
+  "Muntii Bucegi": "Bușteni"  # mountains; the nearest town
   "Bușteni": "Bușteni"  # ok — canonical
   "Busteni": "Bușteni"  # ok — ASCII form
   "Râșnov": "Râșnov"  # ok — canonical
@@ -974,7 +974,7 @@
   "Malaya Okhta Municipal Okrug": "Saint Petersburg"  # ok — Malaya Okhta district
   "Murino": "Saint Petersburg"  # ok — suburb of SPb
   "Kudrovo": "Saint Petersburg"  # ok — suburb of SPb
-  "gorod Petrodvorets": "Saint Petersburg"  # ok — Peterhof = part of SPb
+  "gorod Petrodvorets": "Peterhof"  # Peterhof is its own city here
   "Свердловское": "Saint Petersburg"  # ok — 23km south of SPb centre, within SPb agglomeration
   "Петергоф": "Peterhof"  # ok — kept as Peterhof (palace destination)
   "Пушкин": "Pushkin"  # ok — kept as Pushkin (Tsarskoye Selo)
@@ -1581,3 +1581,7 @@
   "Ravaničy": "Rovanichi"  # ok — Belarusian Latin form of Рованичи
   "Kndzoresk": "Khndzoresk"  # ok — misspelling (Armenia)
   "Novaya Huta": "Novaya Guta"  # ok — BY-UA border village, Belarusian H
+  "Schiphol": "Amsterdam"  # Amsterdam airport (AMS)
+  "Oberkerz": "Cârțișoara"  # its German name
+  "Munții Făgăraș": "Cârțișoara"  # mountains; the nearest village
+  "Petrodvorets": "Peterhof"  # Soviet-era name for Peterhof

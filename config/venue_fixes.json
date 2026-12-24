@@ -125,7 +125,7 @@
     "country": "Macao"
   },
   "59819d2a78782c07230dd35c": {
-    "city": "Warnemünde",
+    "city": "Rostock",
     "country": "Germany",
     "_note": "Baltic Sea (sea venue at 54.52,12.21, Foursquare says Copenhagen/Denmark); checked in from the Warnemünde beach 2024-03-09"
   },
@@ -1055,5 +1055,385 @@
     "city": "Shchomyslitsa",
     "country": "Belarus",
     "_note": "А100 on the Р-1 outside the Minsk boundary, on Shchomyslitsa council land (address: Щомыслицкий с/с); Shchomyslitsa is kept as its own town (2026-12-24)"
+  },
+  "4e4b9a7f18a808fd10ff15df": {
+    "city": "Vatican City",
+    "country": "Holy See (Vatican City State)",
+    "_note": "Tomba del Beato Giovanni Paolo II (was Rome)"
+  },
+  "51a60a40498e61377387b47c": {
+    "city": "Vatican City",
+    "country": "Holy See (Vatican City State)",
+    "_note": "Sala degli Animali (was Rome)"
+  },
+  "5126e30de4b02ac3588ed311": {
+    "city": "Koidula",
+    "country": "Estonia",
+    "_note": "Koidula Raudteejaam (was Tartu)"
+  },
+  "51825cf7498e666dcac4406d": {
+    "city": "Khndzoresk",
+    "country": "Armenia",
+    "_note": "Խնձորեսկ | Khndzoresk (was Goris)"
+  },
+  "4bf803915ec320a1d4e887d3": {
+    "city": "Comino",
+    "country": "Malta",
+    "_note": "Comino (Kemmuna) (was Għajnsielem)"
+  },
+  "501c4ca0d63ebbbc536d142c": {
+    "city": "Zalesye",
+    "country": "Belarus",
+    "_note": "Посёлок Залесье (was Smarhon)"
+  },
+  "61cbeabb02ad3f4bc9b79bc9": {
+    "city": "Cairo",
+    "country": "Egypt",
+    "_note": "Go Bus Cairo - Port Said (was Ismailia)"
+  },
+  "4bd398a941b9ef3b3fa100e6": {
+    "city": "Victoria",
+    "country": "Malta",
+    "_note": "Victoria (Ir-Rabat Għawdex) (was Rabat)"
+  },
+  "4e146cd4d22d401417179cde": {
+    "city": "Victoria",
+    "country": "Malta",
+    "_note": "Gozo Bus Terminus (was Xewkija)"
+  },
+  "4de9df8d22713dd9738496cf": {
+    "city": "Ħamrun",
+    "country": "Malta",
+    "_note": "Hamrun (was Floriana)"
+  },
+  "4fe5f94ce4b0227be032b001": {
+    "city": "Vadul lui Vodă",
+    "country": "Moldova",
+    "_note": "Parcul nistrean (was Chișinău)"
+  },
+  "4e8319f330f8eeffd7c9a988": {
+    "city": "Shchuchinsk",
+    "country": "Kazakhstan",
+    "_note": "Бурабай курорты теміржол вокзалы / Burabai Train Station (was Burabay)"
+  },
+  "55902ab8498e4c955bd18581": {
+    "city": "Gudogay",
+    "country": "Belarus",
+    "_note": "Гудогай (was Kena)"
+  },
+  "55bf450e498ee5fd78b0852d": {
+    "city": "Yukhavichy",
+    "country": "Belarus",
+    "_note": "Юхавiчi (was Polotsk)"
+  },
+  "525aabe3498e838b02f776c6": {
+    "city": "Udrytsk",
+    "country": "Ukraine",
+    "_note": "Удрицк (was Sarny)"
+  },
+  "5520ff08498e41a1319b8c52": {
+    "city": "Zenanpolye",
+    "country": "Belarus",
+    "_note": "Зенанполье (was Asipovichy)"
+  },
+  "543c3ec9498e8986497b38d2": {
+    "city": "Hrodzyanka",
+    "country": "Belarus",
+    "_note": "Гродзянка (was Asipovichy)"
+  },
+  "51a0c856498ededbf530d756": {
+    "city": "Lapichy",
+    "country": "Belarus",
+    "_note": "Лапичи (was Asipovichy)"
+  },
+  "5088f0cbb0ed6c9a91a13e4f": {
+    "city": "Haradok",
+    "country": "Belarus",
+    "_note": "Городок (was Vitebsk)"
+  },
+  "579e12a9498ec3cf1bcf6140": {
+    "city": "Sosnovka",
+    "country": "Belarus",
+    "_note": "Сосновка (was Vitebsk)"
+  },
+  "4fc351dee4b045c5b5dfe6e6": {
+    "city": "Karalyow Stan",
+    "country": "Belarus",
+    "_note": "Королёв Стан (was Minsk)"
+  },
+  "51eae49d498e9840b4235a0c": {
+    "city": "Sadovy",
+    "country": "Belarus",
+    "_note": "посёлок Садовый (was Minsk)"
+  },
+  "5561e1e1498e57b1418b3b47": {
+    "city": "Traskawshchyna",
+    "country": "Belarus",
+    "_note": "Тресковщина (Траскоўшчына) (was Haradzishcha)"
+  },
+  "4fc10bdee4b0bb07324c5e5e": {
+    "city": "Zasullye",
+    "country": "Belarus",
+    "_note": "д. Засулье (was Stowbtsy)"
+  },
+  "4d9295549213b1f7bf2fb646": {
+    "city": "Radom",
+    "country": "Poland",
+    "_note": "Radom (was Kielce)"
+  },
+  "53384e88498eec22b7a42855": {
+    "city": "Szydłowiec",
+    "country": "Poland",
+    "_note": "Szydłowiec (was Kielce)"
+  },
+  "5345c38c498eacde6ab6659a": {
+    "city": "Obrejita",
+    "country": "Romania",
+    "_note": "Obrejita (was Focșani)"
+  },
+  "51d40762498eaad281b48795": {
+    "city": "Durankulak",
+    "country": "Bulgaria",
+    "_note": "Дуранкулак (Durankulak) (was Kavarna)"
+  },
+  "5f01c8248fb140689257111d": {
+    "city": "Okulovka",
+    "country": "Russia",
+    "_note": "Grillcafe M (was Veliky Novgorod)"
+  },
+  "55c5113c498e12d8dac600c0": {
+    "city": "Yazvikha",
+    "country": "Russia",
+    "_note": "Место Отдыха на М11 (was Tver)"
+  },
+  "62b69c0db5fd823c4ef40787": {
+    "city": "Kemin",
+    "country": "Kyrgyzstan",
+    "_note": "Red Petrolium (was Bishkek)"
+  },
+  "4dbc3449a86e0e98a1dcfd58": {
+    "city": "Mamaia",
+    "country": "Romania",
+    "_note": "Faleza Mamaia (was Constanța)"
+  },
+  "66d437b07fd1b47dc9aa88c8": {
+    "city": "Mamaia",
+    "country": "Romania",
+    "_note": "Play Beach, Mamaia (was Constanța)"
+  },
+  "4dfd067cfa76c83b6e7ed8a4": {
+    "city": "Mamaia",
+    "country": "Romania",
+    "_note": "Telegondola (was Constanța)"
+  },
+  "51d8836c498e5379b03957fe": {
+    "city": "Mamaia",
+    "country": "Romania",
+    "_note": "Vega Vintage Beach (was Constanța)"
+  },
+  "4dd7c4907d8b322663f73448": {
+    "city": "Butuceni",
+    "country": "Moldova",
+    "_note": "Old Orhei (Orheiul Vechi) (was Trebujeni)"
+  },
+  "4e22de021f6effe84f7f9066": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Babele (was Munții Bucegi)"
+  },
+  "528f873111d2e2f8ef710844": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Baza Sportiva Piatra Arsa (was Munții Bucegi)"
+  },
+  "5992f33c09e2830546c13fee": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Jepii Mari (was Munții Bucegi)"
+  },
+  "4e5f512b1f6e3022a7309a97": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Parcul Natural Bucegi (was Munții Bucegi)"
+  },
+  "4dfca46fd22d879302f5d804": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Sfinxul (was Munții Bucegi)"
+  },
+  "4c668d7fe1da1b8de02f9bc3": {
+    "city": "Bușteni",
+    "country": "Romania",
+    "_note": "Telecabina Bușteni (was Munții Bucegi)"
+  },
+  "50d234d5805580bc939b22b7": {
+    "city": "Sinaia",
+    "country": "Romania",
+    "_note": "Telecabina Sinaia (was Munții Bucegi)"
+  },
+  "4d83cf3af1e56ea80453688a": {
+    "city": "Căpățânenii Ungureni",
+    "country": "Romania",
+    "_note": "Barajul Vidraru (was Transfăgărășan)"
+  },
+  "55c46402498ec5c8a1c26a22": {
+    "city": "Căpățânenii Ungureni",
+    "country": "Romania",
+    "_note": "Transfăgărășan road by the Vidraru dam (was Bucșenești, 1 km from the dam pin)"
+  },
+  "4f65f9e80cd6efd2b143d531": {
+    "city": "Căpățânenii Ungureni",
+    "country": "Romania",
+    "_note": "Lacul Vidraru (was Transfăgărășan)"
+  },
+  "57b86e36498eebea2a03addb": {
+    "city": "Novaye Kozinava",
+    "country": "Belarus",
+    "_note": "АЗС-85 Белоруснефть (was Strachanyaty)"
+  },
+  "67d7138af5da535614c5e6fc": {
+    "city": "Tolmachevo",
+    "country": "Russia",
+    "_note": "Трасса Е95 (was Luga)"
+  },
+  "53368f2111d2bb00155219b2": {
+    "city": "Gagarin",
+    "country": "Russia",
+    "_note": "Граница Смоленской и Московской областей (was Smolensk Region)"
+  },
+  "4e11fc5eae602afe96c1b505": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Lacul Bâlea (was Munții Făgăraș)"
+  },
+  "502e0f8be4b0a1e5922bdcbc": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Caldarea Balea (was Oberkerz)"
+  },
+  "68b3ff56188aea554b977eae": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Fast Food Transfagarasan (was Oberkerz)"
+  },
+  "4fe720a4e4b00ca0d063fa8d": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "La Popasul Dintre Stanci (was Oberkerz)"
+  },
+  "68b3f29c91007b249e639dcb": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Panoramă Transfăgărășan (was Oberkerz)"
+  },
+  "68b3dfdd2a4d1c6d68772000": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Poarta Genistilor (was Oberkerz)"
+  },
+  "4e86fbcf722e3a3ed8f017bb": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Poarta Întâlnirii (was Oberkerz)"
+  },
+  "4fc91f22e4b0c2090e8d6992": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Refugiu Salvamont Balea Lac (was Oberkerz)"
+  },
+  "4c663d337abde21e63186368": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Transfăgărășan (was Oberkerz)"
+  },
+  "4e2c36251f6ebe54425b20ab": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Tunel Transfăgărășan (was Oberkerz)"
+  },
+  "4c73be5c57b6a14364d3c8cc": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Cascada Bâlea (was Transfăgărășan)"
+  },
+  "4dfcc212ae6033b2a4758a39": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Cascada Capra (was Transfăgărășan)"
+  },
+  "535cfb39498ee409558c13f1": {
+    "city": "Cârțișoara",
+    "country": "Romania",
+    "_note": "Munții Făgăraș (was Transfăgărășan)"
+  },
+  "51dd3d94498e0ff841085e41": {
+    "city": "Peterhof",
+    "country": "Russia",
+    "_note": "Марлинская аллея (was Saint Petersburg)"
+  },
+  "4e8b3fdf00390e6c464fc83f": {
+    "city": "Peterhof",
+    "country": "Russia",
+    "_note": "Bahus garden (Сад Бахуса) (was Saint Petersburg)"
+  },
+  "4dea5f261f6e3ddebdc9f211": {
+    "city": "Peterhof",
+    "country": "Russia",
+    "_note": "Пляж Александрия (was Saint Petersburg)"
+  },
+  "4d986eed942ba093ef71848c": {
+    "city": "Pushkin",
+    "country": "Russia",
+    "_note": "Адмиралтейство (was Saint Petersburg)"
+  },
+  "4fc4b346e4b0093f0b24fc5a": {
+    "city": "Pushkin",
+    "country": "Russia",
+    "_note": "Чесменский (Большой) пруд (was Saint Petersburg)"
+  },
+  "4fe05ea9e4b096aa57eb0f43": {
+    "city": "Kronshtadt",
+    "country": "Russia",
+    "_note": "Мост Советский (was Saint Petersburg)"
+  },
+  "6845d57ceeca5c76bc4f971b": {
+    "city": "Sestroretsk",
+    "country": "Russia",
+    "_note": "Универсам Верный (was Saint Petersburg)"
+  },
+  "5f424d6a7148f167b9eafa6e": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Привокзальная Площадь (was Saint Petersburg)"
+  },
+  "56d01262cd107cc26c979370": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Вольеры (зверинец) (was Saint Petersburg)"
+  },
+  "67011929ec140e5600cb6665": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Памятник Петру Iii (was Saint Petersburg)"
+  },
+  "688f6b51947e4b360d743cad": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Ресторан Garden (was Saint Petersburg)"
+  },
+  "51b33f1c498eae03c3d7f6e6": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Привокзальный сквер (was Saint Petersburg)"
+  },
+  "53900ff6498e1eb4651fa34d": {
+    "city": "Lomonosov",
+    "country": "Russia",
+    "_note": "Автобус № 175 (was Saint Petersburg)"
+  },
+  "516a9f3f498e109d0916000c": {
+    "city": "Kronshtadt",
+    "country": "Russia",
+    "_note": "Док Петровский (was Saint Petersburg)"
   }
 }
