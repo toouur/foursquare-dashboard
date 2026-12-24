@@ -177,8 +177,8 @@
     "_note": "ТЦСОН Советского Района — category audit 2026-10-27"
   },
   "4f58ddace4b0cd6f8d39136c": {
-    "category": "Airport Service",
-    "_note": "Passport Control - Vama Leușeni — was Police Station; category audit 2026-10-27"
+    "category": "Border Crossing",
+    "_note": "Passport Control - Vama Leușeni, Leușeni: Border Crossings, was in Airports; audit (2026-12-24)"
   },
   "4f8c2659e4b01f95a5602621": {
     "category": "Airport Service",
@@ -1183,5 +1183,609 @@
   "59b419fefd16bb50bda96207": {
     "category": "Cheese Store",
     "_note": "Épicerie Fine Osada, Luxembourg — delicatessen, grouped as Specialty Food; Foursquare: Gourmet Store (2026-12-24)"
+  },
+  "64d8ad043615e050dfc44562": {
+    "category": "Rail Station",
+    "_note": "Irctc Executive Lounge, Agra: railway lounge, was in Hookah Lounges (2026-12-24)"
+  },
+  "51a40141498e034ce6804dcd": {
+    "category": "Rail Station",
+    "_note": "Камера Хранения, Omsk: left luggage at the railway station, was in Personal Services (2026-12-24)"
+  },
+  "693d05fc09fb684ed209a9cc": {
+    "category": "Baggage Locker",
+    "_note": "Baku Safe Locker, Baku: Airports, was in Other Shops; audit (2026-12-24)"
+  },
+  "5c2774f7ccad6b002c3be36d": {
+    "category": "Dessert Shop",
+    "_note": "Qubbe Qünefe, Istanbul: Bakery & Sweets, was in Coffee Shops; audit (2026-12-24)"
+  },
+  "5b54569a78782c002c52dfc4": {
+    "category": "Pie Shop",
+    "_note": "Stolle На Дзержинского, Minsk: Bakery & Sweets, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "5cc80ad8894eac002c6c14de": {
+    "category": "Candy Store",
+    "_note": "Bon Bons Confectionery, Marsaskala: Bakery & Sweets, was in Supermarkets; audit (2026-12-24)"
+  },
+  "65d1febdfe5dab383ea2b8f1": {
+    "category": "Pastry Shop",
+    "_note": "Patisserie (Патиссерия), Minsk: Bakery & Sweets, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "4e69a56cd164c37bf43c9799": {
+    "category": "Bank",
+    "_note": "Hellenic Bank, Moscow: Banks, was in Home & Office; audit (2026-12-24)"
+  },
+  "57b55d5d498ef619be339bcf": {
+    "category": "Bank",
+    "_note": "Альфа-банк, Minsk: Banks, was in Home & Office; audit (2026-12-24)"
+  },
+  "5352ed15498e1e032942e361": {
+    "category": "Cemetery",
+    "_note": "Cimitirul \"Sf.Vasile\", Iași: Cemeteries, was in Personal Services; audit (2026-12-24)"
+  },
+  "4f51bd41e4b06025e813c096": {
+    "category": "Mosque",
+    "_note": "Quwwat-ul-Islam Masjid, New Delhi: Churches & Mosques, was in Other Outdoors; audit (2026-12-24)"
+  },
+  "5215253c11d270c4698d22a4": {
+    "category": "Shoe Store",
+    "_note": "Фирменный магазин Marko, Minsk: Clothing Stores, was in Other Shops; audit (2026-12-24)"
+  },
+  "5786704d498e9bd8a3ea486a": {
+    "category": "Shoe Store",
+    "_note": "Ecco shop, Kaunas: Clothing Stores, was in Other Shops; audit (2026-12-24)"
+  },
+  "575a2c91498e36716731d7bb": {
+    "category": "Coffee Shop",
+    "_note": "Академия Кофе, Novosibirsk: Coffee Shops, was in Games & Entertainment; audit (2026-12-24)"
+  },
+  "5b5ae025c03635002c9eaff3": {
+    "category": "Electronics Store",
+    "_note": "XISTORE, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "57c06267498e7849460210d7": {
+    "category": "Electronics Store",
+    "_note": "7745.by, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "61ffbd45962fd731b6d8a52e": {
+    "category": "Electronics Store",
+    "_note": "Socket.by, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "61a7def7f9a39e0d3245047a": {
+    "category": "Electronics Store",
+    "_note": "7745.By, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "5921e154f0b49066182716e0": {
+    "category": "Electronics Store",
+    "_note": "Портатив, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "5c13e663b399f7002cf35e6e": {
+    "category": "Electronics Store",
+    "_note": "21 Век, Minsk: Electronics & Phones, was in Supermarkets; audit (2026-12-24)"
+  },
+  "5ee5f1214058f90008c7fa40": {
+    "category": "Electronics Store",
+    "_note": "Electrodom, Minsk: Electronics & Phones, was in Home & DIY; audit (2026-12-24)"
+  },
+  "5cd763336fd626002c94611d": {
+    "category": "Electronics Store",
+    "_note": "iMarket.by, Minsk: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "61cb403b2609f73fcbe01f8a": {
+    "category": "Electronics Store",
+    "_note": "21vek.by, Minsk: Electronics & Phones, was in Supermarkets; audit (2026-12-24)"
+  },
+  "568fc4a0498e06a5b4a90049": {
+    "category": "Electronics Store",
+    "_note": "Интернет-гипермаркет www.ultra.by, Minsk: Electronics & Phones, was in Supermarkets; audit (2026-12-24)"
+  },
+  "6831df3348ab9b3545bc6dae": {
+    "category": "Electronics Store",
+    "_note": "Фирменный Магазин Atlant, Minsk: Electronics & Phones, was in Home & DIY; audit (2026-12-24)"
+  },
+  "5ffc0f8bf508a3466e3aa72c": {
+    "category": "Electronics Store",
+    "_note": "Gefest, Chișinău: Electronics & Phones, was in Home & DIY; audit (2026-12-24)"
+  },
+  "4f0442c6b8f7f476a5086627": {
+    "category": "Mobile Phone Store",
+    "_note": "Airtel Outlet ,CP, New Delhi: Electronics & Phones, was in Other Shops; audit (2026-12-24)"
+  },
+  "658674dfaa3d9747a48ede09": {
+    "category": "Mobile Phone Store",
+    "_note": "China Mobile 中国移动, Beijing: Electronics & Phones, was in Personal Services; audit (2026-12-24)"
+  },
+  "64d3b9877d5afe03198a60e0": {
+    "category": "Mobile Phone Store",
+    "_note": "A1, Minsk: Electronics & Phones, was in Personal Services; audit (2026-12-24)"
+  },
+  "5d02955c2d2fd9002c8ca1d2": {
+    "category": "Doner Restaurant",
+    "_note": "Vлаvаше, Saint Petersburg: Fast Food & Street Food, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "675f3a8e01bc9f74a4606a17": {
+    "category": "Doner Restaurant",
+    "_note": "Suk19 Kebap, Istanbul: Fast Food & Street Food, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "53ac6aac498ea427f35759a7": {
+    "category": "Doner Restaurant",
+    "_note": "Deniz döner-kebab, Greifswald: Fast Food & Street Food, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "55910a46498eac98ebca3240": {
+    "category": "Doner Restaurant",
+    "_note": "денер, Krasnoyarsk: Fast Food & Street Food, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "57c9a590cd1043c5b1f8a180": {
+    "category": "Doner Restaurant",
+    "_note": "Shawarma Factory, Copenhagen: Fast Food & Street Food, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "541853bb498e43d4e7ce2e3b": {
+    "category": "Fountain",
+    "_note": "Поющий Фонтан, Bukhara: Fountains, was in Water & Harbors; audit (2026-12-24)"
+  },
+  "4fd35d20e4b0d43254a820ea": {
+    "category": "Fountain",
+    "_note": "Фонтан, Velikiye Luki: Fountains, was in Sport & Recreation; audit (2026-12-24)"
+  },
+  "51a9e04c498efd9803c9c042": {
+    "category": "Fountain",
+    "_note": "фонтан Кинотеатра октябрь, Hrodna: Fountains, was in Sport & Recreation; audit (2026-12-24)"
+  },
+  "507a1ad9e4b0258079fd0a08": {
+    "category": "Fountain",
+    "_note": "Fuente del Perdón, Córdoba: Fountains, was in Sport & Recreation; audit (2026-12-24)"
+  },
+  "53cc5bea498e10c40b26b38e": {
+    "category": "Fountain",
+    "_note": "Fontana di Prato della Valle, Padua: Fountains, was in Sport & Recreation; audit (2026-12-24)"
+  },
+  "500fb6c7e4b06b19286d0647": {
+    "category": "Zoo",
+    "_note": "Березинский зоопарк, Biahoml: Games & Entertainment, was in Other Outdoors; audit (2026-12-24)"
+  },
+  "66bf9ce97ad6c75fc6c25875": {
+    "category": "Government Building",
+    "_note": "Новое здание парламента Таджикистана, Dushanbe: Government & Civic, was in Education; audit (2026-12-24)"
+  },
+  "552fbf55498e3816ef7188d1": {
+    "category": "Government Building",
+    "_note": "Мои документы, Saint Petersburg: Government & Civic, was in Banks; audit (2026-12-24)"
+  },
+  "4fb0f892e4b085862f70f56c": {
+    "category": "Historic and Protected Site",
+    "_note": "Pyramids Plateau, Cairo: Historic Sites, was in Cafeterias; audit (2026-12-24)"
+  },
+  "5f89a0d00356bc1dbd48a510": {
+    "category": "Textiles Store",
+    "_note": "Салон Штор, Minsk: Home & DIY, was in Clothing Stores; audit (2026-12-24)"
+  },
+  "5006a093e4b094abbfb75e3c": {
+    "category": "Furniture and Home Store",
+    "_note": "Гомельобои, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "5efa1bf77d243b0008b78154": {
+    "category": "Furniture and Home Store",
+    "_note": "Vdom, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "6831f52ffa55d807fc554edd": {
+    "category": "Textiles Store",
+    "_note": "Моготекс, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "4fa14573e4b0c33ec6994022": {
+    "category": "Textiles Store",
+    "_note": "Моготекс, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "6831f72159374162ad09d3e5": {
+    "category": "Textiles Store",
+    "_note": "Беларускi Лён, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "4fbbb8bbe4b07562e57f30b0": {
+    "category": "Textiles Store",
+    "_note": "Беларускi лён / Belarusian Linen, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "515d68fbe4b0c2bfd26f3873": {
+    "category": "Textiles Store",
+    "_note": "Bezem Tekstil, Istanbul: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "62249474c4e97270f35466ec": {
+    "category": "Hardware Store",
+    "_note": "Хозтовары, Minsk: Home & DIY, was in Other Shops; audit (2026-12-24)"
+  },
+  "536f2974498e80034a1d3377": {
+    "category": "Hardware Store",
+    "_note": "СантехДискаунтер, Minsk: Home & DIY, was in Supermarkets; audit (2026-12-24)"
+  },
+  "6a899b602887d920d84d2369": {
+    "category": "Hardware Store",
+    "_note": "Depozit Volta et. 2, Chișinău: Home & DIY, was in Supermarkets; audit (2026-12-24)"
+  },
+  "6a9a9747278cfe7fe843f377": {
+    "category": "Hardware Store",
+    "_note": "Volta 2, Chișinău: Home & DIY, was in Personal Services; audit (2026-12-24)"
+  },
+  "6aa143474a3e0357ea943dc2": {
+    "category": "Hardware Store",
+    "_note": "Panlight, Chișinău: Home & DIY, was in Personal Services; audit (2026-12-24)"
+  },
+  "5ad89180dd12f85e02630a13": {
+    "category": "Hookah Bar",
+    "_note": "mash. / Cocktailbar und Shisha Lounge, Rostock: Hookah Lounges, was in Bars, Pubs & Breweries; audit (2026-12-24)"
+  },
+  "6b0245d080f8a92edd01bbc9": {
+    "category": "Hookah Bar",
+    "_note": "Labirynt Club & Shisha, Warsaw: Hookah Lounges, was in Bars, Pubs & Breweries; audit (2026-12-24)"
+  },
+  "69459b9966dc31004951a243": {
+    "category": "Hookah Bar",
+    "_note": "Mahdi Hookah Bar چایخانه مهدی, Isfahan: Hookah Lounges, was in Coffee Shops; audit (2026-12-24)"
+  },
+  "5717dd94498ed97e3893e4c3": {
+    "category": "Hookah Bar",
+    "_note": "Yokuş Nargile Cafe, Istanbul: Hookah Lounges, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "57ad98ea498e545fc4e65f3a": {
+    "category": "Library",
+    "_note": "LNB 12.stāvs, Riga: Libraries, was in Education; audit (2026-12-24)"
+  },
+  "4cd2bd8f21d94688fa25ec90": {
+    "category": "Library",
+    "_note": "National Library Wenjin (国家图书馆文津街分馆), Beijing: Libraries, was in Education; audit (2026-12-24)"
+  },
+  "667ad2978fd72202f478df5a": {
+    "category": "Liquor Store",
+    "_note": "Семь пятниц XXL, Minsk: Liquor Stores, was in Supermarkets; audit (2026-12-24)"
+  },
+  "5e0d7a796f11b90008ce860b": {
+    "category": "Liquor Store",
+    "_note": "Alkohole 24H, Bydgoszcz: Liquor Stores, was in Supermarkets; audit (2026-12-24)"
+  },
+  "63a0d6be251a665ecf3145ac": {
+    "category": "Liquor Store",
+    "_note": "London Bottle Shop, San Pawl il-Baħar: Liquor Stores, was in Supermarkets; audit (2026-12-24)"
+  },
+  "535fa750498ea4d834634d36": {
+    "category": "Liquor Store",
+    "_note": "Аматиста, Minsk: Liquor Stores, was in Other Shops; audit (2026-12-24)"
+  },
+  "4f9a3af7e4b021c2f7361abe": {
+    "category": "Market",
+    "_note": "Tarihi Mahmutpaşa Çarşısı, Istanbul: Markets, was in Other Shops; audit (2026-12-24)"
+  },
+  "59c7ba583d47916576a39647": {
+    "category": "Market",
+    "_note": "Gheysarieh Bazar Entrance, Isfahan: Markets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "55c5d334498eff6d5ed3079b": {
+    "category": "Market",
+    "_note": "Bazar-e Sarafha (بازار صرافها), Yazd: Markets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "50c997f4e4b04c1b73248d28": {
+    "category": "Market",
+    "_note": "Mercan-Uzun Çarşı, Istanbul: Markets, was in Other Shops; audit (2026-12-24)"
+  },
+  "56027ce7498e583a69d2891c": {
+    "category": "Market",
+    "_note": "Qeysarie Bazaar (بازار قیصریه), Isfahan: Markets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "51233f66e4b0a44a89f34a1c": {
+    "category": "Market",
+    "_note": "Honar Bazaar / بازار هنر, Isfahan: Markets, was in Other Shops; audit (2026-12-24)"
+  },
+  "56cadb48cd100f362737b1fe": {
+    "category": "Market",
+    "_note": "Ruhollah Bazaar / بازار روح الله, Shiraz: Markets, was in Other Shops; audit (2026-12-24)"
+  },
+  "4fa512c3e4b00f7194d2ac3a": {
+    "category": "Market",
+    "_note": "Urgench Central Bazar, Urgench: Markets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "51dd61b7498e01952dca2a1a": {
+    "category": "Market",
+    "_note": "Tripolia Bazaar, Jaipur: Markets, was in Personal Services; audit (2026-12-24)"
+  },
+  "502512e2e4b0f83c641597b2": {
+    "category": "Monument",
+    "_note": "Памятник \"Родному городу\" От Яна Табачника. 2008 г., Chernivtsi: Monuments & Sculptures, was in Home & Office; audit (2026-12-24)"
+  },
+  "4fb8ee3ce4b0bd07fde0a49f": {
+    "category": "Monument",
+    "_note": "Вечный Огонь, Vladimir: Monuments & Sculptures, was in Museums; audit (2026-12-24)"
+  },
+  "50fba25be4b0a8cc9dba2f84": {
+    "category": "Monument",
+    "_note": "Вечный Огонь, Kazan: Monuments & Sculptures, was in Other Outdoors; audit (2026-12-24)"
+  },
+  "510436e4e4b05d0d31113089": {
+    "category": "Rest Area",
+    "_note": "Зона отдыха, Ishkol'd': Other Outdoors, was in Parking; audit (2026-12-24)"
+  },
+  "5926db94747ecd36521c9295": {
+    "category": "Cosmetics Store",
+    "_note": "Остров Чистоты, Minsk: Other Shops, was in Supermarkets; audit (2026-12-24)"
+  },
+  "4f440c4fe4b05efae8f08e2f": {
+    "category": "Park",
+    "_note": "Сквер 4-ой больницы, Minsk: Parks, was in Home & DIY; audit (2026-12-24)"
+  },
+  "504e5749e4b0f6c2242edbe9": {
+    "category": "Pharmacy",
+    "_note": "Аптека №2, Minsk: Pharmacies, was in Health; audit (2026-12-24)"
+  },
+  "580768bf38fa8cd77d91d3e6": {
+    "category": "Bus Stop",
+    "_note": "остановка на тюленина, Minsk: Public Transit, was in Parking; audit (2026-12-24)"
+  },
+  "505b4185e4b0b47e0cd0c9c5": {
+    "category": "Road",
+    "_note": "El Shawarby St (شارع الشواربي), Cairo: Streets & Roads, was in Other Shops; audit (2026-12-24)"
+  },
+  "4e85d960b8f7d7031ea1d844": {
+    "category": "Tunnel",
+    "_note": "Подземный переход, Mogilev: Streets & Roads, was in Other Outdoors; audit (2026-12-24)"
+  },
+  "4dfaf823fa7641d78dd6970f": {
+    "category": "Tunnel",
+    "_note": "ZZ tunelis, Riga: Streets & Roads, was in Other Outdoors; audit (2026-12-24)"
+  },
+  "50c9dca0e4b059ad422d416c": {
+    "category": "Road",
+    "_note": "PROF.CEMİL  BİRSEL CAD., Istanbul: Streets & Roads, was in Other Shops; audit (2026-12-24)"
+  },
+  "4fbba274e4b004ace16f1a40": {
+    "category": "Road",
+    "_note": "Strada I. Gh. Duca, Constanța: Streets & Roads, was in Personal Services; audit (2026-12-24)"
+  },
+  "5846ad7b65be582bd5260be6": {
+    "category": "Road",
+    "_note": "Gdanska Street, Bydgoszcz: Streets & Roads, was in Sport & Recreation; audit (2026-12-24)"
+  },
+  "52a6f61111d272b1f2aff811": {
+    "category": "Tunnel",
+    "_note": "Переход Чуй - Манаса, Bishkek: Streets & Roads, was in Other Shops; audit (2026-12-24)"
+  },
+  "55cb1a75498e057c685127c8": {
+    "category": "Supermarket",
+    "_note": "Ramstore Express (Debar Maalo), Skopje: Supermarkets, was in Markets; audit (2026-12-24)"
+  },
+  "62f8ab03743ddb504e6fa1f4": {
+    "category": "Supermarket",
+    "_note": "Mega Image Republicii, Brașov: Supermarkets, was in Markets; audit (2026-12-24)"
+  },
+  "5489f28e498e8beca991d804": {
+    "category": "Supermarket",
+    "_note": "Super Konzum, Zagreb: Supermarkets, was in Markets; audit (2026-12-24)"
+  },
+  "5400e5ff498ef7af8277ed5e": {
+    "category": "Supermarket",
+    "_note": "Supermercado Pez, Madrid: Supermarkets, was in Markets; audit (2026-12-24)"
+  },
+  "4c7a0f92df08a1cdc4e4dc5d": {
+    "category": "Supermarket",
+    "_note": "Auchan, Bydgoszcz: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "4fe9e887e4b04b3061c9387b": {
+    "category": "Supermarket",
+    "_note": "Supermercato Punto Simply Market, Florence: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "567fe885498ecedae42a578e": {
+    "category": "Supermarket",
+    "_note": "A.101 Büyükada, Istanbul: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "54982eb3498edf459cdab358": {
+    "category": "Supermarket",
+    "_note": "Слата, Irkutsk: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "508923f2e4b0db48d7778a10": {
+    "category": "Supermarket",
+    "_note": "Cora, Bacău: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "4b9b8fcff964a520a40f36e3": {
+    "category": "Supermarket",
+    "_note": "Cora, Bucharest: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "4fae9669e4b0c546fa9032b0": {
+    "category": "Supermarket",
+    "_note": "Универсам \"Лето\", Slonim: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "4dcfabced164679b8d1e577c": {
+    "category": "Supermarket",
+    "_note": "Таврия В, Bilhorod-Dnistrovskyi: Supermarkets, was in Shopping Malls; audit (2026-12-24)"
+  },
+  "57debf72498e8c52372f1a18": {
+    "category": "Supermarket",
+    "_note": "Домашний магазин, Vozera: Supermarkets, was in Cafés & Restaurants; audit (2026-12-24)"
+  },
+  "59c10090b0405643339eab3a": {
+    "category": "Wine Bar",
+    "_note": "Simple Wine Bar, Saint Petersburg: Wine & Cocktail, was in Liquor Stores; audit (2026-12-24)"
+  },
+  "4ecfff65e3007feb7cfe3e46": {
+    "category": "Border Crossing",
+    "_note": "Ukraine-Belarus border post, was Police Station (2026-12-24)"
+  },
+  "65634ecbf2f7e85d6a3f6aea": {
+    "category": "Rail Station",
+    "_note": "Irctc Executive Lounge, Ahmedabad: railway lounge (2026-12-24)"
+  },
+  "50949c89e4b079e22f83a6f7": {
+    "category": "Rail Station",
+    "_note": "Lviv railway station VIP hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "5a7727e4bf7dde4229612a63": {
+    "category": "Bus Station",
+    "_note": "Vilnius bus station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "5ab7d85c67f62b7f01422edb": {
+    "category": "Rail Station",
+    "_note": "Orsha station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "51da1856498eaf46cf0c424f": {
+    "category": "Rail Station",
+    "_note": "Smolensk station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "54411157498ed8e6b17f65ab": {
+    "category": "Rail Station",
+    "_note": "Dnipro station VIP hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "5610a433498eed610524ef37": {
+    "category": "Bus Station",
+    "_note": "Chernivtsi bus station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "57309ed5498e0122d6fc57c7": {
+    "category": "Rail Station",
+    "_note": "Asipovichy station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "56a72038498e153f49d1fe94": {
+    "category": "Rail Station",
+    "_note": "Baranavichy-Polesskiya waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "56331e81498eaf29cb6d8729": {
+    "category": "Rail Station",
+    "_note": "Minsk, Babrujskaja 4: station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "5273886211d2010151fb1c55": {
+    "category": "Rail Station",
+    "_note": "Moscow Yaroslavsky station waiting hall; Foursquare: Travel Lounge (2026-12-24)"
+  },
+  "5086570ce4b0c8911e99f64b": {
+    "category": "Cosmetics Store",
+    "_note": "Rossmann, like its other branches; Foursquare: Drugstore (2026-12-24)"
+  },
+  "50aa88c800ca70ed32af1a7e": {
+    "category": "Cosmetics Store",
+    "_note": "Rossmann, like its other branches; Foursquare: Drugstore (2026-12-24)"
+  },
+  "55531f5c498e8e11baff6e7c": {
+    "category": "Cosmetics Store",
+    "_note": "Rossmann, like its other branches; Foursquare: Drugstore (2026-12-24)"
+  },
+  "4f76e2d8e4b08e5a6711bd0b": {
+    "category": "Cosmetics Store",
+    "_note": "Rossmann, like its other branches; Foursquare: Drugstore (2026-12-24)"
+  },
+  "4da980a96a2303012ef582ea": {
+    "category": "Cosmetics Store",
+    "_note": "dm-drogerie markt; Foursquare: Drugstore (2026-12-24)"
+  },
+  "585692fdda54ae2d8843a25e": {
+    "category": "Cosmetics Store",
+    "_note": "dm-drogerie markt; Foursquare: Drugstore (2026-12-24)"
+  },
+  "4f171302e4b03856f5f5d1c2": {
+    "category": "Cosmetics Store",
+    "_note": "dm-drogerie markt; Foursquare: Drugstore (2026-12-24)"
+  },
+  "5f86b54a9dc14851d6ba422b": {
+    "category": "Cosmetics Store",
+    "_note": "dm-drogerie markt; Foursquare: Drugstore (2026-12-24)"
+  },
+  "4cb2bc111168a093c83c3d23": {
+    "category": "Cosmetics Store",
+    "_note": "dm-drogerie markt; Foursquare: Drugstore (2026-12-24)"
+  },
+  "5f54df761ea93d25676e8dc4": {
+    "category": "Food Court",
+    "_note": "Food Court Fontain, Saint Petersburg; Foursquare: Food Truck (2026-12-24)"
+  },
+  "56cec963cd107237d968f23d": {
+    "category": "Village",
+    "_note": "Maloe Zaprudzje: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "51ab6a75498ef99d7d8fa279": {
+    "category": "Village",
+    "_note": "Колодищи 2 (полигон): a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "5191f463498e506a9b52e0fe": {
+    "category": "Village",
+    "_note": "Малиновка: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "50e2da37e4b0073ebfbb4a56": {
+    "category": "Village",
+    "_note": "Мачаны: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "572df18ccd10eebee6cd96c9": {
+    "category": "Village",
+    "_note": "Синявская Слобода: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "4fc0e909e4b03278516a588a": {
+    "category": "Village",
+    "_note": "д.Жуков Борок: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "55b36000498e0dc05e2fc2f3": {
+    "category": "Village",
+    "_note": "Крыштафово: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "518cdbf3498edf83d4514d40": {
+    "category": "Village",
+    "_note": "Вербники: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "50475b91e4b03314a451dbbc": {
+    "category": "Village",
+    "_note": "Часково: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "5247e48d11d2028208cfdf8a": {
+    "category": "Village",
+    "_note": "д. Гарбузы: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "57252066498e0709d6888421": {
+    "category": "Village",
+    "_note": "Маркова: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "558e77d7498e0b6632b7e66e": {
+    "category": "Village",
+    "_note": "Деревня Лоск: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "552a57fb498ed710734f2003": {
+    "category": "Village",
+    "_note": "д. Городьки: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "505d91afe4b01fac88682b80": {
+    "category": "Village",
+    "_note": "Киевец: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "522b769d11d26dea8d581e5d": {
+    "category": "Village",
+    "_note": "Новополье: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "518dfe31498e18d8164e44c8": {
+    "category": "Village",
+    "_note": "Берчуки: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "55e2de77498e49d849ffb902": {
+    "category": "Village",
+    "_note": "Талька: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "4fae6132e4b09cca6185a86d": {
+    "category": "Village",
+    "_note": "Ходаково: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "5534edf3498ea18b3ce1e9ab": {
+    "category": "Village",
+    "_note": "Атолино: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "51d80d63498ea1a3f99eee09": {
+    "category": "Village",
+    "_note": "Скариничи: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "4f4f756ee4b02966d45c103f": {
+    "category": "Village",
+    "_note": "Максуда: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "52074a4b11d27aedd29d6c4f": {
+    "category": "Village",
+    "_note": "Глебковичи: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "5172e04fe4b07dfc33e30f43": {
+    "category": "Village",
+    "_note": "д. Гричино: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "5291ddf0498ebf4fcbb749be": {
+    "category": "Village",
+    "_note": "Болбасово: a village; Foursquare: Housing Development (2026-12-24)"
+  },
+  "54ace0d3498e5b5d44a7f465": {
+    "category": "Village",
+    "_note": "Александрия: a village; Foursquare: Housing Development (2026-12-24)"
   }
 }

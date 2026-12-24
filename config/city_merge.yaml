@@ -923,7 +923,7 @@
   "Galbiori": "Gălbiori"  # ok — ASCII form
 
   # ══ RUSSIA / KALININGRAD ══
-  "Зеленоградск": "Kaliningrad"  # ok — coastal resort, Kaliningrad oblast
+  "Зеленоградск": "Zelenogradsk"  # ok — coastal resort, its own town (was Kaliningrad until 2026-12-24)
   "Зеленоград": "Zelenograd"  # ok — separate city near Moscow, NOT Kaliningrad
   "п. Лесной": "Zelenogradsk"  # ok — settlement Lesnoe 16km from Zelenogradsk, Kaliningrad coast
   "Zelenogradskiy rayon": "Zelenogradsk"  # ok — admin district; checkin 0.6km from Zelenogradsk center

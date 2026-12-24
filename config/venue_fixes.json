@@ -785,5 +785,200 @@
     "city": "Chișinău",
     "country": "Moldova",
     "_note": "RMO apron 'Airport bus' (Moving Target, no city in Swarm, always at the airport). Inference guessed Ialoveni, then Puhoi once that village joined the review (2026-11-14), and Puhoi cut the 2026-11-21 departure scan."
+  },
+  "4feae9a2e4b0cdb4a17a20bf": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "5dbafc5ad9642b0008887856": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "5f1f5d23bf10571f8d64356b": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "673f8532d7955311e872720a": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "673f8b0b9f4896188b94df98": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "673f8c232953e05a3f5139d9": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "673f8c5cf401055fb0ba8c76": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6740d507046d1b4be239841a": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6740d53c046d1b4be23a989d": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6740d619c9edf74a2dd6895c": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6740d8ec932d0b675f305fce": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6741de3de0e2c03a0d26b9db": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "674346a83516b56fe971aa7e": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "6745e8896269d626089fc522": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "67462b0f6d50ac079995ac0c": {
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Niterói, across the bay) (2026-12-24)"
+  },
+  "5cb6a4b0acc5f50039fde5d8": {
+    "city": "Chișinău",
+    "country": "Moldova",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Ialoveni) (2026-12-24)"
+  },
+  "51caef39498e4b420b704b28": {
+    "city": "Chișinău",
+    "country": "Moldova",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Ialoveni) (2026-12-24)"
+  },
+  "51d83602498e751cd771cfa1": {
+    "city": "Chișinău",
+    "country": "Moldova",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Ialoveni) (2026-12-24)"
+  },
+  "51211992e4b03a91d68b298e": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "548d6bf1498e681ec6352c52": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "4f6727d5e4b0fb96f82eabcd": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "50d0963de4b04dd3b67e2524": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "51979cbc498e69ddaebf2974": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "570f47ca498ecdd6aa23238d": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "528f17a911d2d652f58848c6": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "520fbbc611d21f0c36660af1": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "5638dcbccd106a7840dcdec8": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Shchomyslitsa) (2026-12-24)"
+  },
+  "56b4a644498e843445d3bdc9": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Machulishchy) (2026-12-24)"
+  },
+  "56127e1c498e106b5da9798f": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Machulishchy) (2026-12-24)"
+  },
+  "568a5bab498e10962f62c129": {
+    "city": "Minsk",
+    "country": "Belarus",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Machulishchy) (2026-12-24)"
+  },
+  "5155710de4b052a7c72d0b87": {
+    "city": "Padua",
+    "country": "Italy",
+    "_note": "Swarm says Venice (the province), the place stands in Padua (2026-12-24)"
+  },
+  "5073df6ce4b0531e5c13ffa1": {
+    "city": "Padua",
+    "country": "Italy",
+    "_note": "Swarm says Venice (the province), the place stands in Padua (2026-12-24)"
+  },
+  "6747444ecfdf657b107fc412": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Guarulhos) (2026-12-24)"
+  },
+  "50d3348ae4b0d38a922c83c0": {
+    "city": "São Paulo",
+    "country": "Brazil",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Guarulhos) (2026-12-24)"
+  },
+  "4fbc6bdde4b0c3466b6de573": {
+    "city": "Divnogorsk",
+    "country": "Russia",
+    "_note": "Swarm city \"Дг\" (local short form) was merged into Krasnoyarsk (2026-12-24)"
+  },
+  "4d963255942ba093f8824d8c": {
+    "city": "Baden",
+    "country": "Switzerland",
+    "_note": "Swarm says Winterthur, the coordinates are in Baden (2026-12-24)"
+  },
+  "4e99730d7ee571e1ee969f20": {
+    "city": "Bor",
+    "country": "Russia",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Nizhny Novgorod) (2026-12-24)"
+  },
+  "4d1071e9d21db60ccb142a18": {
+    "city": "Gżira",
+    "country": "Malta",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Imsida) (2026-12-24)"
+  },
+  "4d6adb9e2eaba35df6e02f0d": {
+    "city": "Cricova",
+    "country": "Moldova",
+    "_note": "blank city in Swarm; the guess took the nearest reviewed centre (Vatra) (2026-12-24)"
   }
 }
