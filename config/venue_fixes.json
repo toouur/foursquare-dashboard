@@ -311,9 +311,9 @@
     "_note": "Таможенный пункт пропуска «Первомайск»"
   },
   "55749383498edadbea0c7046": {
-    "city": "Orsha",
+    "city": "Sentsyury",
     "country": "Belarus",
-    "_note": "Граница Российской Федерации и Республики Беларусь Трасса М-"
+    "_note": "Граница Российской Федерации и Республики Беларусь, M1 (was Orsha; nearest settlement)"
   },
   "4c312823213c2d7f4496335d": {
     "city": "Suzëmka",
@@ -727,9 +727,9 @@
     "_note": "Пляж № 1"
   },
   "5c2c7a29a0215b002cf74e83": {
-    "city": "Ashmyany",
+    "city": "Paltarawshchyna",
     "country": "Belarus",
-    "_note": "Белоруснефть (equidistant; majority of check-ins)"
+    "_note": "Белоруснефть on the M7 (was Ashmyany; nearest settlement)"
   },
   "516a8655e4b05b24d0a39991": {
     "city": "Muravnichi",
@@ -1474,5 +1474,51 @@
   "50821ed3e4b0be59d57dcf81": {"city": "Kamennaya Gora", "country": "Russia", "_note": "АЗС Роснефть (was Smolensk Region)"},
   "536dfd88498ee2fceadf7f7c": {"city": "Zarechye", "country": "Belarus", "_note": "Центр Парусного Спорта (was Minsk)"},
   "520e387111d2d3f77a485d6d": {"city": "Mamaia", "country": "Romania", "_note": "Plaja Flora (was Constanța)"},
-  "4c742c7466be6dcb67f9bc0f": {"city": "Khutir-Mykhailivskyi", "country": "Ukraine", "_note": "Хутір-Михайлівський station, Sumy Oblast (was blank)"}
+  "4c742c7466be6dcb67f9bc0f": {"city": "Khutir-Mykhailivskyi", "country": "Ukraine", "_note": "Хутір-Михайлівський station, Sumy Oblast (was blank)"},
+  "511fbcaae4b049e1f9ac1631": {"city": "Smilavichy", "country": "Belarus", "_note": "Магистраль М4 Минск—Могилёв (was Minsk; nearest settlement)"},
+  "501a6ed9e4b07d93d2a6d9a4": {"city": "Khamyakova", "country": "Belarus", "_note": "Белоруснефть (was Vitebsk; nearest settlement)"},
+  "4f898735e4b0ab0c1b1a09a2": {"city": "Haravyya", "country": "Belarus", "_note": "Магистраль М7/E 28 Минск—Ошмяны (was Ashmyany/Krevo/Rakovtsy/Smarhon; nearest settlement)"},
+  "54965d19498ed8ab0f4b6846": {"city": "Yahlyevichy", "country": "Belarus", "_note": "М1 (was Slonim; nearest settlement)"},
+  "4efb776ee5fa4f286efd339e": {"city": "Fanipol", "country": "Belarus", "_note": "Автодорога Р1 (was Minsk/Shchomyslitsa; nearest settlement)"},
+  "51dc2767498ea31f9f1232b8": {"city": "Sasnovy Bor", "country": "Belarus", "_note": "АЗС-7 Трайпл (was Slonim; nearest settlement)"},
+  "57ac0b9acd1084d560dbd7b3": {"city": "Rubyezh", "country": "Belarus", "_note": "Трасса Минск - Санкт-Петербург (was Aina; nearest settlement)"},
+  "50d5f231e4b0496ab596536d": {"city": "Zhornawka", "country": "Belarus", "_note": "Jornovka (was Asipovichy; nearest settlement)"},
+  "5086cc06e4b0f0026e9c9094": {"city": "Karytnitsa", "country": "Belarus", "_note": "АЗС-67 Белоруснефть (was Byalynichy; nearest settlement)"},
+  "4e9faf13f5b99725b9af3481": {"city": "Stowbtsy", "country": "Belarus", "_note": "АЗС-25 Белоруснефть (was Mir; nearest settlement)"},
+  "4d66643d838654810ac9f753": {"city": "Barysava", "country": "Belarus", "_note": "АЗС-42 Белорусьнефть (was Mokrany; nearest settlement)"},
+  "5ccc178a59c423002caf8165": {"city": "Pryluki Malyya", "country": "Belarus", "_note": "АЗС ГазпромНефть (was Pruzhany; nearest settlement)"},
+  "51c6d00b498e024d98fc0cbf": {"city": "Ilya", "country": "Belarus", "_note": "Автодорога Р58 (was Vilyeyka; nearest settlement)"},
+  "50091e92e4b074c5b65c2c03": {"city": "Lamy", "country": "Belarus", "_note": "Автодорога Р20 (was Vitebsk; nearest settlement)"},
+  "51ec32f2498ee255e2ac179a": {"city": "Kałuszyn", "country": "Poland", "_note": "Autoban A2 E30 (was Kałuszyn/Warsaw; nearest settlement)"},
+  "5dc3d3525533e1000738adb9": {"city": "Kałuszyn", "country": "Poland", "_note": "Mop Moczydła (was Warsaw; nearest settlement)"},
+  "6429bdca315440596ad956e8": {"city": "Ostrów-Kania", "country": "Poland", "_note": "Mop Ostrów-Kania Południe (was Warsaw; nearest settlement)"},
+  "4e5a647662e1de72f6fe1683": {"city": "Lekarcice", "country": "Poland", "_note": "Trasa S7 (was Grójec; nearest settlement)"},
+  "50f1cda6e4b054b55a289e55": {"city": "Wielowieś", "country": "Poland", "_note": "Trasa S8 (was Wrocław; nearest settlement)"},
+  "52bb2da0498e25ad3dcdb1d7": {"city": "Jonas", "country": "Poland", "_note": "MOP Jonas (was Wrocław; nearest settlement)"},
+  "50680ec6e4b0a3e6ed6f1c32": {"city": "Mayakovo", "country": "Russia", "_note": "Автодорога Р-23 «Псков» (was Zaplyusye; nearest settlement)"},
+  "50e6ab91e4b0650ba0ff95fd": {"city": "Terekhovo", "country": "Russia", "_note": "Автодорога Р-23 «Псков» (was Opochka; nearest settlement)"},
+  "5d3ea790efc95700088c4d70": {"city": "Dmitrovskoye", "country": "Russia", "_note": "Пункт оплаты трассы М-11 (was Tver; nearest settlement)"},
+  "5b11259ab77c77002ca983eb": {"city": "Myasnoy Bor", "country": "Russia", "_note": "Пункт оплаты (was Veliky Novgorod; nearest settlement)"},
+  "502dd421e4b06888b62a3f9a": {"city": "Antropovo", "country": "Russia", "_note": "Пункт Оплаты Проезда (was Lobok; nearest settlement)"},
+  "503dd998e4b0904a04897c48": {"city": "Kiselnya", "country": "Russia", "_note": "Автодорога Р-21 «Кола» (was Domozhirovo; nearest settlement)"},
+  "4ddca275d4c082f960cb64d3": {"city": "Yartsevo", "country": "Russia", "_note": "Роснефть сафоново (was Smolensk; nearest settlement)"},
+  "516143b1e4b09e770fa978e4": {"city": "Yelantsy", "country": "Russia", "_note": "АЗС в Еланцах (was Sakhyurta; nearest settlement)"},
+  "56ae14fa498e65c92151b001": {"city": "Revselga", "country": "Russia", "_note": "Граница Республики Карелия и Ленинградской области | Karjalan tazavallan raja (was Petrozavodsk; nearest settlement)"},
+  "4fff10a3e4b0012e53407e25": {"city": "Mezhugi", "country": "Russia", "_note": "Трасса А212 [на Ригу] (was Pechory; nearest settlement)"},
+  "52299b5611d279060c605b39": {"city": "Gurlyovo", "country": "Russia", "_note": "трасса спб нарва (was Kingisepp; nearest settlement)"},
+  "527514da11d2619a9bc42f42": {"city": "Andriūnai", "country": "Lithuania", "_note": "Alytus- Naujieji Valkininkai (KK128) (was Trakai; nearest settlement)"},
+  "512552c3e4b0f6eb785d8299": {"city": "Trakai", "country": "Lithuania", "_note": "Trakai-Vilnius (was Vilnius; nearest settlement)"},
+  "578a7a4f498ebc33f0d2fae9": {"city": "Jersika", "country": "Latvia", "_note": "A6 | Daugavpils Šoseja (was Daugavpils; nearest settlement)"},
+  "5504911f498e847a3e534915": {"city": "Iecava", "country": "Latvia", "_note": "A7 šoseja (was Riga; nearest settlement)"},
+  "591b0c13febf3106434f7d94": {"city": "Päri", "country": "Estonia", "_note": "Road 92 | Tartu - Viljandi - Kilingi - Nõmme (was Pärnu; nearest settlement)"},
+  "4e83ff8a6da1dcddc004c0dd": {"city": "Udrytsk", "country": "Ukraine", "_note": "Україна  - митниця/ Ukraine (was Sarny; nearest settlement)"},
+  "578a0f1a498ebb9e03786107": {"city": "Perespa", "country": "Ukraine", "_note": "М19 (was Lutsk; nearest settlement)"},
+  "5855161003cf255eb358ecba": {"city": "Prigoreni", "country": "Romania", "_note": "Iasi bacau (was Iași; nearest settlement)"},
+  "4dc6d3071f6ef43b8a37ee55": {"city": "Stoenești", "country": "Romania", "_note": "Petrom (was Bucharest; nearest settlement)"},
+  "5776ab9f498e61cc05848bff": {"city": "Razdrto", "country": "Slovenia", "_note": "Avtocesta Koper-Šentilj (A1/E57/E59/E61/E70) (was Ljubljana; nearest settlement)"},
+  "53a3f9d8498e199f485b2416": {"city": "Beriktas", "country": "Kazakhstan", "_note": "Трасса А2 (was Korday; nearest settlement)"},
+  "4f93a12ae4b0dcd91279f989": {"city": "Kyzylsok", "country": "Kazakhstan", "_note": "Бишкекская Трасса (was Almaty; nearest settlement)"},
+  "4efaed6e93ad7cf2ed7ed9ad": {"city": "Unjha", "country": "India", "_note": "Highway 41 (was Ahmedabad; nearest settlement)"},
+  "58454ceba19e9066cd51b47c": {"city": "Mevad", "country": "India", "_note": "Toll Plaza (was Ahmedabad; nearest settlement)"},
+  "694ac39653d451034ded2983": {"city": "Feyzabad-e Kohneh", "country": "Iran", "_note": "پمپ بنزين پرهام (was Madarsoleyman; nearest settlement)"}
 }
