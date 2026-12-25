@@ -328,6 +328,8 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
         # venue ids that never make a day in a place (stats "By Days"): border shops, transfer desks
         # venues BETWEEN two countries: for the index "By Days" only (straddle_sides)
         "straddle_venues": {k: v for k, v in _load_file("straddle_venues.json").items() if not k.startswith("_")},
+        # the settlement across the line from a border post, for place_country_pins
+        "border_sides": {k: v for k, v in _load_file("border_sides.json").items() if not k.startswith("_")},
         "day_skip_venues": {k for k in _load_file("day_skip_venues.json") if not k.startswith("_")},
         "companion_fixes": companion_fixes,
         "companion_aliases": companion_aliases,
@@ -600,6 +602,7 @@ def apply_transforms(
     blank_filled  = 0
     malformed_dates = 0
     pending: list[int] = []          # blank cities, inferred once every real city is known
+    pins: list[int] = []             # whole-country check-ins, placed last by time
     generic: list[int] = []          # merged from a generic name ("Downtown"), checked by distance
 
     for _idx, row in enumerate(rows):
@@ -694,7 +697,10 @@ def apply_transforms(
         city_normalised = city.replace("\u2019", "'").replace("\u2018", "'")
 
         if not city and blank_city_resolver is not None:
-            pending.append(_idx)     # inferred below, against every real city
+            if (row.get("category") or "").strip() in PIN_CATEGORIES:
+                pins.append(_idx)    # its point is the country's centre: never by coordinates
+            else:
+                pending.append(_idx)  # inferred below, against every real city
         elif city_normalised in city_merge:
             row["city"] = city_merge[city_normalised]
             if city_normalised.lower() in GENERIC_CITY_NAMES:
@@ -746,6 +752,9 @@ def apply_transforms(
             rows, getattr(blank_city_resolver, "by_centroid", None), city_merge,
             getattr(blank_city_resolver, "centroid_with_dist", None))
 
+    if pins:
+        blank_filled += place_country_pins(rows, pins, mappings.get("border_sides"))
+
     # A whole-country check-in ("Russia" from a train, "Hungary" at the line)
     # inherits the city you were in a moment ago — often across the border, so
     # "Minsk" turned up in Russia and "Vienna" in Hungary. Such a row keeps its
@@ -766,6 +775,72 @@ STRADDLE_WINDOW_S = 12 * 3600
 
 
 _COUNTRY_LEVEL = frozenset({"Country", "State"})
+
+
+# A vehicle is pinned to the city it left, so it says nothing about the side you are on.
+_NOT_A_PLACE = _COUNTRY_LEVEL | {"Region", "States and Municipalities", "Plane", "Train", "Bus Line",
+                                 "Moving Target"}
+
+
+def place_country_pins(rows: list[dict], pins: list[int], border_sides: dict[str, dict] | None = None) -> int:
+    """Give each whole-country check-in (`pins`: indexes of the rows Foursquare has no
+    city for) the place it was made at; its coordinates are only the country's centre.
+
+      1. made within NEIGHBOUR_MAX_GAP_S of entering the country: the point of entry,
+         i.e. the first check-in on this side (border post, airport);
+      2. nothing on this side yet: the settlement across from the post you left
+         (config/border_sides.json);
+      3. otherwise the city you were in: the previous check-in in the country, else
+         the next one, both within NEIGHBOUR_MAX_GAP_S; none, and it stays blank.
+
+    A city_fixes.json entry for the check-in wins (such rows are not in `pins`)."""
+    border_sides = border_sides or {}
+    todo = set(pins)
+    order = sorted((i for i in range(len(rows))
+                    if i in todo or (rows[i].get("category") or "").strip() not in _NOT_A_PLACE),
+                   key=lambda i: _ts(rows[i]))
+    n = 0
+    for k, i in enumerate(order):
+        if i not in todo:
+            continue
+        r = rows[i]
+        country = r.get("country")
+        first = prev = left = None
+        for j in range(k - 1, -1, -1):
+            o = rows[order[j]]
+            if _ts(r) - _ts(o) > NEIGHBOUR_MAX_GAP_S:
+                break
+            if order[j] in todo:
+                continue
+            if o.get("country") != country:
+                left = o
+                break
+            if o.get("city"):
+                prev = prev or o
+                first = o
+        city = None
+        if first is not None and prev is not None:
+            city = (first if left is not None else prev)["city"]
+        elif left is not None:
+            side = (border_sides.get((left.get("venue_id") or "").strip())
+                    or border_sides.get(f"{left.get('city')}|{left.get('country')}") or {})
+            city = side.get(country)
+        if not city:
+            for j in range(k + 1, len(order)):
+                o = rows[order[j]]
+                if _ts(o) - _ts(r) > NEIGHBOUR_MAX_GAP_S:
+                    break
+                if order[j] in todo:
+                    continue
+                if o.get("country") != country:
+                    break
+                if o.get("city"):
+                    city = o["city"]
+                    break
+        r["city"] = city or ""
+        r["city_inferred"] = "1" if city else "0"
+        n += bool(city)
+    return n
 
 
 def drop_foreign_city_on_country_rows(rows: list[dict]) -> int:

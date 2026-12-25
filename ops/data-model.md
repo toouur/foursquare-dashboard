@@ -325,7 +325,19 @@ a week) are in the same country, so you were not crossing anywhere (a street in 
 a quiet day, a village day trip). Borders, airports, planes and whole-country check-ins
 never qualify. Audit of 2026-11-13: it brought back 4 home days, nothing else.
 
-A whole-country check-in ("Russia" from the Minsk–Moscow train) never carries a city of
+A whole-country check-in ("Lithuania", "Belarus") has the country's centre for coordinates,
+so it is never placed by them (`transform.place_country_pins`, user rule 2026-12-25):
+1. made within 6 h of entering the country → the point of entry: the first check-in on
+   this side (border post, airport). Vehicles (Plane, Train, Bus Line) do not count;
+2. no check-in on this side yet → the settlement across from the post you left
+   (`config/border_sides.json`, by venue id or `City|Country`; shared by both sites);
+3. later than that → the city you were in (previous check-in in the country, else the next).
+
+It applies to every such check-in Foursquare gives no city for, on both sites. A ts key in
+`city_fixes.json` still wins — keep those for real exceptions only. City maps skip the
+country's centre point.
+
+It ("Russia" from the Minsk–Moscow train) never carries a city of
 another country (`transform.drop_foreign_city_on_country_rows`): the city goes blank, the
 country stays. "Another country" = no real check-in puts that city in this country, so a
 border twin (Sculeni) keeps its name on both sides.

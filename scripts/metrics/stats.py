@@ -232,7 +232,7 @@ def process(
     _city_coords: dict[str, list] = defaultdict(list)
     for r in rows:
         cy = r.get("city", "").strip()
-        if not cy:
+        if not cy or r.get("category") == "Country":   # that point is the country's centre
             continue
         try:
             _city_coords[cy].append((float(r["lat"]), float(r["lng"])))

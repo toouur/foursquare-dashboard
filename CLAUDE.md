@@ -51,7 +51,7 @@ Venue renames, monthly re-fetch and deletions: `ops/d1.md`.
 
 ### Run tests / lint
 ```bash
-# Offline suite (735 unit + parity tests, no network/secrets, seconds) — run before committing script changes
+# Offline suite (740 unit + parity tests, no network/secrets, seconds) — run before committing script changes
 python -m pytest tests/ -m "not live" -q
 
 # Live suite (22 API contract + 33 Playwright E2E + 8 axe-core a11y against the deployed site)
@@ -106,7 +106,7 @@ Full map: `ops/internals.md`. Most used:
 - `scripts/sweep_overlaps.py` — monthly `sweep-overlaps.yml`: every friend's shared check-ins via Swarm history search; missing overlaps → `companion_fixes.json` (committed + deploy), untagged-later → private Telegram chat only
 - `config/companion_aliases.json` — second Swarm accounts of one person (alias id → canonical id/name), applied in transform after companion_fixes; D1 reconciles the rewritten rows
 - `scripts/audit_report.py` — monthly `data-audit.yml`: city twins, unknown categories, category suspects (reviewed ids in `config/category_audit_ok.json`), cities missing from the blank-city review table (fix: `scripts/refresh_city_review.py --write`) → private Telegram chat
-- Tests: `tests/` — pytest suite (798 tests: 735 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
+- Tests: `tests/` — pytest suite (803 tests: 740 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
 - Type-check config: `setup.cfg` `[mypy]` — tree is CLEAN in CI (0 errors / 113 files) and must stay so.
   NOTE: allow_redefinition does NOT cover names with an explicit annotation or cross-branch rebinds — rename instead.
 
@@ -122,7 +122,8 @@ Full map: `ops/internals.md`. Most used:
 - **City pipeline priority**: `venue_fixes.json` (by venue_id) > `country_fixes.json` (ts)
   > `city_fixes.json` (ts; hex keys there are drift-suppression only, and it bypasses
   `city_merge`) > `city_merge.yaml` > blank-row centroid inference. Cities are
-  NFC-normalized first. Gateways (borders/airports) are pinned to their PHYSICAL side with
+  NFC-normalized first. Whole-country check-ins ("Lithuania") = the point of entry
+  (`place_country_pins`, `border_sides.json`), never their coordinates. Gateways (borders/airports) are pinned to their PHYSICAL side with
   one venue_fixes entry. After an intentional city-set change refresh
   `config/city_count_baseline.json`. → `ops/data-model.md`
 - **Late companion tags** go in `config/companion_fixes.json` (per checkin_id), never into

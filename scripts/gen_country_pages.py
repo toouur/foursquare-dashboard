@@ -38,6 +38,7 @@ from typing import Any
 from metrics.companions import collect_companions
 from metrics.localtime import row_local
 from metrics.venues import _f, _Localiser, clean_shout
+from transform import PIN_CATEGORIES
 
 CTRY_CODE: dict[str, str] = {}
 
@@ -381,9 +382,12 @@ def _map(crows: list[dict], kind: str, name: str, country: str, outline: str = "
     """A Leaflet map: one dot per venue (area ~ visits) over CARTO tiles; the page
     script adds the place's outline — `outline`, the file fetch_boundaries.py
     cached at build time, else a live Nominatim lookup. The view is the 1st-99th
-    percentile window, so one far-flung check-in does not zoom the map out."""
+    percentile window, so one far-flung check-in does not zoom the map out. A
+    whole-country check-in is left out: its point is the country's centre."""
     pts: Counter = Counter()
     for r in crows:
+        if (r.get("category") or "").strip() in PIN_CATEGORIES:
+            continue
         la, lo = _f(r.get("lat")), _f(r.get("lng"))
         if la is None or lo is None or (la == 0 and lo == 0):
             continue

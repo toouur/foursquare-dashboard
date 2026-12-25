@@ -140,6 +140,8 @@ def main() -> int:
             or (cache[bnd_key(*p)].get("g") is None and cache[bnd_key(*p)].get("t", 0) < retry_before)]
     acc: dict[str, list[float]] = {}
     for r in rows:
+        if (r.get("category") or "").strip() == "Country":
+            continue                 # its point is the country's centre, not the city
         try:
             la, lo = float(r["lat"]), float(r["lng"])
         except (KeyError, TypeError, ValueError):

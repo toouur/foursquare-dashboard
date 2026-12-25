@@ -47,6 +47,7 @@ SHARED_CONFIG = (
     "config/cuisines.json",
     "config/countries_geo.json",
     "config/day_skip_venues.json",
+    "config/border_sides.json",
 )
 
 # Ours -> theirs, applied to the text of every shared file.

@@ -67,3 +67,60 @@ def test_neighbours_fill_takes_the_nearest_check_in_before_the_review(tmp_path):
     resolver = _review(tmp_path, [("Slonim", "Belarus", 53.09, 25.31)])
     apply_transforms(rows, {"blank_city_fill": "neighbours"}, blank_city_resolver=resolver)
     assert rows[1]["city"] == "Zelva" and rows[1]["city_inferred"] == "1"
+
+
+# ── Whole-country check-ins: the point of entry (transform.place_country_pins) ──
+
+SIDES = {"Dolostsy|Russia": {"Belarus": "Yukhavichy"}, "rail": {"_name": "x", "Lithuania": "Kena"},
+         "Losha|Belarus": {"Lithuania": "Šumskas"}}
+
+
+def _place(tmp_path, rows, **mappings):
+    """`rows`: (minute, city, country, category[, venue_id]) → the cities after the transform."""
+    out = [dict(_row(city, country, 55.0, 24.0, str(1_600_000_000 + m * 60)), category=cat,
+                venue_id=(vid or [""])[0]) for m, city, country, cat, *vid in rows]
+    apply_transforms(out, {"border_sides": SIDES, **mappings}, blank_city_resolver=_review(
+        tmp_path, [("Calarasi", "Moldova", 55.0, 24.0), ("Kaunas", "Lithuania", 55.0, 24.0)]))
+    return [r["city"] for r in out]
+
+
+def test_country_check_in_is_the_point_of_entry(tmp_path):
+    # Vilnius comes first in time after it, the border post is where the country began
+    assert _place(tmp_path, [(0, "Muravyovka", "Belarus", "Border Crossing"),
+                             (40, "Medininkai", "Lithuania", "Border Crossing"),
+                             (70, "Vilnius", "Lithuania", "Road"),
+                             (75, "", "Lithuania", "Country"),
+                             (80, "Vilnius", "Lithuania", "City")])[3] == "Medininkai"
+
+
+def test_country_check_in_after_a_flight_is_the_airport_not_the_country_centre(tmp_path):
+    assert _place(tmp_path, [(0, "Istanbul", "Turkey", "Airport Gate"),
+                             (5, "Istanbul", "Turkey", "Plane"),
+                             (100, "Chișinău", "Moldova", "International Airport"),
+                             (130, "", "Moldova", "Country")])[3] == "Chișinău"
+
+
+def test_country_check_in_without_a_post_on_this_side(tmp_path):
+    left = (0, "Dolostsy", "Russia", "Border Crossing")
+    assert _place(tmp_path, [left, (20, "", "Belarus", "Country"),
+                             (80, "Polotsk", "Belarus", "City")])[1] == "Yukhavichy"
+    # a venue id beats the city of the post; an unknown post falls to the next check-in
+    assert _place(tmp_path, [(0, "Losha", "Belarus", "Border Crossing", "rail"),
+                             (5, "", "Lithuania", "Country")])[1] == "Kena"
+    assert _place(tmp_path, [(0, "Hong Kong", "Hong Kong", "Platform"), (40, "", "China", "Country"),
+                             (105, "Guangzhou", "China", "City")])[1] == "Guangzhou"
+
+
+def test_country_check_in_long_after_entry_is_where_you_were(tmp_path):
+    day = 24 * 60
+    assert _place(tmp_path, [(0, "Guarulhos", "Brazil", "International Airport"),
+                             (10 * day, "Rio de Janeiro", "Brazil", "Structure"),
+                             (10 * day + 23, "", "Brazil", "Country"),
+                             (10 * day + 57, "Rio de Janeiro", "Brazil", "Road")])[2] == "Rio de Janeiro"
+
+
+def test_country_check_in_alone_stays_blank_and_a_manual_fix_wins(tmp_path):
+    assert _place(tmp_path, [(0, "", "Moldova", "Country")]) == [""]
+    assert _place(tmp_path, [(0, "Sentsyury", "Belarus", "Border Crossing"), (1, "", "Russia", "Country"),
+                             (4, "Krasnoye", "Russia", "Rail Station"), (9, "Buda", "Russia", "Road")],
+                  city_fixes={"1600000060": "Krasnoye"})[1] == "Krasnoye"

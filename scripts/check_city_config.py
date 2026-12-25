@@ -26,6 +26,7 @@ CITY_FIXES = ROOT / 'config' / 'city_fixes.json'
 VENUE_FIXES = ROOT / 'config' / 'venue_fixes.json'
 COMPANION_FIXES = ROOT / 'config' / 'companion_fixes.json'
 CITY_MERGE = ROOT / 'config' / 'city_merge.yaml'
+BORDER_SIDES = ROOT / 'config' / 'border_sides.json'
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -140,8 +141,24 @@ def check_city_merge():
         errors.append(f'city_merge.yaml: empty canonical for keys: {empties[:5]}')
 
 
+def check_border_sides():
+    """border_sides.json: 'City|Country' or a venue id -> {country entered: settlement}."""
+    if not BORDER_SIDES.exists():
+        return
+    for k, v in json.loads(BORDER_SIDES.read_text(encoding='utf-8')).items():
+        if k.startswith('_'):
+            continue
+        left = k.split('|')[1] if k.count('|') == 1 else None
+        if left is None and not (len(k) == 24 and all(c in '0123456789abcdef' for c in k)):
+            errors.append(f'border_sides.json: key is neither "City|Country" nor a venue id: {k}')
+        sides = {c: s for c, s in v.items() if not c.startswith('_')} if isinstance(v, dict) else {}
+        if not sides or any(not str(s).strip() for s in sides.values()) or left in sides:
+            errors.append(f'border_sides.json: {k} must name a settlement in another country')
+
+
 def main() -> int:
     check_canonical()
+    check_border_sides()
     check_city_fixes()
     check_venue_fixes()
     check_companion_fixes()
