@@ -229,6 +229,24 @@ def fetch_tip_by_id(token: str, tip_id: str) -> dict | None:
         return None
 
 
+def mark_closed(tips: list[dict], venue_closed: Path) -> int:
+    """closed=True on tips whose venue the check-in fetch saw closed.
+
+    /users/self/tips often omits the venue's closed flag, venue_closed.json
+    (fetch_checkins.py, same folder) has it. Only ever adds the mark.
+    """
+    try:
+        closed = json.loads(venue_closed.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    n = 0
+    for t in tips:
+        if not t.get("closed") and closed.get(t.get("venue_id") or ""):
+            t["closed"] = True
+            n += 1
+    return n
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--token",      default="",               help="Foursquare OAuth token")
@@ -330,7 +348,11 @@ def main() -> None:
                     new_from_sweep += 1
 
     all_tips = sorted(by_id.values(), key=lambda t: -t.get("ts", 0))
-    changed = len(all_tips) != len(existing) or new_from_users > 0 or new_from_sweep > 0
+    newly_closed = mark_closed(all_tips, out_path.parent / "venue_closed.json")
+    if newly_closed:
+        log.info("%d tip(s) marked closed from venue_closed.json", newly_closed)
+    changed = (len(all_tips) != len(existing) or new_from_users > 0 or new_from_sweep > 0
+               or newly_closed > 0)
 
     # Always do a content comparison so manual patches to existing tips
     # (e.g. setting closed=True) are detected and trigger a rebuild.

@@ -221,6 +221,19 @@ def fetch_likes_via_lists(
     return None
 
 
+def unique_by_id(items: list[dict]) -> list[dict]:
+    """First entry per venue id: the API can list one liked venue twice."""
+    seen: set[str] = set()
+    out: list[dict] = []
+    for e in items:
+        vid = str(e.get("id") or "")
+        if vid and vid in seen:
+            continue
+        seen.add(vid)
+        out.append(e)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--token", default="", help="Foursquare OAuth token")
@@ -308,6 +321,7 @@ def main() -> None:
         for entry in existing.get("venueLikes", []):
             if entry.get("id") and entry["id"] not in fresh_ids:
                 merged_likes.append(entry)
+        merged_likes = unique_by_id(merged_likes)
 
         old_count = len(existing.get("venueLikes", []))
         log.info("venueLikes: %d → %d items (delta: %+d)",
@@ -321,8 +335,15 @@ def main() -> None:
         result["venueLikes"] = existing.get("venueLikes", [])
 
     # ── Okays / Dislikes: endpoints always return 402; preserve existing ────────
+    # A venue Swarm returns as liked NOW had its old okay/dislike changed there: the
+    # stale entry goes, or the venue would carry two ratings.
+    liked_now = {item["id"] for item in fresh_likes or [] if item.get("id")}
     for json_key in ("venueOkays", "venueDislikes"):
-        existing_items = existing.get(json_key, [])
+        all_items = existing.get(json_key, [])
+        existing_items = [e for e in all_items if e.get("id") not in liked_now]
+        if len(existing_items) != len(all_items):
+            log.info("%s: %d re-rated as liked, removed", json_key, len(all_items) - len(existing_items))
+            changed = True
         log.info("%s: preserving existing %d items (endpoint not accessible)", json_key, len(existing_items))
         result[json_key] = existing_items
 
