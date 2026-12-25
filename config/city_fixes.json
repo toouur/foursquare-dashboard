@@ -2341,7 +2341,7 @@
   "1784997038": "Eijsden",
   "1785152943": "Sterpenich",
   "_comment_country_pins_2": "Second pass. NOTE: transform.py applies city_fixes and then `continue`s — city_merge is NOT run on these values, so they must already be canonical. Region labels and transliterations below are stored post-merge.",
-  "1526658655": "Buda",
+  "1526658655": "Krasnoye",
   "1539408972": "Šumskas",
   "1556953060": "Iași",
   "1557470911": "Iași",
@@ -2391,6 +2391,6 @@
   "1346409240": "Vystupovychi",
   "1358581065": "Slavechna",
   "1392817697": "Vystupovychi",
-  "1310205600": "Vilyeyka",
+  "1310205600": "Budzishcha",
   "1796331550": "Zaplyusye"
 }
