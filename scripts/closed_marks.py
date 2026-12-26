@@ -12,10 +12,12 @@ of tips already known closed. Pages show the mark in one of two ways:
 * a Python generator puts ``marker(venue_id)`` after the name. The last build pass
   (`apply`) turns it into the badge, or into nothing when the place is open.
 
-In a row that shortens long names the name goes in ``<span class="nt">`` and the marks after it.
+In a row that shortens long names the name goes in ``<span class="nt">`` and CLOSED after it.
 
 The rating (`venue_scores.json`, import_venue_scores.py) goes the same ways:
-``scoreTag(venueId or rating)`` in page scripts, and `marker` writes both.
+in lists of places it is a column of its own right before the check-in count,
+``scoreCell(venueId or rating)`` / `score_cell`, empty when there is no rating; elsewhere
+(podium, chips, the venue's own page) it follows the name, ``scoreTag(...)`` / `score_tag`.
 Each page gets the ratings of the ids in its own text; ``scores.json`` holds all of
 them for venues.html, which loads its full list later.
 """
@@ -34,10 +36,13 @@ STYLE = ("<style data-closed>.closed-tag,.score-tag{display:inline-block;font-fa
          # one-line rows: a long name (.nt) is shortened, the marks after it stay in sight
          ":has(>.nt){display:flex!important;align-items:center;min-width:0;}"
          ".nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
-         ".score-tag{color:#e8b86d;-webkit-text-fill-color:#e8b86d;border-color:rgba(232,184,109,.45);}</style>")
+         # the rating has no frame, so that CLOSED stands out
+         ".score-tag{color:var(--gold,#e8b86d);-webkit-text-fill-color:currentcolor;border:0;padding:0;font-size:.6rem;}"
+         ".sc{font-family:'DM Mono',monospace;font-size:.66rem;font-weight:400;color:var(--gold,#e8b86d);min-width:42px;"
+         "text-align:right;white-space:nowrap;flex:none;}</style>")
 _ID = re.compile(r"\b[0-9a-f]{24}\b")
-_BY_ID = re.compile(r"scoreTag\((?!v\.fr\b)")      # v.fr = the page already holds the rating itself
-_MARKER = re.compile(r"<!--closed:([^>]*?)-->")
+_BY_ID = re.compile(r"score(?:Tag|Cell)\((?!v\.fr\b)")      # v.fr = the page already holds the rating itself
+_MARKER = re.compile(r"<!--(closed|score|cell):([^>]*?)-->")
 
 
 def load_closed(venue_closed: Path | None, tips: Path | None) -> set[str]:
@@ -71,10 +76,29 @@ def score_badge(score: float | None) -> str:
     return f'<span class="score-tag" title="Foursquare rating, out of 10">★ {score:.1f}</span>' if score else ""
 
 
-def marker(venue_id: str | None) -> str:
-    """What a generator writes after a venue's name; `apply` resolves it."""
+def _cell(score: float | None) -> str:
+    return (f'<span class="sc" title="Foursquare rating, out of 10">★ {score:.1f}</span>' if score
+            else '<span class="sc"></span>')
+
+
+def _mark(kind: str, venue_id: str | None) -> str:
     vid = (venue_id or "").strip()
-    return f"<!--closed:{vid}-->" if vid else ""
+    return f"<!--{kind}:{vid}-->" if vid else ""
+
+
+def marker(venue_id: str | None) -> str:
+    """CLOSED: what a generator writes after a venue's name; `apply` resolves it."""
+    return _mark("closed", venue_id)
+
+
+def score_tag(venue_id: str | None) -> str:
+    """The rating right after a name, outside lists."""
+    return _mark("score", venue_id)
+
+
+def score_cell(venue_id: str | None) -> str:
+    """The rating column of a list row; the column is there without a rating too."""
+    return _mark("cell", venue_id) or _cell(None)
 
 
 def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = None,
@@ -94,17 +118,27 @@ def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = Non
               f"return id&&(id===true||(window.CLOSED&&CLOSED.has(id)))?{json.dumps(BADGE)}:''}};</script>").replace("</span>", "<\\/span>")
     score_js = ("<script>window.SCORES=%s;window.scoreTag=function(s,big){s=typeof s==='string'?SCORES[s]:s;"
                 "return s?'<span class=\"score-tag\" title=\"Foursquare rating, out of 10\">'+(big?'Foursquare ':'')+'★ '+s.toFixed(1)+"
-                "'<\\/span>':''};</script>")
+                "'<\\/span>':''};"
+                "window.scoreCell=function(s){s=typeof s==='string'?SCORES[s]:s;"
+                "return s?'<span class=\"sc\" title=\"Foursquare rating, out of 10\">★ '+s.toFixed(1)+'<\\/span>'"
+                ":'<span class=\"sc\"><\\/span>'};</script>")
+
+    def resolve(m: re.Match[str]) -> str:
+        kind, vid = m.groups()
+        if kind == "closed":
+            return BADGE if vid in closed else ""
+        return (_cell if kind == "cell" else score_badge)(scores.get(vid))
+
     n = 0
     for page in out_dir.glob("*.html"):
         txt = page.read_text(encoding="utf-8")
-        new = _MARKER.sub(lambda m: score_badge(scores.get(m.group(1))) + (BADGE if m.group(1) in closed else ""), txt)
+        new = _MARKER.sub(resolve, txt)
         if "data-closed" not in new and "</head>" in new:
-            if "closedTag(" in new or "scoreTag(" in new:
+            if any(f in new for f in ("closedTag(", "scoreTag(", "scoreCell(")):
                 own = {v: scores[v] for v in set(_ID.findall(new)) if v in scores} if _BY_ID.search(new) else {}
                 new = new.replace("</head>", STYLE + script + score_js.replace("%s", json.dumps(own, separators=(",", ":")), 1)
                                   + "</head>", 1)
-            elif BADGE in new or 'class="score-tag"' in new:
+            elif any(c in new for c in (BADGE, 'class="score-tag"', 'class="sc"')):
                 new = new.replace("</head>", STYLE + "</head>", 1)
         if new != txt:
             page.write_text(new, encoding="utf-8")

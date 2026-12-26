@@ -130,7 +130,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .vcard:hover{border-color:rgba(255,154,107,.35);}
 .vcard.sel{border-color:#ff9a6b;box-shadow:0 0 0 3px rgba(255,154,107,.12);}
 .vc-cat-icon{width:32px;height:32px;border-radius:11px;font-size:15px;}
-.vc-rating{width:34px;height:34px;border-radius:50%;display:inline-flex!important;align-items:center;justify-content:center;font-size:1rem;background:rgba(255,111,174,.15);flex-shrink:0;}
+.vc-rating{width:34px;height:34px;border-radius:50%;display:inline-flex!important;align-items:center;justify-content:center;font-size:1rem;background:rgba(255,111,174,.15);flex-shrink:0;}.vc-head .sc{align-self:center;}
 .yr-hdr{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;letter-spacing:0;text-transform:none;opacity:1;border-bottom:none;padding:12px 4px 4px;background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 </style>
 </head>
@@ -302,8 +302,8 @@ function render(){
     return hdr+`<div class="vcard" id="vc_${i}" onclick="selectVenue(${i})">
       <div class="vc-head">
         <div class="vc-cat-icon" style="background:${bg}22;border:1px solid ${bg}55">${em}</div>
-        <div class="vc-name">${venueLabel}${scoreTag(v.fr)}${closedBadge}</div>
-        <span class="vc-rating"${RATING_FILTER[v.rating]?' style="'+RATING_FILTER[v.rating]+'"':''}>${RATING_EMOJI[v.rating]||''}</span>
+        <div class="vc-name">${venueLabel}${closedBadge}</div>
+        <span class="vc-rating"${RATING_FILTER[v.rating]?' style="'+RATING_FILTER[v.rating]+'"':''}>${RATING_EMOJI[v.rating]||''}</span>${scoreCell(v.fr)}
       </div>
       <div class="vc-foot">
         <span class="vc-cat">${esc(v.category||'')}</span>

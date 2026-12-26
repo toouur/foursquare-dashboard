@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from closed_marks import marker
+from closed_marks import marker, score_cell
 from make_thumbs import thumb_url
 from metrics.localtime import row_local
 from year_covers import load_month_cover_overrides, load_month_notes, select_year_covers
@@ -889,6 +889,7 @@ html.js .mo:not(.in){{opacity:0;transform:translateY(40px);}}
 .item .name a{{color:inherit;text-decoration:none;}}
 .item .name a:hover{{color:var(--gold);}}
 .item .cnt{{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--teal);flex-shrink:0;}}
+.item.ven .cnt{{min-width:32px;text-align:right;}}
 
 /* ── Flags ── */
 .flag-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}}
@@ -1706,8 +1707,8 @@ def build_page(
                         if with_link and vid else _esc(vname)
                     )
                     out_lines.append(
-                        f'<div class="item"><span class="rank">#{i}</span>'
-                        f'<span class="name"><span class="nt">{link}</span>{marker(vid)}</span>'
+                        f'<div class="item ven"><span class="rank">#{i}</span>'
+                        f'<span class="name"><span class="nt">{link}</span>{marker(vid)}</span>{score_cell(vid)}'
                         f'<span class="cnt">{count}×</span></div>'
                     )
                 else:

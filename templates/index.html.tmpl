@@ -136,6 +136,8 @@ header .sub{margin-top:8px;font-family:'DM Mono',monospace;font-size:0.72rem;let
 #worldCitiesList::-webkit-scrollbar{width:3px;}
 #worldCitiesList::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
 .bar-row{display:grid;grid-template-columns:28px 1fr 110px 30px 58px;align-items:center;gap:8px;}
+/* places: one more column, Foursquare's rating, before the count */
+.bar-row.ven{grid-template-columns:28px minmax(0,1fr) 110px 30px 42px 44px;}
 .bar-row .rank{font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--muted);text-align:right;}
 .bar-row .name{font-size:0.80rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
 .bar-row .name .city-tag{font-size:0.64rem;color:var(--muted);margin-left:5px;font-style:italic;}
@@ -495,6 +497,7 @@ a.ci-count:hover{color:var(--gold);text-decoration:none;}
   .country-table{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(var(--rows-2, 32), auto);}
   #map{height:420px;}
   .bar-row{grid-template-columns:22px 1fr 80px 28px 44px;gap:6px;}
+  .bar-row.ven{grid-template-columns:22px minmax(0,1fr) 80px 28px 42px 40px;}
   .bar-row .name{font-size:0.75rem;}
   .cat-pill{font-size:0.57rem;padding:4px 10px;}
 }
@@ -602,6 +605,11 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 @media(max-width:600px){
   .bar-row{grid-template-columns:1.9rem minmax(0,1fr) 2.8rem 1.8rem 3rem;gap:4px;}
   .bar-row .rank{text-align:left;}
+  /* places: no bar, the city on its own line under the name */
+  .bar-row.ven{grid-template-columns:1.9rem minmax(0,1fr) 1.8rem 2.7rem 2.4rem;align-items:baseline;}
+  .bar-row.ven .track{display:none;}
+  .bar-row.ven .name{align-items:baseline;}
+  .bar-row.ven .name .city-tag{display:block;margin:1px 0 0;overflow:hidden;text-overflow:ellipsis;}
   .country-item{gap:6px;padding:8px 10px;}
   .ci-rank{width:auto;min-width:1.3rem;}
   .fl-rc-head{gap:8px;min-width:0;}
@@ -1190,11 +1198,11 @@ function renderExplorer(cat){
   const max=data.length?data[0][2]:1;
   document.getElementById('explorerList').innerHTML=data.map(([name,city,count,vid],i)=>{
     const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(name)}</a>`:esc(name);
-    return `<div class="bar-row">
+    return `<div class="bar-row ven">
       <span class="rank">#${i+1}</span>
-      <span class="name" title="${esc(name)} · ${esc(city)}"><span class="nt">${vname}<span class="city-tag">${esc(city||'')} </span></span>${scoreTag(vid)}${closedTag(vid)}</span>
+      <span class="name" title="${esc(name)} · ${esc(city)}"><span class="nt">${vname}<span class="city-tag">${esc(city||'')} </span></span>${closedTag(vid)}</span>
       <div class="track"><div class="fill" style="width:${(count/max*100).toFixed(1)}%"></div></div>
-      ${mvHtml((RM.explorer||{})[cat],vid)}<span class="cnt">${count.toLocaleString()}</span>
+      ${mvHtml((RM.explorer||{})[cat],vid)}${scoreCell(vid)}<span class="cnt">${count.toLocaleString()}</span>
     </div>`;
   }).join('')||'<div style="color:var(--muted);padding:8px;font-size:0.85rem">No data</div>';
 }
@@ -1283,11 +1291,11 @@ document.getElementById('paneCityCheckins').addEventListener('click',function(e)
   const data=S.venues, max=data[0][1];
   document.getElementById('venuesList').innerHTML=data.map(([n,c,city,vid],i)=>{
     const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(n)}</a>`:esc(n);
-    return `<div class="bar-row" data-name="${n.toLowerCase().replace(/"/g,'')}${city?' '+city.toLowerCase():''}">
+    return `<div class="bar-row ven" data-name="${n.toLowerCase().replace(/"/g,'')}${city?' '+city.toLowerCase():''}">
       <span class="rank">#${i+1}</span>
-      <span class="name" title="${esc(n)}${city?' · '+esc(city):''}"><span class="nt">${vname}<span class="city-tag">${esc(city||'')} </span></span>${scoreTag(vid)}${closedTag(vid)}</span>
+      <span class="name" title="${esc(n)}${city?' · '+esc(city):''}"><span class="nt">${vname}<span class="city-tag">${esc(city||'')} </span></span>${closedTag(vid)}</span>
       <div class="track"><div class="fill" style="width:${(Math.sqrt(c/max)*100).toFixed(1)}%"></div></div>
-      ${mvHtml(RM.venues,vid)}<span class="cnt">${c.toLocaleString()}</span>
+      ${mvHtml(RM.venues,vid)}${scoreCell(vid)}<span class="cnt">${c.toLocaleString()}</span>
     </div>`;
   }).join('');
 })();

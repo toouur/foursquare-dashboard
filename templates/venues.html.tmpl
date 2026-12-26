@@ -93,13 +93,14 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
 .pd .medal{position:absolute;top:12px;left:12px;font-size:1.6rem;}
 .pdb{position:absolute;left:0;right:0;bottom:0;padding:16px;}
 .pdn{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;line-height:1.1;color:#fff;}
+.pd .score-tag{color:#e8b86d;}
 .pd .closed-tag{background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border-color:transparent;font-size:.6rem;}
 .pd.p1 .pdn{font-size:2rem;}
 .pdc{font-size:.74rem;color:#d0d4e0;margin:4px 0 8px;display:flex;align-items:center;gap:6px;}
 .pdk{font-family:'Playfair Display',serif;font-weight:900;font-size:1.8rem;line-height:1;color:#ffc27d;}
 .pdk small{font-family:'DM Mono',monospace;font-weight:400;font-size:.58rem;color:#d0d4e0;}
 /* rows */
-.vr{display:grid;grid-template-columns:34px 44px minmax(0,1fr) 170px 160px;gap:14px;align-items:center;padding:8px 12px;border-radius:14px;color:var(--text);text-decoration:none;}
+.vr{display:grid;grid-template-columns:34px 44px minmax(0,1fr) 170px 206px;gap:14px;align-items:center;padding:8px 12px;border-radius:14px;color:var(--text);text-decoration:none;}
 .vr:hover{background:var(--card);}
 .vr+.vr{border-top:1px solid var(--border);}
 .rk{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);text-align:right;}
@@ -108,7 +109,8 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
 .vn b{display:block;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .vr:hover .vn b{color:var(--gold);}
 .vn small{display:flex;gap:6px;align-items:center;font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;}
-.vn small .c{color:var(--teal);}
+.vn small .c{color:var(--teal);overflow:hidden;text-overflow:ellipsis;}
+.vn small .fi{flex:none;}
 .ys{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;height:16px;}
 .ys i{border-radius:2px;background:var(--card2);}
 .ys i.on{background:#2fd6b5;}
@@ -126,10 +128,11 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
   .topnav{padding:14px 16px;}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
   .podium{grid-template-columns:1fr;}
-  .vr{grid-template-columns:28px 40px minmax(0,1fr) 54px;gap:10px;padding:8px 6px;}
+  .vr{grid-template-columns:28px 40px minmax(0,1fr) 78px;gap:8px;padding:8px 6px;}
   .vr img,.vr .ph0{width:40px;height:40px;}
   .ys,.bar{display:none;}
-  .vk b{min-width:0;}
+  .vk{gap:6px;justify-content:flex-end;}
+  .vk b{min-width:30px;}
 }
 </style>
 
@@ -224,9 +227,9 @@ function row(v,i){
   const ys=new Set(v[5]);let strip='';for(let y=Y0;y<=Y1;y++)strip+=`<i class="${ys.has(y)?'on':''}" title="${y}"></i>`;
   const top=data.length?data[0][4]:1;
   return `<a class="vr"${vhref(v)}><span class="rk">${i+1}</span>${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:'<span class="ph0"></span>'}
-    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${scoreTag(v[6])}${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
     <div class="ys" title="years with check-ins">${strip}</div>
-    <div class="vk"><span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/Math.max(1,top)))}%"></i></span><b>${fmt(v[4])}</b></div></a>`;
+    <div class="vk"><span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/Math.max(1,top)))}%"></i></span>${scoreCell(v[6])}<b>${fmt(v[4])}</b></div></a>`;
 }
 async function more(){
   const skip=isDefault()&&shown===0?3:0;          // the podium already shows the top three

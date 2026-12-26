@@ -60,7 +60,7 @@ def test_compare_marks_a_name_only_when_all_its_places_closed():
     assert f["closed_venues"] == ["Gone"]
 
 
-def test_rating_goes_next_to_the_name(tmp_path):
+def test_rating_is_a_column_in_lists_and_follows_the_name_elsewhere(tmp_path):
     vid = "5de800ebaa62bd0008612e35"
     f = tmp_path / "venue_scores.json"
     f.write_text(json.dumps({vid: [7.8, 20813]}), encoding="utf-8")
@@ -69,11 +69,17 @@ def test_rating_goes_next_to_the_name(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
     head = "<html><head></head><body>"
-    (out / "list.html").write_text(head + "Craft" + closed_marks.marker(vid), encoding="utf-8")
-    (out / "js.html").write_text(head + f"<script>scoreTag('{vid}')</script>", encoding="utf-8")
-    closed_marks.apply(out, set(), {**scores, "f" * 24: 9.0}, {vid})
-    assert "Craft" + '<span class="score-tag" title="Foursquare rating, out of 10">★ 7.8</span>' in \
-        (out / "list.html").read_text(encoding="utf-8")
+    (out / "chip.html").write_text(head + "Craft" + closed_marks.score_tag(vid) + closed_marks.marker(vid), encoding="utf-8")
+    (out / "list.html").write_text(
+        head + closed_marks.score_cell(vid) + "|" + closed_marks.score_cell("0" * 24) + "|" + closed_marks.score_cell(""),
+        encoding="utf-8")
+    (out / "js.html").write_text(head + f"<script>scoreCell('{vid}')</script>", encoding="utf-8")
+    closed_marks.apply(out, {vid}, {**scores, "f" * 24: 9.0}, {vid})
+    title = 'title="Foursquare rating, out of 10">★ 7.8</span>'
+    assert f'Craft<span class="score-tag" {title}' + closed_marks.BADGE in (out / "chip.html").read_text(encoding="utf-8")
+    # a list keeps its column when a place has no rating
+    listed = (out / "list.html").read_text(encoding="utf-8")
+    assert f'<span class="sc" {title}|<span class="sc"></span>|<span class="sc"></span>' in listed and "data-closed" in listed
     assert f'window.SCORES={{"{vid}":7.8}};' in (out / "js.html").read_text(encoding="utf-8")
     assert json.loads((out / "scores.json").read_text(encoding="utf-8")) == {vid: 7.8}
 

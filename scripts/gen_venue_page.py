@@ -72,7 +72,10 @@ section{{margin-top:48px;}}
 .rank-i{{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);}}
 .rank-name{{font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}
 .rank-sub{{color:var(--muted);font-size:.72rem;}}
-.rank-n{{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal);}}
+.rank-n{{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal);text-align:right;}}
+.rank-row.ven{{grid-template-columns:22px minmax(0,1fr) 42px 40px;}}
+.rank-sub i{{font-style:normal;}}
+@media(max-width:600px){{.rank-row.ven,.rank-row.ven .rank-name{{align-items:baseline;}}.rank-row.ven .rank-sub{{display:block;overflow:hidden;text-overflow:ellipsis;}}.rank-sub i{{display:none;}}}}
 .pgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;}}
 .pgrid img{{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--card2);cursor:pointer;transition:transform .15s,opacity .15s;}}
 .pgrid img:hover{{transform:scale(1.03);opacity:.9;}}
@@ -204,8 +207,8 @@ function renderTop() {{
   document.title = 'Venues · Foursquare history';
   app.innerHTML = '<div class="hero-cat">Places</div><h1 class="hero-name">Most visited venues</h1>' +
     '<div class="hero-sub">open any venue as venue.html#&lt;venue id&gt;</div><section><div class="rank-list">' +
-    TOP.map((t, i) => '<a class="rank-row" href="#' + esc(t.id) + '"><span class="rank-i">' + (i + 1) + '</span>' +
-      '<span class="rank-name"><span class="nt">' + esc(t.name) + ' <span class="rank-sub">· ' + esc(t.city) + '</span></span>' + scoreTag(t.id) + closedTag(t.id) + '</span>' +
+    TOP.map((t, i) => '<a class="rank-row ven" href="#' + esc(t.id) + '"><span class="rank-i">' + (i + 1) + '</span>' +
+      '<span class="rank-name"><span class="nt">' + esc(t.name) + ' <span class="rank-sub"><i>· </i>' + esc(t.city) + '</span></span>' + closedTag(t.id) + '</span>' + scoreCell(t.id) +
       '<span class="rank-n">' + fmt(t.n) + '</span></a>').join('') + '</div></section>';
 }}
 // "Your rhythm here", from the local visit times: the usual weekday and hour when

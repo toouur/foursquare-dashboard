@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from closed_marks import marker
+from closed_marks import marker, score_cell, score_tag
 from metrics.companions import collect_companions
 from metrics.localtime import row_local
 from metrics.venues import _f, _Localiser, clean_shout
@@ -144,7 +144,8 @@ section{{margin-top:52px;}}
 .rank-name{{font-size:.85rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}
 .rank-name a{{color:inherit;text-decoration:none;transition:color .15s;}}
 .rank-row:hover .rank-name a{{color:var(--gold);}}
-.rank-n{{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal);}}
+.rank-n{{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal);text-align:right;}}
+.rank-row.ven{{grid-template-columns:20px minmax(0,1fr) 42px 40px;}}
 .trips{{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;}}
 .trips .trip-card.more{{display:none;}}
 .trips.all .trip-card.more{{display:block;}}
@@ -414,11 +415,14 @@ def _rank_list(pairs: list[tuple[str, int]], hrefs: list[str] | None = None) -> 
         href = hrefs[i - 1] if hrefs else ""
         label = (f'<a href="{_esc(href)}">{_esc(name)}</a>'
                  if href else _esc(name))
+        ven = cell = ""
         if href.startswith("/venue.html#"):
-            label = f'<span class="nt">{label}</span>' + marker(href.partition("#")[2])
+            vid = href.partition("#")[2]
+            label = f'<span class="nt">{label}</span>' + marker(vid)
+            ven, cell = " ven", score_cell(vid)
         rows.append(
-            f'<div class="rank-row"><span class="rank-i">{i}</span>'
-            f'<span class="rank-name" title="{_esc(name)}">{label}</span>'
+            f'<div class="rank-row{ven}"><span class="rank-i">{i}</span>'
+            f'<span class="rank-name" title="{_esc(name)}">{label}</span>{cell}'
             f'<span class="rank-n">{n:,}</span></div>')
     return '<div class="rank-list">' + "".join(rows) + "</div>"
 
@@ -598,7 +602,7 @@ def _once_and_not_yet(crows: list[dict], cat_cfg: dict, global_eg: Counter) -> s
         for r in once[:ONCE_SHOWN]:
             yr = row_local(r).year if _ts(r) else ""
             chips.append(f'<a class="chip" href="/venue.html#{_esc(r["venue_id"].strip())}">'
-                         f'{_esc((r.get("venue") or "").strip())}{marker(r["venue_id"])}<b>{yr}</b></a>')
+                         f'{_esc((r.get("venue") or "").strip())}{score_tag(r["venue_id"])}{marker(r["venue_id"])}<b>{yr}</b></a>')
         out += (f'<section><div class="sec-h">Been once · {len(once):,} places</div>'
                 '<div class="sec-note">Cafés, bars, sights and parks you have visited a single time, newest first.</div>'
                 '<div class="chips">' + "".join(chips) + "</div></section>")
