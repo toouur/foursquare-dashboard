@@ -145,7 +145,7 @@ Full key-file map, implementation notes and deployment details. Moved out of CLA
   because that path is gitignored).
 - Pause switch: repo Variable `UPDATES_PAUSED=true` halts the hourly update job and the
   monthly Netlify mirror job.
-- **Shared data-repo pushes are concurrency-hardened.** Eleven workflows commit to
+- **Shared data-repo pushes are concurrency-hardened.** Ten workflows commit to
   `toouur/foursquare-data` `main` — `update-dashboard.yml` (hourly), `warm-routes.yml`
   (daily 03:00 UTC), `recheck-enrich.yml` (daily 04:15 UTC), `fr24-flights.yml` (weekly
   Sun 05:00), `lastfm.yml` (weekly Sun 06:00), `telegram-on-this-day.yml` (daily 06:00,
