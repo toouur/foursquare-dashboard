@@ -13,16 +13,13 @@
 name: Fetch Foursquare ratings of places
 
 on:
-  # schedule:
-  #  - cron: '25 */2 * * *'   # off until the calls are known to return ratings; every 2 h, clear of the hourly update that shares the call limit
+  schedule:
+    - cron: '25 */2 * * *'   # every 2 h, clear of the hourly update that shares the call limit
   workflow_dispatch:
     inputs:
       max_calls:
         description: "Calls this run"
         default: "400"
-      probe:
-        description: "Check-in id at a rated place: only report which calls return a rating"
-        default: ""
 
 permissions:
   contents: read
@@ -61,11 +58,10 @@ jobs:
         env:
           FOURSQUARE_TOKEN: ${{ secrets.FOURSQUARE_TOKEN }}
           MAX_CALLS: ${{ inputs.max_calls || '400' }}
-          PROBE: ${{ inputs.probe || '' }}
         run: |
           python scripts/fetch_venue_scores.py --token "$FOURSQUARE_TOKEN" \
             --csv private-data/checkins.csv --lists private-data/lists.json \
-            --out private-data/venue_scores.json --max-calls "$MAX_CALLS" ${PROBE:+--probe "$PROBE"} >> "$GITHUB_OUTPUT"
+            --out private-data/venue_scores.json --max-calls "$MAX_CALLS" >> "$GITHUB_OUTPUT"
 
       - name: Commit venue_scores.json
         if: steps.fetch.outputs.CHANGED == 'true'
