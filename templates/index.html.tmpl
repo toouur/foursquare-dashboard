@@ -605,9 +605,9 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 @media(max-width:600px){
   .bar-row{grid-template-columns:1.9rem minmax(0,1fr) 2.8rem 1.8rem 3rem;gap:4px;}
   .bar-row .rank{text-align:left;}
-  /* places: no bar, the city on its own line under the name */
+  /* places: the city on its own line under the name, the bar a thin line under the row */
   .bar-row.ven{grid-template-columns:1.9rem minmax(0,1fr) 1.8rem 2.7rem 2.4rem;align-items:baseline;}
-  .bar-row.ven .track{display:none;}
+  .bar-row.ven .track{grid-row:2;grid-column:2/-1;height:3px;}
   .bar-row.ven .name{align-items:baseline;}
   .bar-row.ven .name .city-tag{display:block;margin:1px 0 0;overflow:hidden;text-overflow:ellipsis;}
   .country-item{gap:6px;padding:8px 10px;}
