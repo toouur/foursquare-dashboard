@@ -415,7 +415,7 @@ def _rank_list(pairs: list[tuple[str, int]], hrefs: list[str] | None = None) -> 
         label = (f'<a href="{_esc(href)}">{_esc(name)}</a>'
                  if href else _esc(name))
         if href.startswith("/venue.html#"):
-            label += marker(href.partition("#")[2])
+            label = f'<span class="nt">{label}</span>' + marker(href.partition("#")[2])
         rows.append(
             f'<div class="rank-row"><span class="rank-i">{i}</span>'
             f'<span class="rank-name" title="{_esc(name)}">{label}</span>'

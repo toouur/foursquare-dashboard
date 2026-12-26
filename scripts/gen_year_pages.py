@@ -1707,7 +1707,7 @@ def build_page(
                     )
                     out_lines.append(
                         f'<div class="item"><span class="rank">#{i}</span>'
-                        f'<span class="name">{link}{marker(vid)}</span>'
+                        f'<span class="name"><span class="nt">{link}</span>{marker(vid)}</span>'
                         f'<span class="cnt">{count}×</span></div>'
                     )
                 else:

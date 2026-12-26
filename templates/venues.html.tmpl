@@ -189,7 +189,7 @@ document.querySelectorAll('#cats .pill').forEach(p=>p.onclick=()=>{
 
 let ALL=null, loading=null, sortKey='count', sortDir=-1, searchQ='', cat='', data=TOP, shown=0;
 function full(){   // the whole list, fetched once
-  if(!loading) loading=fetch('venues_data.json?v='+VER).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  if(!loading) loading=fetch('scores.json?v='+VER).then(r=>r.json()).then(s=>{window.SCORES=s;}).catch(()=>{}).then(()=>fetch('venues_data.json?v='+VER)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(j=>{const ph={};TOP.forEach(v=>ph[v[6]]=v[7]);ALL=j.map(v=>v.concat([ph[v[6]]||'']));return ALL;});
   return loading;
 }
@@ -215,7 +215,7 @@ async function refresh(){
   const pod=isDefault()?d.slice(0,3):[];
   document.getElementById('podium').style.display=pod.length?'':'none';
   document.getElementById('podium').innerHTML=pod.map((v,i)=>`<a class="pd p${i+1}" href="/venue.html#${esc(v[6])}">${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:''}<span class="medal">${['🥇','🥈','🥉'][i]}</span>
-    <div class="pdb"><div class="pdn">${esc(v[0])}${closedTag(v[6])}</div><div class="pdc">${fi(v[2])} ${esc(v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
+    <div class="pdb"><div class="pdn">${esc(v[0])}${scoreTag(v[6])}${closedTag(v[6])}</div><div class="pdc">${fi(v[2])} ${esc(v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
   document.getElementById('rows').innerHTML=d.length?'':'<div class="empty">No venues found</div>';
   more();
 }
@@ -224,7 +224,7 @@ function row(v,i){
   const ys=new Set(v[5]);let strip='';for(let y=Y0;y<=Y1;y++)strip+=`<i class="${ys.has(y)?'on':''}" title="${y}"></i>`;
   const top=data.length?data[0][4]:1;
   return `<a class="vr"${vhref(v)}><span class="rk">${i+1}</span>${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:'<span class="ph0"></span>'}
-    <div class="vn"><b>${esc(v[0])}${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${scoreTag(v[6])}${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
     <div class="ys" title="years with check-ins">${strip}</div>
     <div class="vk"><span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/Math.max(1,top)))}%"></i></span><b>${fmt(v[4])}</b></div></a>`;
 }

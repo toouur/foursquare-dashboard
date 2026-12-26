@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from closed_marks import apply as apply_closed_marks, load_closed
+from closed_marks import apply as apply_closed_marks, load_closed, load_scores
 from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
@@ -952,6 +952,8 @@ if __name__ == "__main__":
 
     # Closed venues: the same set the stats "Gone" card counts (closed_marks.load_closed)
     _closed_venues = load_closed(_beside_input(args, "venue_closed.json"), tips_path)
+    # Foursquare's own ratings (import_venue_scores.py): {venue_id: rating}
+    _scores = load_scores(_beside_input(args, "venue_scores.json"))
 
     # ── Load venue ratings for index.html feed and ratings.html ──────────────
     ratings_path = Path(args.ratings) if args.ratings else Path(args.input).resolve().parent / "venueRatings.json"
@@ -990,6 +992,7 @@ if __name__ == "__main__":
                     "last_ts":    last_ts,
                     "last_date":  date_str,
                     "closed":     vid in _closed_venues,
+                    "fr":         _scores.get(vid),
                     "rate_idx":   i,
                     "created_at": created_at,
                 })
@@ -1097,6 +1100,7 @@ if __name__ == "__main__":
                     if _last_ts: _vout["lts"] = _last_ts
                     if _ld: _vout["ld"] = _ld
                     if _vid in _closed_venues: _vout["cl"] = True
+                    if _vid in _scores: _vout["fr"] = _scores[_vid]
                     _r = _rating_lookup.get(_vid)
                     if _r: _vout["r"] = _r
                     _nc_val = _nc or _raw_country
@@ -1484,6 +1488,7 @@ if __name__ == "__main__":
                 photos_by_checkin=_photos_by_checkin,
                 pix_url=_pix_dir_uri,
                 likes_by_checkin=_checkin_likes,
+                scores=_scores,
             )
         except Exception as _ve:
             _pass_failed("gen_venue_page", _ve, critical=True)
@@ -1661,7 +1666,8 @@ if __name__ == "__main__":
 
     # ── CLOSED marks: closedTag() for page scripts, markers in generated lists ──
     log.info("CLOSED marks: %d closed venues, %d pages", len(_closed_venues),
-             apply_closed_marks(Path(args.output_dir), _closed_venues))
+             apply_closed_marks(Path(args.output_dir), _closed_venues, _scores,
+                                {(r.get("venue_id") or "").strip() for r in rows}))
 
     # ── CARTO basemap key ─────────────────────────────────────────────────────
     # Since Sep 2026 basemaps.cartocdn.com answers keyless requests with an

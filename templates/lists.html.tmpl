@@ -806,7 +806,7 @@ function selectList(idx){
     return `<div class="vcard" id="lvc_${vi}" onclick="selectVenue(${vi},${idx})" onmouseenter="hoverVenueMarker(${vi})" onmouseleave="unhoverVenueMarker(${vi})">
       <div class="vc-head">
         <div class="vc-cat-icon" style="background:${bg}22;border:1px solid ${bg}55">${em}</div>
-        <div class="vc-name">${nameLabel}${visitBadge}${closedBadge}</div>
+        <div class="vc-name">${nameLabel}${visitBadge}${scoreTag(v.fr)}${closedBadge}</div>
         ${ratingBadge}
       </div>
       <div class="vc-foot">

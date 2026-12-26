@@ -302,7 +302,7 @@ function render(){
     return hdr+`<div class="vcard" id="vc_${i}" onclick="selectVenue(${i})">
       <div class="vc-head">
         <div class="vc-cat-icon" style="background:${bg}22;border:1px solid ${bg}55">${em}</div>
-        <div class="vc-name">${venueLabel}${closedBadge}</div>
+        <div class="vc-name">${venueLabel}${scoreTag(v.fr)}${closedBadge}</div>
         <span class="vc-rating"${RATING_FILTER[v.rating]?' style="'+RATING_FILTER[v.rating]+'"':''}>${RATING_EMOJI[v.rating]||''}</span>
       </div>
       <div class="vc-foot">

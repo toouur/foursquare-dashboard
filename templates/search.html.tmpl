@@ -195,7 +195,7 @@ const CITY_PAGES={{CITY_PAGES_JSON}};   // {city: slug} for cities with a city-<
       card.innerHTML=
         '<span class="rc-icon">'+ICONS[type]+'</span>'+
         '<span class="rc-main">'+
-          '<span class="rc-name">'+hl(item.n)+(type==='venue'?closedTag(item.id):'')+'</span>'+
+          '<span class="rc-name"><span class="nt">'+hl(item.n)+'</span>'+(type==='venue'?closedTag(item.id):'')+'</span>'+
           (s?'<span class="rc-sub">'+esc(s)+'</span>':'')+
           (item.tx?'<span class="rc-tip">“'+esc(item.tx)+(item.tx.length>=120?'…':'')+'”</span>':'')+
         '</span>'+

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 import closed_marks
+import import_venue_scores
+import pytest
 from conftest import make_row
 from metrics.year_facts import compute_year_facts
 
@@ -55,3 +57,31 @@ def test_compare_marks_a_name_only_when_all_its_places_closed():
     rows = [row(0, "x1", "Chain"), row(1, "x2", "Chain"), row(2, "y", "Gone")]
     f = compute_year_facts(rows, "Minsk", closed={"x1", "y"})["years"]["2020"]
     assert f["closed_venues"] == ["Gone"]
+
+
+def test_rating_goes_next_to_the_name(tmp_path):
+    vid = "5de800ebaa62bd0008612e35"
+    f = tmp_path / "venue_scores.json"
+    f.write_text(json.dumps({vid: [7.8, 20813]}), encoding="utf-8")
+    scores = closed_marks.load_scores(f)
+    assert scores == {vid: 7.8} and closed_marks.load_scores(tmp_path / "no.json") == {}
+    out = tmp_path / "out"
+    out.mkdir()
+    head = "<html><head></head><body>"
+    (out / "list.html").write_text(head + "Craft" + closed_marks.marker(vid), encoding="utf-8")
+    (out / "js.html").write_text(head + f"<script>scoreTag('{vid}')</script>", encoding="utf-8")
+    closed_marks.apply(out, set(), {**scores, "f" * 24: 9.0}, {vid})
+    assert "Craft" + '<span class="score-tag" title="Foursquare rating, out of 10">★ 7.8</span>' in \
+        (out / "list.html").read_text(encoding="utf-8")
+    assert f'window.SCORES={{"{vid}":7.8}};' in (out / "js.html").read_text(encoding="utf-8")
+    assert json.loads((out / "scores.json").read_text(encoding="utf-8")) == {vid: 7.8}
+
+
+def test_import_merges_a_partial_file():
+    a, b, c, d = (x * 24 for x in "abcd")
+    old = {a: [8.0, 100], b: [7.0, 100], c: [6.0, 100], d: [5.0, 900]}
+    got = {"at": 200 * 86_400_000, "ratings": {a: 8.26, b: 0, d: 9.0}}
+    # a updated, b lost its rating, c not asked, d answered later than this file
+    assert import_venue_scores.merge(old, got) == {a: [8.3, 200], c: [6.0, 100], d: [5.0, 900]}
+    with pytest.raises(ValueError):
+        import_venue_scores.merge({}, {"at": 0, "ratings": {a: 11}})
