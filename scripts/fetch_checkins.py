@@ -160,7 +160,9 @@ CLOSED_SEEN: dict[str, bool] = {}
 
 
 def save_closed(path: Path) -> bool:
-    """Merge CLOSED_SEEN into `path` ({venue_id: true}, closed ones only). → changed?"""
+    """Merge CLOSED_SEEN into `path` ({venue_id: true}, closed ones only). → changed?
+    "manual" instead of true = closed by the owner's word: Foursquare still calling the
+    place open does not remove it."""
     old: dict = {}
     if path.exists():
         try:
@@ -171,11 +173,11 @@ def save_closed(path: Path) -> bool:
     for vid, closed in CLOSED_SEEN.items():
         if closed:
             new[vid] = True
-        else:
+        elif new.get(vid) != "manual":
             new.pop(vid, None)
     if new == old:
         return False
-    body = ",\n".join(f"{json.dumps(k)}:true" for k in sorted(new))
+    body = ",\n".join(f"{json.dumps(k)}:{json.dumps(new[k])}" for k in sorted(new))
     path.write_text("{\n" + body + "\n}\n" if new else "{}\n", encoding="utf-8", newline="\n")
     return True
 

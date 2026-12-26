@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import closed_marks
+import fetch_checkins
 import import_venue_scores
 import pytest
 from conftest import make_row
@@ -85,3 +86,12 @@ def test_import_merges_a_partial_file():
     assert import_venue_scores.merge(old, got) == {a: [8.3, 200], c: [6.0, 100], d: [5.0, 900]}
     with pytest.raises(ValueError):
         import_venue_scores.merge({}, {"at": 0, "ratings": {a: 11}})
+
+
+def test_a_place_closed_by_hand_stays_closed(tmp_path, monkeypatch):
+    f = tmp_path / "venue_closed.json"
+    f.write_text(json.dumps({"hand": "manual", "back": True, "both": "manual"}), encoding="utf-8")
+    monkeypatch.setattr(fetch_checkins, "CLOSED_SEEN", {"hand": False, "back": False, "both": True, "new": True})
+    assert fetch_checkins.save_closed(f)
+    assert json.loads(f.read_text(encoding="utf-8")) == {"hand": "manual", "both": True, "new": True}
+    assert closed_marks.load_closed(f, None) == {"hand", "both", "new"}

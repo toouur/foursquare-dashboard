@@ -26,7 +26,7 @@ import json
 import re
 from pathlib import Path
 
-BADGE = '<span class="closed-tag" title="Foursquare marks this place closed">CLOSED</span>'
+BADGE = '<span class="closed-tag" title="This place is closed">CLOSED</span>'
 STYLE = ("<style data-closed>.closed-tag,.score-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.5rem;"
          "font-weight:400;letter-spacing:.04em;line-height:1.4;color:#ef4444;-webkit-text-fill-color:#ef4444;"
          "border:1px solid rgba(239,68,68,.45);border-radius:3px;padding:1px 4px;margin-left:5px;"
