@@ -1,0 +1,79 @@
+# .github/workflows/fetch-venue-scores.yml
+#
+# Foursquare's own 0-10 rating of every visited place: scripts/fetch_venue_scores.py
+# -> venue_scores.json in the private data repo. Free calls only (lists and check-in
+# details; the venue call itself is paid). ~400 places a run, so the first pass over
+# all places takes some days; after it a run only asks new places and answers older
+# than 180 days. The next dashboard build picks the file up.
+#
+# 11th data-repo writer: commits only venue_scores.json (BUG-014 push loop).
+#
+# Required secrets: FOURSQUARE_TOKEN, DATA_REPO_PAT (Contents read/write on the data repo).
+
+name: Fetch Foursquare ratings of places
+
+on:
+  schedule:
+    - cron: '25 */2 * * *'   # every 2 h, clear of the hourly update that shares the call limit
+  workflow_dispatch:
+    inputs:
+      max_calls:
+        description: "Calls this run"
+        default: "400"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch-venue-scores
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  scores:
+    if: vars.UPDATES_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout private data repo
+        uses: actions/checkout@v7
+        with:
+          repository: toouur/foursquare-data
+          token: ${{ secrets.DATA_REPO_PAT }}
+          path: private-data
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Ask for ratings
+        id: fetch
+        env:
+          FOURSQUARE_TOKEN: ${{ secrets.FOURSQUARE_TOKEN }}
+          MAX_CALLS: ${{ inputs.max_calls || '400' }}
+        run: |
+          python scripts/fetch_venue_scores.py --token "$FOURSQUARE_TOKEN" \
+            --csv private-data/checkins.csv --lists private-data/lists.json \
+            --out private-data/venue_scores.json --max-calls "$MAX_CALLS" >> "$GITHUB_OUTPUT"
+
+      - name: Commit venue_scores.json
+        if: steps.fetch.outputs.CHANGED == 'true'
+        run: |
+          cd private-data
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add venue_scores.json
+          git commit -m "chore: update venue_scores.json [$(date -u +'%Y-%m-%d %H:%M UTC')]"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && break
+            [ "$i" = 5 ] && { echo "push failed after 5 attempts"; exit 1; }
+            echo "push rejected (attempt $i) — rebasing onto latest main"
+            git pull --rebase origin main
+          done
