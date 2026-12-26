@@ -205,7 +205,7 @@ function renderTop() {{
   app.innerHTML = '<div class="hero-cat">Places</div><h1 class="hero-name">Most visited venues</h1>' +
     '<div class="hero-sub">open any venue as venue.html#&lt;venue id&gt;</div><section><div class="rank-list">' +
     TOP.map((t, i) => '<a class="rank-row" href="#' + esc(t.id) + '"><span class="rank-i">' + (i + 1) + '</span>' +
-      '<span class="rank-name">' + esc(t.name) + closedTag(t.id) + ' <span class="rank-sub">· ' + esc(t.city) + '</span></span>' +
+      '<span class="rank-name">' + esc(t.name) + ' <span class="rank-sub">· ' + esc(t.city) + '</span>' + closedTag(t.id) + '</span>' +
       '<span class="rank-n">' + fmt(t.n) + '</span></a>').join('') + '</div></section>';
 }}
 // "Your rhythm here", from the local visit times: the usual weekday and hour when

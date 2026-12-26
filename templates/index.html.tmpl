@@ -1189,10 +1189,10 @@ function renderExplorer(cat){
   const data=explorerData[cat]||[];
   const max=data.length?data[0][2]:1;
   document.getElementById('explorerList').innerHTML=data.map(([name,city,count,vid],i)=>{
-    const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(name)}</a>${closedTag(vid)}`:esc(name);
+    const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(name)}</a>`:esc(name);
     return `<div class="bar-row">
       <span class="rank">#${i+1}</span>
-      <span class="name" title="${esc(name)} · ${esc(city)}">${vname}<span class="city-tag">${esc(city||'')} </span></span>
+      <span class="name" title="${esc(name)} · ${esc(city)}">${vname}<span class="city-tag">${esc(city||'')} </span>${closedTag(vid)}</span>
       <div class="track"><div class="fill" style="width:${(count/max*100).toFixed(1)}%"></div></div>
       ${mvHtml((RM.explorer||{})[cat],vid)}<span class="cnt">${count.toLocaleString()}</span>
     </div>`;
@@ -1282,10 +1282,10 @@ document.getElementById('paneCityCheckins').addEventListener('click',function(e)
 (function(){
   const data=S.venues, max=data[0][1];
   document.getElementById('venuesList').innerHTML=data.map(([n,c,city,vid],i)=>{
-    const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(n)}</a>${closedTag(vid)}`:esc(n);
+    const vname=vid?`<a href="/venue.html#${vid}" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='inherit'">${esc(n)}</a>`:esc(n);
     return `<div class="bar-row" data-name="${n.toLowerCase().replace(/"/g,'')}${city?' '+city.toLowerCase():''}">
       <span class="rank">#${i+1}</span>
-      <span class="name" title="${esc(n)}${city?' · '+esc(city):''}">  ${vname}<span class="city-tag">${esc(city||'')} </span></span>
+      <span class="name" title="${esc(n)}${city?' · '+esc(city):''}">  ${vname}<span class="city-tag">${esc(city||'')} </span>${closedTag(vid)}</span>
       <div class="track"><div class="fill" style="width:${(Math.sqrt(c/max)*100).toFixed(1)}%"></div></div>
       ${mvHtml(RM.venues,vid)}<span class="cnt">${c.toLocaleString()}</span>
     </div>`;
@@ -2465,7 +2465,7 @@ function buildCityMap(){
   if(F.cities.length) h+='<div class="pf-line"><em>Cities</em>'+F.cities.map(([c,co])=>flagHtml(co)+' '+esc(c)).join(', ')+'</div>';
   if(F.countries.length) h+='<div class="pf-line"><em>Countries</em>'+F.countries.map(c=>flagHtml(c)+' '+esc(c)).join(', ')+'</div>';
   if(F.categories.length) h+='<div class="pf-line"><em>Categories</em>'+F.categories.map(esc).join(', ')+'</div>';
-  if(F.venue_sample.length) h+='<div class="pf-line"><em>Latest new</em>'+F.venue_sample.map(([n,c,v])=>(v?'<a href="/venue.html#'+esc(v)+'">'+esc(n)+'</a>'+closedTag(v):esc(n))+(c?' <span style="color:var(--muted)">· '+esc(c)+'</span>':'')).join(', ')+'</div>';
+  if(F.venue_sample.length) h+='<div class="pf-line"><em>Latest new</em>'+F.venue_sample.map(([n,c,v])=>(v?'<a href="/venue.html#'+esc(v)+'">'+esc(n)+'</a>':esc(n))+(c?' <span style="color:var(--muted)">· '+esc(c)+'</span>':'')+closedTag(v)).join(', ')+'</div>';
   if(!F.venues) h+='<div class="pf-line">Nothing new in the last '+F.window+' days.</div>';
   document.getElementById('pulseFirsts').innerHTML=h;
 })();

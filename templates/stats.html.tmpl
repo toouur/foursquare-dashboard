@@ -1783,6 +1783,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   function put(id,h){document.getElementById(id).innerHTML=h;}
   function n(x){return Number(x||0).toLocaleString('en-US');}
   function vl(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>'+closedTag(o.venue_id):esc(o.venue);}
+  function vw(o){var c=closedTag(o.venue_id);return vl(o).replace(c,'')+' · '+where(o)+c;}   // place · city, then the mark
   function where(o){return [o.city?esc(o.city):'',o.country?cn(o.country):''].filter(Boolean).join(', ');}
   function tile(k,v,s){var txt=String(v).replace(/<[^>]*>/g,'');var long=txt.length>14&&/[A-Za-zА-я]{4}/.test(txt);return '<div class="ex-tile"><div class="k">'+k+'</div><div class="v'+(long?' txt':'')+'">'+v+'</div><div class="s">'+(s||'')+'</div></div>';}
   function row(main,sub,m){return '<div class="ex-row"><div>'+main+(sub?'<div class="p">'+sub+'</div>':'')+'</div><div class="m">'+m+'</div></div>';}
@@ -1796,13 +1797,13 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   var SUMMIT=' · <span style="color:var(--gold)">⛰ seen from below</span>';
   if(E&&E.north){
     show('exEdgesCard');
-    var h=tile('Northernmost',deg(E.north.lat,'N','S'),vl(E.north)+' · '+where(E.north))
-         +tile('Southernmost',deg(E.south.lat,'N','S'),vl(E.south)+' · '+where(E.south))
-         +tile('Westernmost',deg(E.west.lng,'E','W'),vl(E.west)+' · '+where(E.west))
-         +tile('Easternmost',deg(E.east.lng,'E','W'),vl(E.east)+' · '+where(E.east));
+    var h=tile('Northernmost',deg(E.north.lat,'N','S'),vw(E.north))
+         +tile('Southernmost',deg(E.south.lat,'N','S'),vw(E.south))
+         +tile('Westernmost',deg(E.west.lng,'E','W'),vw(E.west))
+         +tile('Easternmost',deg(E.east.lng,'E','W'),vw(E.east));
     if(H&&H.highest&&H.highest.length){
-      h+=tile('Highest',n(H.highest[0].m)+' m',vl(H.highest[0])+' · '+where(H.highest[0])+(H.highest[0].summit?SUMMIT:''));
-      if(H.lowest&&H.lowest.length)h+=tile('Lowest',n(H.lowest[0].m)+' m',vl(H.lowest[0])+' · '+where(H.lowest[0]));
+      h+=tile('Highest',n(H.highest[0].m)+' m',vw(H.highest[0])+(H.highest[0].summit?SUMMIT:''));
+      if(H.lowest&&H.lowest.length)h+=tile('Lowest',n(H.lowest[0].m)+' m',vw(H.lowest[0]));
     }
     put('exEdges',h);
     if(H&&H.highest){
@@ -1832,7 +1833,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     show('exSunCard');
     var all=U.day+U.twilight+U.night||1,pc=function(x){return Math.round(x/all*100)+'%';};
     var k=tile('In daylight',pc(U.day),n(U.day)+' check-ins')+tile('Twilight',pc(U.twilight),'sun 0–6° below the horizon')+tile('After dark',pc(U.night),n(U.night)+' check-ins');
-    if(U.deepest)k+=tile('Darkest',U.deepest.deg+'°',vl(U.deepest)+' · '+where(U.deepest)+' · '+esc(U.deepest.date)+' '+esc(U.deepest.time));
+    if(U.deepest)k+=tile('Darkest',U.deepest.deg+'°',vw(U.deepest)+' · '+esc(U.deepest.date)+' '+esc(U.deepest.time));
     put('exSunKpi',k);
     put('exSunYears','<div class="ex-sub">Day · twilight · dark, by year</div>'+U.years.map(function(y){
       var t=y[1]+y[2]+y[3]||1;
@@ -1996,8 +1997,8 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   if(Z&&Z.count){
     show('exZoneCard');
     var zk=tile('Time zones',Z.count,'offsets · '+Z.span+' h wide')
-      +tile('Westmost clock',utc(Z.west.offset),vl(Z.west)+' · '+where(Z.west))
-      +tile('Eastmost clock',utc(Z.east.offset),vl(Z.east)+' · '+where(Z.east));
+      +tile('Westmost clock',utc(Z.west.offset),vw(Z.west))
+      +tile('Eastmost clock',utc(Z.east.offset),vw(Z.east));
     if(Z.far)zk+=tile('Farthest from home time',hrs(Z.far.hours),where(Z.far)+' · '+esc(Z.far.date));
     if(Z.jump)zk+=tile('Biggest jump',hrs(Z.jump.hours),esc(Z.jump.from.city)+' → '+esc(Z.jump.to.city)+' · '+esc(Z.jump.to.date));
     put('exZoneKpi',zk);
@@ -2083,7 +2084,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
       +(HD.count?tile('Public holidays',n(HD.count),HD.abroad+' abroad'):'')
       +(HD.top_abroad&&HD.top_abroad.length?tile('Most often abroad',esc(HD.top_abroad[0][0]),HD.top_abroad[0][1]+' times'):''));
     put('exHolNye',ny.map(function(e){return row(e.year+' · '+vl(e),where(e),e.abroad?'✈ abroad':'home');}).join(''));
-    put('exHolList',(HD.public||[]).map(function(h){return row(esc(h.holiday),vl(h)+' · '+where(h),esc(h.date)+(h.abroad?' ✈':''));}).join(''));
+    put('exHolList',(HD.public||[]).map(function(h){return row(esc(h.holiday),vw(h),esc(h.date)+(h.abroad?' ✈':''));}).join(''));
   }
 
   // ── 52–59. World heritage, food passport, gone, gravity, replay, then & now, twins, next trip ──
