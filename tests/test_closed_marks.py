@@ -1,0 +1,57 @@
+"""One closed set and one CLOSED badge on every page (scripts/closed_marks.py)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import closed_marks
+from conftest import make_row
+from metrics.year_facts import compute_year_facts
+
+ROOT = Path(__file__).parent.parent
+
+
+def test_load_closed_joins_both_sources(tmp_path):
+    vc, tips = tmp_path / "venue_closed.json", tmp_path / "tips.json"
+    vc.write_text(json.dumps({"a": True, "b": False}), encoding="utf-8")
+    tips.write_text(json.dumps([{"venue_id": "c", "closed": True}, {"venue_id": "d"}, {"closed": True}]),
+                    encoding="utf-8")
+    assert closed_marks.load_closed(vc, tips) == {"a", "c"}
+    tips.write_text("broken", encoding="utf-8")
+    assert closed_marks.load_closed(vc, tips) == {"a"}
+    assert closed_marks.load_closed(None, tmp_path / "none.json") == set()
+
+
+def test_apply_resolves_markers_and_injects_once(tmp_path):
+    head = "<html><head></head><body>"
+    (tmp_path / "list.html").write_text(
+        head + "Gone" + closed_marks.marker("a") + " Open" + closed_marks.marker("b"), encoding="utf-8")
+    (tmp_path / "open.html").write_text(head + closed_marks.marker("b"), encoding="utf-8")
+    (tmp_path / "js.html").write_text(head + "<script>closedTag(v)</script>", encoding="utf-8")
+    (tmp_path / "plain.html").write_text(head, encoding="utf-8")
+    (tmp_path / "closed-old.js").write_text("", encoding="utf-8")
+    assert closed_marks.apply(tmp_path, {"a"}) == 3
+    listed = (tmp_path / "list.html").read_text(encoding="utf-8")
+    assert "Gone" + closed_marks.BADGE + " Open" in listed and "<!--closed" not in listed
+    assert listed.count("data-closed") == 1 and "<script" not in listed
+    assert "closed" not in (tmp_path / "open.html").read_text(encoding="utf-8")
+    ids = list(tmp_path.glob("closed-*.js"))
+    assert len(ids) == 1 and ids[0].name != "closed-old.js"
+    assert f'src="/{ids[0].name}"' in (tmp_path / "js.html").read_text(encoding="utf-8")
+    assert (tmp_path / "plain.html").read_text(encoding="utf-8") == head
+    assert closed_marks.apply(tmp_path, {"a"}) == 0          # a second pass changes nothing
+    assert closed_marks.marker("") == ""
+
+
+def test_every_place_list_asks_for_the_mark():
+    for f, n in (("templates/index.html.tmpl", 4), ("templates/venues.html.tmpl", 2), ("templates/companions.html.tmpl", 1),
+                 ("templates/search.html.tmpl", 1), ("templates/stats.html.tmpl", 2), ("scripts/gen_venue_page.py", 2)):
+        assert (ROOT / f).read_text(encoding="utf-8").count("closedTag(") >= n, f
+
+
+def test_compare_marks_a_name_only_when_all_its_places_closed():
+    def row(i, vid, name):
+        return make_row(1577836800 + i * 86400, venue_id=vid, venue=name, category="Café", checkin_id=f"c{i}")
+    rows = [row(0, "x1", "Chain"), row(1, "x2", "Chain"), row(2, "y", "Gone")]
+    f = compute_year_facts(rows, "Minsk", closed={"x1", "y"})["years"]["2020"]
+    assert f["closed_venues"] == ["Gone"]

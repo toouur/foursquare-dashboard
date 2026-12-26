@@ -32,12 +32,14 @@ def _top(c: Counter, n: int = TOP) -> list[list]:
 
 
 def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]],
-           photos_by_checkin: dict, home_city: str, home_history: list, names: set[str]) -> dict:
+           photos_by_checkin: dict, home_city: str, home_history: list, names: set[str],
+           closed: set[str]) -> dict:
     venues: set[str] = set()
     cities: Counter[str] = Counter()
     countries: Counter[str] = Counter()
     cats: Counter[str] = Counter()
     vnames: Counter[str] = Counter()
+    vids: dict[str, set[str]] = defaultdict(set)
     comp: Counter[str] = Counter()
     hours = [0] * 24
     wdays = [0] * 7
@@ -69,6 +71,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
             cats[cat] += 1
         if vid and cat != HOME_CATEGORY and r.get("venue"):
             vnames[r["venue"]] += 1
+            vids[r["venue"]].add(vid)
         comp.update(collect_companions(r))
         if shout_text(r.get("shout"), names):      # not Swarm's own "with A, B"
             shouts += 1
@@ -78,6 +81,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
             hours[ld.hour] += 1
             wdays[ld.weekday()] += 1
     n = len(items)
+    top_venues = _top(vnames, 5)
     return {
         "checkins": n, "reconstructed": n - real, "days": len(days),
         "per_day": round(n / len(days), 2) if days else 0,
@@ -86,7 +90,9 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
         "countries": len(countries), "new_countries": new["countries"],
         "home_pct": round(100 * at_home / n, 1) if n else 0,
         "companions": len(comp), "shouts": shouts, "photos": photos,
-        "top_categories": _top(cats), "top_cities": _top(cities), "top_venues": _top(vnames, 5),
+        "top_categories": _top(cats), "top_cities": _top(cities), "top_venues": top_venues,
+        # venues are counted by name here: closed only when every place of that name is
+        "closed_venues": [v for v, _ in top_venues if vids[v] <= closed],
         "top_companions": _top(comp, 5), "top_countries": _top(countries),
         "hours": hours, "weekdays": wdays,
     }
@@ -95,7 +101,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
 def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tuple[int, str]] | None = None,
                        trips: list[dict] | None = None, photos_by_checkin: dict | None = None,
                        daily_max_km: list | None = None, coverage: dict | None = None,
-                       new_country_by_year: list | None = None) -> dict:
+                       new_country_by_year: list | None = None, closed: set[str] | None = None) -> dict:
     """Returns ``{years: {"2015": facts}, eras: [{id, label, city, from, to, facts}]}``.
 
     `from`/`to` are UTC ``YYYY-MM-DD`` (to exclusive, null for the current era).
@@ -156,7 +162,7 @@ def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tupl
 
     years = {}
     for y in sorted(by_year):
-        f = _facts(by_year[y], firsts, photos_by_checkin, home_city, home_history, names)
+        f = _facts(by_year[y], firsts, photos_by_checkin, home_city, home_history, names, closed or set())
         f.update(_travel(f"{y}-01-01", f"{y + 1}-01-01"))
         f["rg_km"] = rg.get(y)
         if new_country_by_year:
@@ -172,7 +178,7 @@ def compute_year_facts(rows: list[dict], home_city: str, home_history: list[tupl
     for i, ((a, b, city), its) in enumerate(zip(bounds, by_era)):
         if not its:
             continue
-        f = _facts(its, firsts, photos_by_checkin, home_city, home_history, names)
+        f = _facts(its, firsts, photos_by_checkin, home_city, home_history, names, closed or set())
         f.update(_travel(_day(a) or "0000-00-00", _day(b)))
         f["rg_km"] = None
         y0, y1 = its[0][0].year, its[-1][0].year

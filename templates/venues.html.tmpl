@@ -93,6 +93,7 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
 .pd .medal{position:absolute;top:12px;left:12px;font-size:1.6rem;}
 .pdb{position:absolute;left:0;right:0;bottom:0;padding:16px;}
 .pdn{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;line-height:1.1;color:#fff;}
+.pd .closed-tag{background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border-color:transparent;font-size:.6rem;}
 .pd.p1 .pdn{font-size:2rem;}
 .pdc{font-size:.74rem;color:#d0d4e0;margin:4px 0 8px;display:flex;align-items:center;gap:6px;}
 .pdk{font-family:'Playfair Display',serif;font-weight:900;font-size:1.8rem;line-height:1;color:#ffc27d;}
@@ -214,7 +215,7 @@ async function refresh(){
   const pod=isDefault()?d.slice(0,3):[];
   document.getElementById('podium').style.display=pod.length?'':'none';
   document.getElementById('podium').innerHTML=pod.map((v,i)=>`<a class="pd p${i+1}" href="/venue.html#${esc(v[6])}">${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:''}<span class="medal">${['🥇','🥈','🥉'][i]}</span>
-    <div class="pdb"><div class="pdn">${esc(v[0])}</div><div class="pdc">${fi(v[2])} ${esc(v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
+    <div class="pdb"><div class="pdn">${esc(v[0])}${closedTag(v[6])}</div><div class="pdc">${fi(v[2])} ${esc(v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
   document.getElementById('rows').innerHTML=d.length?'':'<div class="empty">No venues found</div>';
   more();
 }
@@ -223,7 +224,7 @@ function row(v,i){
   const ys=new Set(v[5]);let strip='';for(let y=Y0;y<=Y1;y++)strip+=`<i class="${ys.has(y)?'on':''}" title="${y}"></i>`;
   const top=data.length?data[0][4]:1;
   return `<a class="vr"${vhref(v)}><span class="rk">${i+1}</span>${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:'<span class="ph0"></span>'}
-    <div class="vn"><b>${esc(v[0])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <div class="vn"><b>${esc(v[0])}${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
     <div class="ys" title="years with check-ins">${strip}</div>
     <div class="vk"><span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/Math.max(1,top)))}%"></i></span><b>${fmt(v[4])}</b></div></a>`;
 }

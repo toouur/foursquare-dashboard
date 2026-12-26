@@ -64,7 +64,7 @@ NAMED_AFTER = {"Plazas", "Streets & Roads", "Bridges", "Fountains", "Monuments &
                "Neighborhoods", "Public Transit", "Parks", "Gardens", "Historic Sites",
                "Water & Harbors", "Cities, Towns & Villages", "Parking", "Waterfront"}
 # Explorer groups close enough that a hint for one is satisfied by the other.
-SAME = {"Bars, Pubs & Breweries": {"Wine & Cocktail"}}
+SAME = {"Bars, Pubs & Breweries": {"Wine, Cocktail & Shot Bars"}}
 
 
 def _rows(csv_path: str, backfill: str | None) -> list[dict]:

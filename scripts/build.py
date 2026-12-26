@@ -17,6 +17,7 @@ from pathlib import Path
 
 import yaml
 
+from closed_marks import apply as apply_closed_marks, load_closed
 from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
@@ -513,18 +514,8 @@ if __name__ == "__main__":
             log.info("no Last.fm layer for the soundtrack of places: %s", _sce)
         # Closed places: the check-in venues' own flag (fetch_checkins.py → venue_closed.json)
         # plus the tips on venues already known closed.
-        _closed: set = set()
-        _vc = _beside_input(args, "venue_closed.json")
-        if _vc:
-            _closed |= {k for k, v in json.loads(_vc.read_text(encoding="utf-8")).items() if v}
-        _tp = Path(args.tips) if getattr(args, "tips", None) else _beside_input(args, "tips.json")
-        if _tp and _tp.exists():
-            try:
-                _tj = json.loads(_tp.read_text(encoding="utf-8"))
-                _closed |= {t.get("venue_id") for t in (_tj if isinstance(_tj, list) else _tj.get("tips", []))
-                            if t.get("closed") and t.get("venue_id")}
-            except (OSError, ValueError, AttributeError):
-                pass
+        _closed = load_closed(_beside_input(args, "venue_closed.json"),
+                              Path(args.tips) if getattr(args, "tips", None) else _beside_input(args, "tips.json"))
         data["explore"] = compute_explore(rows, config_dir, _geo, trips, home_city, home_history,
                                           scrobbles=_scrobbles, closed=_closed)
         # The history player's points are their own lazily fetched file.
@@ -959,11 +950,8 @@ if __name__ == "__main__":
             "first_d":  _venue_meta[vid]["first_d"] if vid in _venue_meta else _day,
         }
 
-    # Build closed-venue set from tips
-    _closed_venues: set = {
-        t.get("venue_id", "") for t in all_tips
-        if t.get("closed") and t.get("venue_id")
-    }
+    # Closed venues: the same set the stats "Gone" card counts (closed_marks.load_closed)
+    _closed_venues = load_closed(_beside_input(args, "venue_closed.json"), tips_path)
 
     # ── Load venue ratings for index.html feed and ratings.html ──────────────
     ratings_path = Path(args.ratings) if args.ratings else Path(args.input).resolve().parent / "venueRatings.json"
@@ -1320,7 +1308,7 @@ if __name__ == "__main__":
         (_here / "gen_search.py",     "search.html",       "search.html.tmpl",       {"rows": rows, "all_tips": all_tips, "trips": trips, "metrics": data}),
         (_here / "gen_ratings.py",    "ratings.html",      "ratings.html.tmpl",      {"likes": _likes, "neutral": _neutral, "dislikes": _dislikes, "country_count": len(data['countries'])}),
         (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json, "country_count": len(_lists_countries)}),
-        (_here / "gen_guide.py",      "guide.html",        "guide.html.tmpl",        {"rows": rows, "mappings": mappings}),
+        (_here / "gen_guide.py",      "guide.html",        "guide.html.tmpl",        {"rows": rows, "mappings": mappings, "closed": _closed_venues}),
         (_here / "gen_shouts.py",     "shouts.html",       "shouts.html.tmpl",       {"shouts": shouts_for_page, "country_count": len(data['countries']), "swarm_user_id": fs_user_id}),
     ]:
         if gen_script.exists():
@@ -1519,6 +1507,7 @@ if __name__ == "__main__":
                 home_history=home_history,
                 config_dir=str(config_dir),
                 pix_url=_pix_dir_uri,
+                closed=_closed_venues,
             )
         except Exception as _cmpe:
             _pass_failed("gen_compare", _cmpe, critical=True)
@@ -1669,6 +1658,10 @@ if __name__ == "__main__":
         log.info("Injected %s into %d pages", _css_name, _n_linked)
     else:
         log.warning("assets/site.css not found — {{SITE_CSS_LINK}} left unsubstituted")
+
+    # ── CLOSED marks: closedTag() for page scripts, markers in generated lists ──
+    log.info("CLOSED marks: %d closed venues, %d pages", len(_closed_venues),
+             apply_closed_marks(Path(args.output_dir), _closed_venues))
 
     # ── CARTO basemap key ─────────────────────────────────────────────────────
     # Since Sep 2026 basemaps.cartocdn.com answers keyless requests with an

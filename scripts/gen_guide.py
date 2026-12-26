@@ -150,6 +150,7 @@ def build_page(
     tmpl_path: str,
     rows: list | None = None,
     mappings: dict | None = None,
+    closed: set | None = None,
     **_extra,
 ) -> None:
     """Build guide.html.
@@ -394,7 +395,7 @@ def build_page(
     # When the live OSM Overpass query is rate-limited or returns nothing, the
     # client falls back to the user's OWN check-in venues within the current
     # radius, filtered by category. Compact rows keep the payload small:
-    #   [name, category, lat, lng, liked(0/1)]  (nearest ~600 within 25 km)
+    #   [name, category, lat, lng, liked(0/1), venue_id (closed places only)]  (nearest ~600 within 25 km)
     nearby_mine: list = []
     if anchor:
         a_lat, a_lng = anchor["lat"], anchor["lng"]
@@ -425,6 +426,7 @@ def build_page(
                 round(v_lat, 5),
                 round(v_lng, 5),
                 1 if vid in liked_venue_ids else 0,
+                *([vid] if vid in (closed or ()) else []),
             ]))
         scored.sort(key=lambda t: t[0])
         nearby_mine = [row for _d, row in scored[:600]]

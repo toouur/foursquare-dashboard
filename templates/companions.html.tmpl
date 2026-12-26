@@ -374,7 +374,7 @@ function show(idx){
   // places with a thumbnail from a shared check-in there
   const places=topN(all,r=>r[7]||r[3],6).map(([k,e])=>{
     const ph=(all.find(r=>(r[7]||r[3])===k&&r[8])||[])[8];
-    const inner=`${ph&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+ph)}" alt="">`:'<span class="ph0"></span>'}<div><div class="tvn">${esc(e.r[3]||'—')}</div><div class="tvc">${esc(e.r[4]||e.r[5]||'')}</div></div><b>${e.n}×</b>`;
+    const inner=`${ph&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+ph)}" alt="">`:'<span class="ph0"></span>'}<div><div class="tvn">${esc(e.r[3]||'—')}${closedTag(e.r[7])}</div><div class="tvc">${esc(e.r[4]||e.r[5]||'')}</div></div><b>${e.n}×</b>`;
     return e.r[7]?`<a class="tv" href="/venue.html#${esc(e.r[7])}">${inner}</a>`:`<div class="tv">${inner}</div>`;
   }).join('');
   // weekday × hour in the venue's local time (r[9] = weekday*24 + hour, Monday = 0)

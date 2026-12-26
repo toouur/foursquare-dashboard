@@ -153,13 +153,13 @@ function delta(a, b) {{
   const pct = a ? ' (' + (d > 0 ? '+' : '') + Math.round(100 * d / a) + '%)' : '';
   return '<span class="' + cls + '">' + (d > 0 ? '+' : '') + fmt(Math.round(d * 100) / 100) + pct + '</span>';
 }}
-function ranks(list, other) {{
+function ranks(list, other, closed) {{
   const o = new Set((other || []).map(([k]) => k));
-  return list.length ? list.map(([k, n]) => '<div class="rank-row' + (o.has(k) ? ' both' : '') + '"><span title="' + esc(k) + '">' + esc(k) + '</span><span>' + fmt(n) + '</span></div>').join('') : '<p class="note">—</p>';
+  return list.length ? list.map(([k, n]) => '<div class="rank-row' + (o.has(k) ? ' both' : '') + '"><span title="' + esc(k) + '">' + esc(k) + ((closed || []).includes(k) ? closedTag(true) : '') + '</span><span>' + fmt(n) + '</span></div>').join('') : '<p class="note">—</p>';
 }}
 function sideBySide(title, key, A, B) {{
   return '<section><div class="sec-h">' + title + '</div><div class="card"><div class="cols"><div><div class="col-h a">' + esc(A.label) + '</div>' +
-    ranks(A.f[key], B.f[key]) + '</div><div><div class="col-h b">' + esc(B.label) + '</div>' + ranks(B.f[key], A.f[key]) + '</div></div></div></section>';
+    ranks(A.f[key], B.f[key], key === 'top_venues' && A.f.closed_venues) + '</div><div><div class="col-h b">' + esc(B.label) + '</div>' + ranks(B.f[key], A.f[key], key === 'top_venues' && B.f.closed_venues) + '</div></div></div></section>';
 }}
 function mrow(l, a, b) {{
   const tot = (+a || 0) + (+b || 0), pa = tot ? 100 * (+a || 0) / tot : 0;
@@ -231,6 +231,7 @@ def build_page(
     home_history: list | None = None,
     config_dir: str = "",
     pix_url: str = "",
+    closed: set[str] | None = None,
     **_extra,
 ) -> int:
     """Write compare.html + year_facts.json. Returns the number of buckets."""
@@ -241,7 +242,7 @@ def build_page(
                                photos_by_checkin=photos_by_checkin,
                                daily_max_km=stats_data.get("daily_max_km"),
                                new_country_by_year=stats_data.get("new_country_by_year"),
-                               coverage=stats_data.get("coverage"))
+                               coverage=stats_data.get("coverage"), closed=closed)
     body = json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
     (out_dir / "year_facts.json").write_text(body, encoding="utf-8")
     ver = hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]

@@ -1723,7 +1723,7 @@ new Chart(document.getElementById('catChart'),{
   if(R.most_countries_day)tile(R.most_countries_day.n,'Countries in a day',esc(R.most_countries_day.date));
   if(R.most_cities_day)tile(R.most_cities_day.n,'Cities in a day',esc(R.most_cities_day.date));
   if(R.longest_silence)tile(R.longest_silence.days+' d','Longest silence',esc(R.longest_silence.from)+' → '+esc(R.longest_silence.to));
-  function vlink(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>':esc(o.venue);}
+  function vlink(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>'+closedTag(o.venue_id):esc(o.venue);}
   if(R.longest_comeback)tile(Math.round(R.longest_comeback.days/365*10)/10+' y','Longest comeback',vlink(R.longest_comeback));
   if(R.top_venue)tile(R.top_venue.n.toLocaleString(),'Top venue',vlink(R.top_venue));
   document.getElementById('msRecords').innerHTML=tiles.join('');
@@ -1782,7 +1782,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   function show(id){document.getElementById(id).style.display='';}
   function put(id,h){document.getElementById(id).innerHTML=h;}
   function n(x){return Number(x||0).toLocaleString('en-US');}
-  function vl(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>':esc(o.venue);}
+  function vl(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>'+closedTag(o.venue_id):esc(o.venue);}
   function where(o){return [o.city?esc(o.city):'',o.country?cn(o.country):''].filter(Boolean).join(', ');}
   function tile(k,v,s){var txt=String(v).replace(/<[^>]*>/g,'');var long=txt.length>14&&/[A-Za-zА-я]{4}/.test(txt);return '<div class="ex-tile"><div class="k">'+k+'</div><div class="v'+(long?' txt':'')+'">'+v+'</div><div class="s">'+(s||'')+'</div></div>';}
   function row(main,sub,m){return '<div class="ex-row"><div>'+main+(sub?'<div class="p">'+sub+'</div>':'')+'</div><div class="m">'+m+'</div></div>';}
@@ -2154,7 +2154,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     put('exGoneKpi',tile('Closed',n(GN.n),GN.pct+'% of '+n(GN.of)+' places')
       +tile('Visits there',n(GN.visits),'check-ins at places that are gone')
       +tile('Missed most',esc(GN.loved[0].venue),n(GN.loved[0].n)+' visits · last '+esc(GN.loved[0].last)));
-    put('exGoneList',GN.loved.map(function(g){return row(vl(g),where(g)+' · '+esc(g.category)+' · '+esc(g.first.slice(0,4))+'–'+esc(g.last.slice(0,4)),n(g.n));}).join(''));
+    put('exGoneList',GN.loved.map(function(g){return row(vl(g).replace(closedTag(g.venue_id),''),where(g)+' · '+esc(g.category)+' · '+esc(g.first.slice(0,4))+'–'+esc(g.last.slice(0,4)),n(g.n));}).join(''));
     put('exGoneYears',bars(GN.by_year.filter(function(r){return r[2]>=20;}),function(r){return r[0];},function(r){return r[1]/r[2];},function(r){return (Math.round(1000*r[1]/r[2])/10)+'% · '+r[1];},'#e07a5f'));
     put('exGoneCats',GN.categories.map(function(c){return '<span class="ex-chip">'+esc(c[0])+' · '+c[1]+' <span style="opacity:.65">'+c[2]+'%</span></span>';}).join(''));
   }

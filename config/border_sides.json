@@ -16,6 +16,8 @@
   "Sculeni|Moldova": {"Romania": "Sculeni"},
   "Ungheni-Prut|Romania": {"Moldova": "Ungheni"},
   "Ungheni|Moldova": {"Romania": "Ungheni-Prut"},
+  "Palanca|Moldova": {"Ukraine": "Mayaky"},
+  "Mayaky|Ukraine": {"Moldova": "Palanca"},
   "Criva|Moldova": {"Ukraine": "Mamalyha"},
   "Mamalyha|Ukraine": {"Moldova": "Criva"},
   "Sejny|Poland": {"Lithuania": "Lazdijai"},

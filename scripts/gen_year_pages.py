@@ -35,6 +35,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from closed_marks import marker
 from make_thumbs import thumb_url
 from metrics.localtime import row_local
 from year_covers import load_month_cover_overrides, load_month_notes, select_year_covers
@@ -1706,7 +1707,7 @@ def build_page(
                     )
                     out_lines.append(
                         f'<div class="item"><span class="rank">#{i}</span>'
-                        f'<span class="name">{link}</span>'
+                        f'<span class="name">{link}{marker(vid)}</span>'
                         f'<span class="cnt">{count}×</span></div>'
                     )
                 else:

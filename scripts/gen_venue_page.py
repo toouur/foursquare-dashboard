@@ -44,6 +44,7 @@ a{{color:var(--teal);}}
 .crumb:hover{{color:var(--gold);}}
 .wrap{{max-width:960px;margin:0 auto;padding:88px 22px 120px;}}
 .hero-cat{{font-family:'DM Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.18em;color:var(--teal);margin-bottom:10px;}}
+.hero-cat .closed-tag{{font-size:.72rem;letter-spacing:.1em;padding:2px 8px;margin-left:10px;}}
 .hero-name{{font-family:'Playfair Display',serif;font-size:clamp(2.1rem,5.5vw,3.8rem);font-weight:900;line-height:1.08;letter-spacing:-.02em;padding-bottom:.08em;background:linear-gradient(150deg,#f5d48a 0%,#e8b86d 40%,#b97c30 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;overflow-wrap:anywhere;}}
 .hero-sub{{font-family:'DM Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin-top:12px;}}
 .kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:34px 0 12px;}}
@@ -204,7 +205,7 @@ function renderTop() {{
   app.innerHTML = '<div class="hero-cat">Places</div><h1 class="hero-name">Most visited venues</h1>' +
     '<div class="hero-sub">open any venue as venue.html#&lt;venue id&gt;</div><section><div class="rank-list">' +
     TOP.map((t, i) => '<a class="rank-row" href="#' + esc(t.id) + '"><span class="rank-i">' + (i + 1) + '</span>' +
-      '<span class="rank-name">' + esc(t.name) + ' <span class="rank-sub">· ' + esc(t.city) + '</span></span>' +
+      '<span class="rank-name">' + esc(t.name) + closedTag(t.id) + ' <span class="rank-sub">· ' + esc(t.city) + '</span></span>' +
       '<span class="rank-n">' + fmt(t.n) + '</span></a>').join('') + '</div></section>';
 }}
 // "Your rhythm here", from the local visit times: the usual weekday and hour when
@@ -247,7 +248,7 @@ function render(id, rec, f) {{
   document.title = rec.name + ' · Foursquare history';
   const yrs = Object.entries(rec.years);
   const span = yrs.length ? (+yrs[yrs.length - 1][0] - +yrs[0][0] + 1) : 0;
-  let h = '<div class="hero-cat">' + esc(rec.cat || 'Venue') + '</div><h1 class="hero-name">' + esc(rec.name) + '</h1>' +
+  let h = '<div class="hero-cat">' + esc(rec.cat || 'Venue') + closedTag(id) + '</div><h1 class="hero-name">' + esc(rec.name) + '</h1>' +
     '<div class="hero-sub">' + placeHtml + ' · <a class="ext" href="https://foursquare.com/v/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open on Foursquare ↗</a></div><div class="kpis">' +
     [[fmt(rec.n), rec.n === 1 ? 'visit' : 'visits'], [rec.first, 'first visit'], [rec.last, 'last visit'],
      [span, span === 1 ? 'year' : 'years span'], [fmt(rec.companions.length), 'companions'], [fmt(rec.photos), 'photos']]

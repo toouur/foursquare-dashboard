@@ -101,7 +101,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // Run all D1 queries in parallel
   const [venueRes, cityRes, tipRes, compRes, tripRes] = await Promise.all([
     runFts(
-      'SELECT venues.name, venues.category, venues.city, venues.country, venues.checkin_count ' +
+      'SELECT venues.id, venues.name, venues.category, venues.city, venues.country, venues.checkin_count ' +
       'FROM venues_fts JOIN venues ON venues.rowid = venues_fts.rowid ' +
       'WHERE venues_fts MATCH ?1 ' +
       'ORDER BY bm25(venues_fts), venues.checkin_count DESC LIMIT 60',
@@ -152,6 +152,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const payload = {
     venue: (venueRes.results || []).map(v => ({
       t:   'venue',
+      id:  v.id,                       // closedTag() on the page needs it
       n:   v.name,
       c:   v.city   || null,
       co:  v.country || null,

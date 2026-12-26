@@ -695,20 +695,20 @@ function parseElements(els) {
 }
 
 // ── Never-empty fallback: your own visited venues near the anchor ──────────
-// D.nearby_mine rows are [name, category, lat, lng, liked] (nearest ≤600 within
+// D.nearby_mine rows are [name, category, lat, lng, liked, venue_id if closed] (nearest ≤600 within
 // 25 km, from gen_guide). Filter to the selected category + current radius and
 // shape them like parseElements output. These carry mine:true (no OSM id).
 function ownNearby(cat) {
   const rows = D.nearby_mine || [];
   const out = [];
-  for (const [name, category, lat, lng, liked] of rows) {
+  for (const [name, category, lat, lng, liked, closedId] of rows) {
     if (category !== cat) continue;
     const d = distM(state.anchor.lat, state.anchor.lng, lat, lng);
     if (d > state.radius) continue;
     out.push({
       name, addr: '', opening: '', website: '',
       lat, lng, osm_type: null, osm_id: null,
-      isVis: true, mine: true, liked: !!liked, d,
+      isVis: true, mine: true, liked: !!liked, closedId, d,
     });
   }
   out.sort((a, b) => a.d - b.d);
@@ -811,7 +811,7 @@ function renderList(items) {
     return `<div class="nb-item${item.isVis ? ' visited' : ''}${item.mine ? ' mine' : ''}" data-idx="${idx}">
       <div class="dist">${fmtDist(item.d)}<br><span style="font-size:.55rem;opacity:.7;font-weight:400">${esc(fmtWalk(item.d))}</span></div>
       <div class="body">
-        <div class="name">${esc(item.name)}${item.mine ? '<span class="mine-badge">✓ your place</span>' : ''}</div>
+        <div class="name">${esc(item.name)}${item.mine ? '<span class="mine-badge">✓ your place</span>' + closedTag(item.closedId) : ''}</div>
         <div class="meta">
           <span>${dirChar}</span>
           ${item.addr ? `<span class="sep">·</span><span>📍 ${esc(item.addr)}</span>` : ''}

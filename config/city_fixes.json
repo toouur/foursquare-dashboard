@@ -2155,8 +2155,10 @@
   "1392817697": "Vystupovychi",
   "1310205600": "Budzishcha",
   "1796331550": "Zaplyusye",
-  "_comment_country_pins": "Whole-country check-ins (Lithuania, Belarus, ...) are placed by the entry rule (transform.place_country_pins, border_sides.json); 238 per-ts entries that used to do it were removed on 2026-12-25. Only the exceptions stay here: a train that stopped at Krasnoye, the Odesa road, the train through Jesenice.",
+  "_comment_country_pins": "Whole-country check-ins (Lithuania, Belarus, ...) are placed by the entry rule (transform.place_country_pins, border_sides.json); 238 per-ts entries that used to do it were removed on 2026-12-25. Only the exceptions stay here: a train that stopped at Krasnoye, the train through Jesenice, and three reconstructed Ukraine rows whose source city is Palanca (Moldova).",
   "1526658655": "Krasnoye",
-  "1612002953": "Odesa",
+  "1219496400": "Mayaky",
+  "1301632200": "Mayaky",
+  "1327376100": "Mayaky",
   "1754760542": "Jesenice"
 }

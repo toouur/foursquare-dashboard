@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from closed_marks import marker
 from metrics.companions import collect_companions
 from metrics.localtime import row_local
 from metrics.venues import _f, _Localiser, clean_shout
@@ -413,6 +414,8 @@ def _rank_list(pairs: list[tuple[str, int]], hrefs: list[str] | None = None) -> 
         href = hrefs[i - 1] if hrefs else ""
         label = (f'<a href="{_esc(href)}">{_esc(name)}</a>'
                  if href else _esc(name))
+        if href.startswith("/venue.html#"):
+            label += marker(href.partition("#")[2])
         rows.append(
             f'<div class="rank-row"><span class="rank-i">{i}</span>'
             f'<span class="rank-name" title="{_esc(name)}">{label}</span>'
@@ -595,7 +598,7 @@ def _once_and_not_yet(crows: list[dict], cat_cfg: dict, global_eg: Counter) -> s
         for r in once[:ONCE_SHOWN]:
             yr = row_local(r).year if _ts(r) else ""
             chips.append(f'<a class="chip" href="/venue.html#{_esc(r["venue_id"].strip())}">'
-                         f'{_esc((r.get("venue") or "").strip())}<b>{yr}</b></a>')
+                         f'{_esc((r.get("venue") or "").strip())}{marker(r["venue_id"])}<b>{yr}</b></a>')
         out += (f'<section><div class="sec-h">Been once · {len(once):,} places</div>'
                 '<div class="sec-note">Cafés, bars, sights and parks you have visited a single time, newest first.</div>'
                 '<div class="chips">' + "".join(chips) + "</div></section>")

@@ -813,7 +813,6 @@
       "Bar",
       "Beer Bar",
       "Pub",
-      "Dive Bar",
       "Sports Bar",
       "Gastropub",
       "Beer Garden",
@@ -824,9 +823,10 @@
       "Social Club",
       "Roof Deck"
     ],
-    "Wine & Cocktail": [
+    "Wine, Cocktail & Shot Bars": [
       "Wine Bar",
       "Cocktail Bar",
+      "Dive Bar",
       "Speakeasy",
       "Whisky Bar",
       "Winery"
