@@ -167,6 +167,23 @@ def update(rows: list[dict], list_ids: list[str], scores: dict, api: Api, day: i
     return "all places asked"
 
 
+def probe(token: str, cid: str, getter=None) -> int:
+    """Which call and parameters return a rating? `cid`: a check-in at a place known to have one."""
+    get = getter or requests.get
+    found = 0
+    for path in (f"checkins/{cid}", "lists/self/venuelikes", "users/self/venuelikes", "users/self/checkins",
+                 "users/self/venuehistory"):
+        for extra in ({}, {"m": "foursquare"}, {"m": "swarm"}, {"v": "20180323"}, {"v": "20231010", "m": "foursquare"},
+                      {"v": "20260601", "m": "swarm"}):
+            r = get(f"{BASE}/{path}", params={"oauth_token": token, "v": API_V, "limit": 100, **extra}, timeout=30)
+            n = r.text.count('"rating":')
+            found += n
+            log.info("%-26s %-40s HTTP %s, %d ratings, %d signals", path.split("/" + cid)[0], extra, r.status_code, n,
+                     r.text.count('"ratingSignals":'))
+            time.sleep(SLEEP)
+    return found
+
+
 def dump(scores: dict) -> str:
     return "{\n" + ",\n".join(f"{json.dumps(k)}:{json.dumps(scores[k], separators=(',', ':'))}"
                               for k in sorted(scores)) + "\n}\n"
@@ -179,8 +196,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lists", type=Path, help="lists.json, for the ids of your lists")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--max-calls", type=int, default=400)
+    ap.add_argument("--probe", metavar="CHECKIN_ID", help="only report which calls return a rating")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stderr)
+
+    if a.probe:
+        probe(a.token, a.probe)
+        print("CHANGED=false")
+        return 0
 
     with open(a.csv, encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
