@@ -859,11 +859,11 @@
       "Botanical Garden"
     ],
     "Plazas": [
-      "Plaza",
-      "Pedestrian Plaza"
+      "Plaza"
     ],
     "Streets & Roads": [
       "Road",
+      "Pedestrian Plaza",
       "Intersection",
       "Tunnel",
       "Boardwalk",
@@ -898,7 +898,6 @@
       "Ruins",
       "Castle",
       "Palace",
-      "Monastery",
       "Tower",
       "Lighthouse",
       "Structure",
@@ -920,6 +919,7 @@
     "Churches & Mosques": [
       "Church",
       "Cathedral",
+      "Monastery",
       "Mosque",
       "Synagogue",
       "Temple",

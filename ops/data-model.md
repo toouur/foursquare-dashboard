@@ -274,6 +274,14 @@ check-in is a call or a famous building. Display keeps Foursquare's category. A
 `venue_category_fixes.json` pin always wins — pin a friend's flat abroad to
 "Apartment or Condo" when the rule gets one wrong.
 
+## Pedestrian zones, monasteries, shots bars (groups)
+
+Foursquare's "Pedestrian Plaza" covers streets, squares, promenades and small parks alike
+(owner's decision, 2026-12-27): the category groups as Streets & Roads, and a real square,
+a waterfront promenade or a small park gets a `venue_category_fixes.json` pin ("Plaza",
+"Waterfront", "Park"). Monastery groups with Churches & Mosques. Every "Naliv" is pinned to
+"Dive Bar" (the shots group); lidbeer вінны бар stays with the bars.
+
 ## One number, one rule on every page
 
 The same counter is shown on several pages; each has ONE definition (2026-12-24,
