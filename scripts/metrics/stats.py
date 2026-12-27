@@ -375,6 +375,7 @@ def process(
                     "name": r.get("venue", "").strip(),
                     "count": 0, "last_ts": 0, "years": set(),
                     "cat": raw_cat,
+                    "as": (r.get("category_as") or "").strip(),
                     "city": r.get("city", "").strip(),
                     "has_coords": has_coords,
                     "refurb": False, "real": False,
@@ -398,6 +399,7 @@ def process(
                     "name": r.get("venue", "").strip(),
                     "count": 0, "last_ts": 0, "years": set(),
                     "cat": raw_cat,
+                    "as": (r.get("category_as") or "").strip(),
                     "city": r.get("city", "").strip(),
                     "has_coords": True,
                     "refurb": False, "real": False,
@@ -419,11 +421,13 @@ def process(
         unique_places.append([
             round(e["lat"], 5), round(e["lng"], 5),
             e["name"], e["count"], sorted(e["years"]), e["cat"], e["city"],
+            *([e["as"]] if e["as"] and e["as"] != e["cat"] else []),   # pinned group category: the map filter
         ])
     for e in _vp_coord.values():
         unique_places.append([
             round(e["lat"], 5), round(e["lng"], 5),
             e["name"], e["count"], sorted(e["years"]), e["cat"], e["city"],
+            *([e["as"]] if e["as"] and e["as"] != e["cat"] else []),   # pinned group category: the map filter
         ])
 
     unique_count = len(seen_ids) + len(seen_coords)

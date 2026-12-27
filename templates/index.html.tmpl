@@ -1821,7 +1821,7 @@ function _applyDotFilter(){
   const catSets=_getExplorerCatSets();
   const pts=MAP.unique_places.filter(p=>{
     const yrOk=mfYear==='all'||(Array.isArray(p[4])&&p[4].includes(+mfYear));
-    const catOk=mfCat==='all'||(catSets[mfCat]&&catSets[mfCat].has(p[5]));
+    const catOk=mfCat==='all'||(catSets[mfCat]&&catSets[mfCat].has(p[7]||p[5]));
     return yrOk&&catOk;
   });
   dotLayerFilt=L.layerGroup();

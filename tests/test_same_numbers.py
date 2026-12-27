@@ -121,3 +121,13 @@ def test_no_hardcoded_city_count():
         head = (TMPL / f"{name}.html.tmpl").read_text(encoding="utf-8")[:4000]
         assert not re.search(r"\b\d{3} (?:visited )?cities", head)
         assert "{{CITIES}}" in head
+
+
+def test_map_filter_follows_the_pinned_group():
+    """The home map filters by the group the lists use: a pinned place carries its pin after Foursquare's category."""
+    from metrics.stats import process
+    rows = [_row(1), _row(2, venue_id="v2", venue="Rynek", category="Historic and Protected Site", category_as="Market")]
+    stats, _ = process(rows, {}, home_city="Minsk")
+    assert {p[2]: p[5:] for p in stats["unique_places"]} == {
+        "Bar": ["Bar", "Minsk"], "Rynek": ["Historic and Protected Site", "Minsk", "Market"]}
+    assert ".has(p[7]||p[5])" in (TMPL / "index.html.tmpl").read_text(encoding="utf-8")
