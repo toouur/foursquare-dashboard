@@ -287,6 +287,11 @@ is Airports ("Airport Service"), while land and rail checkpoints stay Border Cro
 eternal flames are "Monument" even when Foursquare says Historic Site (ruins and ancient sites stay);
 road interchanges are Streets & Roads, not Bridges; big wheels are Games & Entertainment; minibus and
 coach lines are Public Transit, app cars and lifts are Taxis. "Bike Rental" as a category is Personal
+Services. Also: working churches and mosques are Churches & Mosques even when Foursquare says Historic
+Site, but madrasas and mausoleums are Historic Sites; squares, streets, fountains, embankments and
+districts go to their own groups; cable cars and gondolas are Public Transit ("Cable Car"), as are
+ticket offices and luggage rooms of stations; skyscrapers and power plants are Home & Office;
+sanatoriums are Health; telecom operators are Electronics & Phones; printing and copying is Personal
 Services. A new venue of these kinds needs its own pin.
 
 ## One number, one rule on every page
