@@ -1,6 +1,6 @@
 # Foursquare Check-in Dashboard
 
-A self-updating personal analytics platform for **72,000+ Foursquare/Swarm check-ins** spanning **20 years and 64 countries** — interactive maps, automatic trip detection, live full-text search, and a 24,000-photo gallery. Built with Python and a serverless Cloudflare stack, it rebuilds itself every hour with zero manual steps.
+A self-updating personal analytics platform for **73,000+ Foursquare/Swarm check-ins** spanning **20 years and 64 countries** — interactive maps, automatic trip detection, live full-text search, and a 24,000-photo gallery. Built with Python and a serverless Cloudflare stack, it rebuilds itself every hour with zero manual steps.
 
 <div align="center">
 
@@ -19,7 +19,7 @@ A self-updating personal analytics platform for **72,000+ Foursquare/Swarm check
 
 ## Highlights
 
-- **72,693 check-ins · 34,388 unique places · 64 countries · 619,856 km** (15× around Earth) of personal location history, visualised across ~400 generated pages (core pages + 20 year albums + 64 country pages + ~300 city pages).
+- **73,140 check-ins · 34,437 unique places · 64 countries · 623,072 km** (15× around Earth) of personal location history, visualised across ~400 generated pages (core pages + 20 year albums + 64 country pages + ~300 city pages).
 - **Live full-text search** over venues, cities, trips, tips, and companions — queried on demand from a **Cloudflare D1** (SQLite) database with FTS5 indexes, no multi-MB static index.
 - **Bidirectional infinite-scroll feed** over all 69k check-ins: cursor-based D1 pagination, on-demand gap fill, and contiguous-array virtual scroll.
 - **Automatic trip detection** — an 8-stage heuristic reconstructs 173 trips from raw check-in sequences (transport-hub departure/arrival scans, home-return extensions, auto-generated names), against an **era-aware home city** that moves with the years.
