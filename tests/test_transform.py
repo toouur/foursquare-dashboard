@@ -64,6 +64,15 @@ class TestApplyTransformsPriority:
         assert row["country"] == "Russia"
         assert row["city"] == "Kazan"
 
+    def test_venue_fix_point_only_moves_the_pin_and_keeps_the_city(self):
+        row = make_row(100, city="Kazan’", country="Russia", venue_id="b" * 24)
+        other = make_row(101, city="Minsk", country="Belarus", venue_id="c" * 24)
+        before = other["lat"], other["lng"]
+        m = mappings(venue_fixes={"b" * 24: {"lat": 55.79, "lng": 49.12}}, city_merge={"Kazan'": "Kazan"})
+        apply_transforms([row, other], m)
+        assert (row["lat"], row["lng"], row["city"]) == ("55.79", "49.12", "Kazan")
+        assert (other["lat"], other["lng"]) == before
+
     def test_country_fix_by_ts(self):
         row = make_row(200, city="Brest", country="Poland")
         m = mappings(country_fixes={"200": "Belarus"})

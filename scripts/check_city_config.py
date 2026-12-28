@@ -87,8 +87,15 @@ def check_venue_fixes():
         if not isinstance(v, dict):
             errors.append(f'venue_fixes.json: value for {k!r} must be an object')
             continue
-        if not v.get('city') and not v.get('country'):
-            errors.append(f'venue_fixes.json: {k!r} has neither city nor country')
+        lat, lng = v.get('lat'), v.get('lng')
+        if (lat is None) != (lng is None):
+            errors.append(f'venue_fixes.json: {k!r} needs both lat and lng')
+        elif lat is not None and not (
+                type(lat) in (int, float) and type(lng) in (int, float)
+                and abs(lat) <= 90 and abs(lng) <= 180):
+            errors.append(f'venue_fixes.json: {k!r} lat/lng must be numbers in range')
+        if not v.get('city') and not v.get('country') and lat is None:
+            errors.append(f'venue_fixes.json: {k!r} has neither city, country nor a point')
         for fld in ('city', 'country'):
             val = v.get(fld)
             if val is not None and (not isinstance(val, str) or val != val.strip() or not val):

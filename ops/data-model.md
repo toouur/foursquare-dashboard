@@ -78,6 +78,12 @@ the first/last-5 hub probe.
 
 0. `venue_fixes.json` — per-venue_id `{city, country}` override (HIGHEST priority).
    One entry pins a venue's city/country for **all past + future** check-ins.
+   It may also carry `lat` + `lng`: the exact point. Foursquare's API blurs every
+   "Home (private)" venue to the centre of an S2 level-13 cell (~1 km square,
+   `location.isFuzzed`), for the owner too, though the Swarm app shows the real spot.
+   On 2026-12-28 all such venues with a house number got their building's point from
+   OpenStreetMap; a new private home needs its own entry. `--fix-city-country` carries
+   the points to D1.
 1. `country_fixes.json` — per-ts country override.
 2. `city_fixes.json` — per-ts city override.
 3. `city_merge.yaml` — raw→canonical string map for non-blank rows.

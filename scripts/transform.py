@@ -652,6 +652,10 @@ def apply_transforms(
         # whose Foursquare city/country is wrong or internally inconsistent.
         vfix = venue_fixes.get(row.get("venue_id", "").strip())
         if isinstance(vfix, dict):
+            # Exact point. Foursquare's API blurs every "Home (private)" venue to
+            # the centre of a ~1 km square (location.isFuzzed), for its owner too.
+            if vfix.get("lat") is not None and vfix.get("lng") is not None:
+                row["lat"], row["lng"] = str(vfix["lat"]), str(vfix["lng"])
             if vfix.get("country"):
                 row["country"] = vfix["country"]
             if vfix.get("city"):

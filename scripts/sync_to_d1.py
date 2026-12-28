@@ -542,6 +542,21 @@ def city_country_updates(rows: list, d1_vals: dict, sql_val) -> list[str]:
     return out
 
 
+def pinned_point_updates(venue_fixes: dict, sql_val) -> list[str]:
+    """UPDATEs that bring stored check-ins and venues to the exact point pinned in
+    venue_fixes.json (lat + lng). Rows already there are not written; both WHEREs
+    use an index, so only the pinned venues' own rows are read."""
+    out = []
+    for vid, fix in venue_fixes.items():
+        if not isinstance(fix, dict) or fix.get("lat") is None or fix.get("lng") is None:
+            continue
+        lat, lng = float(fix["lat"]), float(fix["lng"])
+        for table, key in (("checkins", "venue_id"), ("venues", "id")):
+            out.append(f"UPDATE {table} SET lat={lat},lng={lng} WHERE {key}={sql_val(vid)} "
+                       f"AND (lat IS NOT {lat} OR lng IS NOT {lng})")
+    return out
+
+
 def _sibling_backfill_venue_ids(csv_path: str | None) -> set:
     """venue_ids of the backfill.csv next to --csv (empty when there is none)."""
     if not csv_path:
@@ -749,6 +764,10 @@ def main() -> None:
         print(f"  fix-city-country: {len(d1_vals)} D1 rows read", flush=True)
         stmts = city_country_updates(all_checkin_rows, d1_vals, d1._sql_val)
         print(f"  fix-city-country: {len(stmts)} rows to UPDATE", flush=True)
+        if _cfg:
+            points = pinned_point_updates(_transform.load_mappings(_cfg).get("venue_fixes", {}), d1._sql_val)
+            print(f"  fix-city-country: {len(points) // 2} venues with a pinned point", flush=True)
+            stmts += points
         _CHUNK = 90_000
         chunk: list[str] = []
         chunk_bytes = 0

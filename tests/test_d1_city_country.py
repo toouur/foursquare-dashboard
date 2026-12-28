@@ -4,7 +4,9 @@
 """sync_to_d1.city_country_updates — D1 city/country drift is judged against D1 itself."""
 from __future__ import annotations
 
-from sync_to_d1 import city_country_updates
+import sqlite3
+
+from sync_to_d1 import city_country_updates, pinned_point_updates
 
 
 def row(cid, city, country, inferred=0):
@@ -30,3 +32,19 @@ def test_only_rows_that_differ_from_d1_are_updated():
 
 def test_empty_and_null_are_equal():
     assert city_country_updates([row("a", "", "Belarus")], {"a": (None, "Belarus", "0")}, lit) == []
+
+
+def test_a_pinned_point_updates_checkins_and_venues_and_skips_rows_already_there():
+    fixes = {"_comment": "text", "v1": {"city": "Minsk"}, "v2": {"lat": 53.5, "lng": 27.25}}
+    out = pinned_point_updates(fixes, lit)
+    assert len(out) == 2
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE checkins (id TEXT, venue_id TEXT, lat REAL, lng REAL)")
+    db.execute("CREATE TABLE venues (id TEXT, lat REAL, lng REAL)")
+    db.executemany("INSERT INTO checkins VALUES (?,?,?,?)",
+                   [("a", "v2", 53.4, 27.2), ("b", "v2", None, None), ("c", "v1", 1.0, 2.0)])
+    db.execute("INSERT INTO venues VALUES ('v2', 53.4, 27.2)")
+    assert sum(db.execute(q).rowcount for q in out) == 3
+    assert sum(db.execute(q).rowcount for q in out) == 0      # the second run writes nothing
+    assert db.execute("SELECT id, lat, lng FROM checkins ORDER BY id").fetchall() == [
+        ("a", 53.5, 27.25), ("b", 53.5, 27.25), ("c", 1.0, 2.0)]
