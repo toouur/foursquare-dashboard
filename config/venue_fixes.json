@@ -1520,5 +1520,8 @@
   "4f93a12ae4b0dcd91279f989": {"city": "Kyzylsok", "country": "Kazakhstan", "_note": "Бишкекская Трасса (was Almaty; nearest settlement)"},
   "4efaed6e93ad7cf2ed7ed9ad": {"city": "Unjha", "country": "India", "_note": "Highway 41 (was Ahmedabad; nearest settlement)"},
   "58454ceba19e9066cd51b47c": {"city": "Mevad", "country": "India", "_note": "Toll Plaza (was Ahmedabad; nearest settlement)"},
-  "694ac39653d451034ded2983": {"city": "Feyzabad-e Kohneh", "country": "Iran", "_note": "پمپ بنزين پرهام (was Madarsoleyman; nearest settlement)"}
+  "694ac39653d451034ded2983": {"city": "Feyzabad-e Kohneh", "country": "Iran", "_note": "پمپ بنزين پرهام (was Madarsoleyman; nearest settlement)"},
+  "4feacf30e4b046a71eeff9c0": {"city": "Sychavichy", "country": "Belarus", "_note": "Сосновы Бор (was Zaslawye; nearest settlement)"},
+  "5dbd885f452bb90007bab835": {"city": "Sychavichy", "country": "Belarus", "_note": "Гидрологический парк санатория \"Сосновый Бор\" (was Zaslawye; nearest settlement)"},
+  "57c2c4de498e8d440b66ec8b": {"city": "Sychavichy", "country": "Belarus", "_note": "Плотина с водопадом (was Zaslawye; nearest settlement)"}
 }
