@@ -282,6 +282,13 @@ a waterfront promenade or a small park gets a `venue_category_fixes.json` pin ("
 "Waterfront", "Park"). Monastery groups with Churches & Mosques. Every "Naliv" is pinned to
 "Dive Bar" (the shots group); lidbeer вінны бар stays with the bars.
 
+Same kind of place, same group (2026-12-28), each venue pinned: passport control inside an airport
+is Airports ("Airport Service"), while land and rail checkpoints stay Border Crossings; monuments and
+eternal flames are "Monument" even when Foursquare says Historic Site (ruins and ancient sites stay);
+road interchanges are Streets & Roads, not Bridges; big wheels are Games & Entertainment; minibus and
+coach lines are Public Transit, app cars and lifts are Taxis. "Bike Rental" as a category is Personal
+Services. A new venue of these kinds needs its own pin.
+
 ## One number, one rule on every page
 
 The same counter is shown on several pages; each has ONE definition (2026-12-24,
