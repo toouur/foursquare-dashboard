@@ -893,6 +893,7 @@ def detect_trips(
                     "lng":        lng,
                     "checkin_id": r.get("checkin_id", "").strip(),
                     "refurbished": r.get("source_app", "").strip() == "refurbished",
+                    "accidental": 1 if r.get("accidental") else None,
                 }
             )
 

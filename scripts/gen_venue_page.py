@@ -297,7 +297,8 @@ function render(id, rec, f) {{
         }}).join('');
         return '<div class="vr' + (v[ix.rf] ? ' rfv' : '') + '"><div class="vr-d' + (d === 'Sat' || d === 'Sun' ? ' we' : '') + '"><div class="vr-day">' + d + '<b>' + +v[ix.local].slice(8, 10) + '</b></div>' +
           '<div class="vr-t">' + esc(v[ix.local].slice(11)) + '</div></div>' +
-          '<div class="vr-x">' + (v[ix.shout] ? '«' + esc(v[ix.shout]) + '»' : '') + w + (v[ix.likes] ? likeLine(v[ix.likes]) : '') + (v[ix.rf] ? '<span class="rf">↺ reconstructed</span>' : '') + '</div>' +
+          '<div class="vr-x">' + (v[ix.shout] ? '«' + esc(v[ix.shout]) + '»' : '') + w + (v[ix.likes] ? likeLine(v[ix.likes]) : '') + (v[ix.rf] ? '<span class="rf">↺ reconstructed</span>' : '') +
+          (v[ix.acc] ? '<span class="rf" title="Checked in by mistake — not counted in the kilometres">✳ accidental check-in</span>' : '') + '</div>' +
           '<div class="vr-p">' + pics + '</div></div>';
       }}).join('');
     }}).join('') + '</div>';

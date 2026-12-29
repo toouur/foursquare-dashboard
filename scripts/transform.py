@@ -330,6 +330,8 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
         "straddle_venues": {k: v for k, v in _load_file("straddle_venues.json").items() if not k.startswith("_")},
         # the settlement across the line from a border post, for place_country_pins
         "border_sides": {k: v for k, v in _load_file("border_sides.json").items() if not k.startswith("_")},
+        # checkin_id -> note: checked in by mistake; stays everywhere, only the km skip it
+        "accidental": {k: v for k, v in _load_file("accidental_checkins.json").items() if not k.startswith("_")},
         "day_skip_venues": {k for k in _load_file("day_skip_venues.json") if not k.startswith("_")},
         "companion_fixes": companion_fixes,
         "companion_aliases": companion_aliases,
@@ -758,6 +760,12 @@ def apply_transforms(
 
     if pins:
         blank_filled += place_country_pins(rows, pins, mappings.get("border_sides"))
+    if blank_city_resolver is not None:
+        place_area_points(rows)
+    accidental = mappings.get("accidental") or {}
+    for row in rows:
+        if row.get("checkin_id") in accidental:
+            row["accidental"] = "1"
 
     # A whole-country check-in ("Russia" from a train, "Hungary" at the line)
     # inherits the city you were in a moment ago — often across the border, so
@@ -788,7 +796,8 @@ _NOT_A_PLACE = _COUNTRY_LEVEL | {"Region", "States and Municipalities", "Plane",
 
 def place_country_pins(rows: list[dict], pins: list[int], border_sides: dict[str, dict] | None = None) -> int:
     """Give each whole-country check-in (`pins`: indexes of the rows Foursquare has no
-    city for) the place it was made at; its coordinates are only the country's centre.
+    city for) the place it was made at: its city AND its point (the venue's own
+    coordinates are only the country's centre).
 
       1. made within NEIGHBOUR_MAX_GAP_S of entering the country: the point of entry,
          i.e. the first check-in on this side (border post, airport);
@@ -822,13 +831,14 @@ def place_country_pins(rows: list[dict], pins: list[int], border_sides: dict[str
             if o.get("city"):
                 prev = prev or o
                 first = o
-        city = None
+        city, src = None, None
         if first is not None and prev is not None:
-            city = (first if left is not None else prev)["city"]
+            src = first if left is not None else prev
+            city = src["city"]
         elif left is not None:
             side = (border_sides.get((left.get("venue_id") or "").strip())
                     or border_sides.get(f"{left.get('city')}|{left.get('country')}") or {})
-            city = side.get(country)
+            city, src = side.get(country), left     # the post itself: the line is right there
         if not city:
             for j in range(k + 1, len(order)):
                 o = rows[order[j]]
@@ -839,11 +849,61 @@ def place_country_pins(rows: list[dict], pins: list[int], border_sides: dict[str
                 if o.get("country") != country:
                     break
                 if o.get("city"):
-                    city = o["city"]
+                    city, src = o["city"], o
                     break
+        if city and src is not None:
+            _take_point(r, src)
         r["city"] = city or ""
         r["city_inferred"] = "1" if city else "0"
         n += bool(city)
+    return n
+
+
+# Whole countries and regions: the venue's point is the middle of the area.
+AREA_CATEGORIES = _COUNTRY_LEVEL | {"County", "States and Municipalities"}
+
+
+def _take_point(r: dict, src: dict) -> None:
+    if src.get("lat") and src.get("lng") and "[geo_pinned]" not in (r.get("shout") or ""):
+        r["lat"], r["lng"] = src["lat"], src["lng"]
+        r["point_placed"] = "1"
+
+
+def place_area_points(rows: list[dict]) -> int:
+    """Move every whole-country / region check-in to where you were: the point of the
+    real check-in nearest in time (NEIGHBOUR_MAX_GAP_S), in the same city if there is
+    one, else in the same country, else any. Rows place_country_pins has placed and
+    [geo_pinned] ones keep their point; one with nobody around gets `no_point` and is
+    left out of the kilometres. Returns the number of rows moved."""
+    order = sorted((i for i in range(len(rows))
+                    if (c := (rows[i].get("category") or "").strip()) in AREA_CATEGORIES
+                    or c not in _NOT_A_PLACE), key=lambda i: _ts(rows[i]))
+    n = 0
+    for k, i in enumerate(order):
+        r = rows[i]
+        if ((r.get("category") or "").strip() not in AREA_CATEGORIES or r.get("point_placed")
+                or "[geo_pinned]" in (r.get("shout") or "")):
+            continue
+        best, src = None, None
+        for step in (-1, 1):
+            j = k + step
+            while 0 <= j < len(order):
+                o = rows[order[j]]
+                gap = abs(_ts(o) - _ts(r))
+                if gap > NEIGHBOUR_MAX_GAP_S:
+                    break
+                j += step
+                if (o.get("category") or "").strip() in AREA_CATEGORIES or not o.get("lat"):
+                    continue
+                same = o.get("country") == r.get("country")
+                rank = (0 if same and o.get("city") == r.get("city") else 1 if same else 2, gap)
+                if best is None or rank < best:
+                    best, src = rank, o
+        if src is None:
+            r["no_point"] = "1"
+        else:
+            _take_point(r, src)
+            n += 1
     return n
 
 

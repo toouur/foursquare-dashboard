@@ -557,6 +557,20 @@ def pinned_point_updates(venue_fixes: dict, sql_val) -> list[str]:
     return out
 
 
+def area_point_updates(all_rows: list, d1_points: dict, sql_val) -> list[str]:
+    """UPDATEs for whole-country / region check-ins whose stored point is not the one
+    transform.place_area_points gives them now (D1 rows are append-only otherwise)."""
+    out = []
+    for row in all_rows:
+        cid, lat, lng = row[0], row[9], row[10]
+        if cid not in d1_points or lat is None or lng is None or row[12] not in _transform.AREA_CATEGORIES:
+            continue
+        la, lo = d1_points[cid]
+        if la is None or lo is None or abs(la - lat) > 1e-6 or abs(lo - lng) > 1e-6:
+            out.append(f"UPDATE checkins SET lat={lat},lng={lng} WHERE id={sql_val(cid)}")
+    return out
+
+
 def _sibling_backfill_venue_ids(csv_path: str | None) -> set:
     """venue_ids of the backfill.csv next to --csv (empty when there is none)."""
     if not csv_path:
@@ -751,19 +765,24 @@ def main() -> None:
         # rewrote ~7.9k unchanged rows on every run. Now: one keyset-paged read of
         # the table (~72k rows read) and writes only for the real drift.
         d1_vals: dict = {}
+        d1_points: dict = {}
         _last = ""
         while True:
             page = d1.query(
-                "SELECT id, city, country, city_inferred FROM checkins WHERE id > ? "
+                "SELECT id, city, country, city_inferred, lat, lng FROM checkins WHERE id > ? "
                 "ORDER BY id LIMIT 10000", [_last]) or []
             for _r in page:
                 d1_vals[_r["id"]] = (_r.get("city"), _r.get("country"), _int(_r.get("city_inferred"), 0))
+                d1_points[_r["id"]] = (_float(_r.get("lat")), _float(_r.get("lng")))
             if len(page) < 10000:
                 break
             _last = page[-1]["id"]
         print(f"  fix-city-country: {len(d1_vals)} D1 rows read", flush=True)
         stmts = city_country_updates(all_checkin_rows, d1_vals, d1._sql_val)
         print(f"  fix-city-country: {len(stmts)} rows to UPDATE", flush=True)
+        _areas = area_point_updates(all_checkin_rows, d1_points, d1._sql_val)
+        print(f"  fix-city-country: {len(_areas)} country/region points to UPDATE", flush=True)
+        stmts += _areas
         if _cfg:
             points = pinned_point_updates(_transform.load_mappings(_cfg).get("venue_fixes", {}), d1._sql_val)
             print(f"  fix-city-country: {len(points) // 2} venues with a pinned point", flush=True)

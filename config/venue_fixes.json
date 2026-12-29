@@ -164,11 +164,6 @@
     "country": "Kazakhstan",
     "_note": "city review 2026-11-13: the city venue itself, was inferred as Astana"
   },
-  "556197a7498e9707b8b3c236": {
-    "city": "Strehla",
-    "country": "Germany",
-    "_note": "city review 2026-11-13: monument at 51.352,13.229 (Strehla, Saxony), Foursquare said Wismar"
-  },
   "4da9f2b4fa8cc7649728597c": {
     "city": "San Luis",
     "country": "Argentina",
@@ -629,11 +624,6 @@
     "city": "Kudukli",
     "country": "Uzbekistan",
     "_note": "Kudukli Station UZ/TJ Border Crossing"
-  },
-  "559a0657498e20cc6c4fc19f": {
-    "city": "Medininkai",
-    "country": "Lithuania",
-    "_note": "BLR E28/M7 Ошмяны"
   },
   "51c5ac79498e5b5213fbb1c2": {
     "city": "Brest",
@@ -1587,5 +1577,77 @@
   "5f429fea04c84a2769ea31eb": {"lat": 53.869269, "lng": 27.630518, "_note": "Филатова 16: exact point, the API blurs private homes (2026-12-28)"},
   "616adb124812cb6eaa079513": {"lat": 53.883434, "lng": 27.59381, "_note": "Партизанский Просп., 23: exact point, the API blurs private homes (2026-12-28)"},
   "6515d24acf390770387071ce": {"lat": 53.956046, "lng": 27.675103, "_note": "Лопатина, 19: exact point, the API blurs private homes (2026-12-28)"},
-  "676cab535f267474b49e570e": {"lat": 52.199727, "lng": 20.881995, "_note": "Karola Taylora, 2A: exact point, the API blurs private homes (2026-12-28)"}
+  "676cab535f267474b49e570e": {"lat": 52.199727, "lng": 20.881995, "_note": "Karola Taylora, 2A: exact point, the API blurs private homes (2026-12-28)"},
+  "556197a7498e9707b8b3c236": {
+    "city": "Wismar",
+    "country": "Germany",
+    "lat": 53.8952,
+    "lng": 11.4605,
+    "_note": "Gewölbe, Runde Grube 4 (Foursquare pins it in Strehla)"
+  },
+  "53f4a176498e9ed79426d776": {
+    "city": "Sliema",
+    "country": "Malta",
+    "_note": "Tigne Seafront"
+  },
+  "5184b9aa498e265698f77c52": {
+    "city": "Dushanbe",
+    "country": "Tajikistan",
+    "_note": "Зеравшан: the point is in the Sino district of Dushanbe"
+  },
+  "5a8778c4340a583102ac67cb": {
+    "city": "Port Said",
+    "country": "Egypt",
+    "_note": "Suez Canal ferry, between two Port Said check-ins"
+  },
+  "4be2962cb02ec9b6c7314dc0": {
+    "city": "Ismailia",
+    "country": "Egypt",
+    "_note": "Suez Canal, seen from Ismailia"
+  },
+  "5199266d498e0d5ae1e2dafd": {
+    "city": "Peterhof",
+    "country": "Russia",
+    "lat": 59.8868,
+    "lng": 29.919,
+    "_note": "Набережная Финского залива, between the Peterhof fountains (pinned 13 km away)"
+  },
+  "4c9f3b33542b224b946bfb9f": {
+    "city": "Morskoye",
+    "country": "Russia",
+    "_note": "Высота Эфа, the dune by Morskoye"
+  },
+  "5219b93611d26f2136875a0b": {
+    "city": "Uzury",
+    "country": "Russia",
+    "lat": 53.401,
+    "lng": 107.79,
+    "_note": "Cliff between the capes Shunte-Levy and Khoboy (pinned 37 km away)"
+  },
+  "520f8df211d2d4c4c6051c03": {
+    "city": "Mstsislaw",
+    "country": "Belarus",
+    "lat": 54.025,
+    "lng": 31.736,
+    "_note": "река Вихра in Mstsislaw (pinned 38 km away in Russia)"
+  },
+  "56eea25b498e4c8e2f36c48d": {
+    "city": "Studyonaya Guta",
+    "country": "Belarus",
+    "lat": 52.1511,
+    "lng": 31.0027,
+    "_note": "Трасса Гомель - Чернигов by the camp near Studyonaya Guta (pinned across the border)"
+  },
+  "53eda705498eb2fa0d142920": {
+    "city": "Khuzhir",
+    "country": "Russia",
+    "_note": "Сарайский пляж, 1 km from Khuzhir"
+  },
+  "4e35a868b61cddd1cd3ff203": {
+    "city": "Tallinn",
+    "country": "Estonia",
+    "lat": 59.4358,
+    "lng": 24.757,
+    "_note": "Tallink: a merged ship venue pinned near Stockholm; the check-in is in Tallinn"
+  }
 }

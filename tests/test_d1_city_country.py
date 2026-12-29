@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from sync_to_d1 import city_country_updates, pinned_point_updates
+from sync_to_d1 import area_point_updates, city_country_updates, pinned_point_updates
 
 
 def row(cid, city, country, inferred=0):
@@ -48,3 +48,11 @@ def test_a_pinned_point_updates_checkins_and_venues_and_skips_rows_already_there
     assert sum(db.execute(q).rowcount for q in out) == 0      # the second run writes nothing
     assert db.execute("SELECT id, lat, lng FROM checkins ORDER BY id").fetchall() == [
         ("a", 53.5, 27.25), ("b", 53.5, 27.25), ("c", 1.0, 2.0)]
+
+
+def test_country_points_move_in_d1_and_other_rows_are_left_alone():
+    def r(cid, lat, lng, cat):
+        return [cid, 1, "v", "n", "", "", "", "", "", lat, lng, "", cat]
+    rows = [r("a", 54.5, 25.7, "Country"), r("b", 54.5, 25.7, "Country"), r("c", 1.0, 1.0, "Park"), r("new", 1, 1, "State")]
+    d1 = {"a": (53.7, 27.9), "b": (54.5, 25.7), "c": (2.0, 2.0)}
+    assert area_point_updates(rows, d1, lit) == ["UPDATE checkins SET lat=54.5,lng=25.7 WHERE id='a'"]

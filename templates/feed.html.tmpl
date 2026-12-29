@@ -422,6 +422,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+const ACCIDENTAL=new Set({{ACCIDENTAL_JSON}});   // checked in by mistake (config/accidental_checkins.json)
 const CITY_PAGES={{CITY_PAGES_JSON}};   // {city: slug} for cities with a city-<slug>.html page
 
 // [ts, date, time, venue, city, country, cat, vid, lat, lng]
@@ -783,7 +784,7 @@ function renderVis(){
 
         const ci0=DATA[i-1],ci1=DATA[i];
 
-        const dist=(ci0&&ci1)?haversine(ci0[8],ci0[9],ci1[8],ci1[9]):null;
+        const dist=(ci0&&ci1&&!ACCIDENTAL.has(ci0[10])&&!ACCIDENTAL.has(ci1[10]))?haversine(ci0[8],ci0[9],ci1[8],ci1[9]):null;
 
         const distStr=dist?` · ↔ ${dist}`:'';
 
@@ -898,7 +899,7 @@ function mkCard(i){
 
   return `<div class="fcard${isActive?' active':''}" id="fc${i}" onclick="onCardClick(${i})" onmouseenter="onCardHover(${i})" style="top:${pos[i]}px;height:${CARD_H}px;">
 
-    <div class="fc-venue-row"><div class="fc-venue">${vn}</div>${STOP[i]?`<span class="fc-stop" title="stop ${STOP[i]} of ${(DAYS[date]||{}).n||STOP[i]} that day">${STOP[i]}</span>`:''}${refurb?`<div class="fc-refurb-stack"><div class="fc-refurb" title="Reconstructed from travel history — not a live app check-in">↺ reconstructed</div>${!vid?`<div class="fc-no-fsq" title="No Foursquare venue data — location from diary only">✕ no fsq data</div>`:''}</div>`:ico}</div>
+    <div class="fc-venue-row"><div class="fc-venue">${vn}</div>${STOP[i]?`<span class="fc-stop" title="stop ${STOP[i]} of ${(DAYS[date]||{}).n||STOP[i]} that day">${STOP[i]}</span>`:''}${refurb?`<div class="fc-refurb-stack"><div class="fc-refurb" title="Reconstructed from travel history — not a live app check-in">↺ reconstructed</div>${!vid?`<div class="fc-no-fsq" title="No Foursquare venue data — location from diary only">✕ no fsq data</div>`:''}</div>`:ACCIDENTAL.has(cid)?`<div class="fc-refurb" title="Checked in by mistake — not counted in the kilometres">✳ accidental check-in</div>`:ico}</div>
 
     <div class="fc-cat">${esc(cat)}</div>
 

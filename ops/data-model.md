@@ -360,8 +360,23 @@ so it is never placed by them (`transform.place_country_pins`, user rule 2026-12
 3. later than that → the city you were in (previous check-in in the country, else the next).
 
 It applies to every such check-in Foursquare gives no city for, on both sites. A ts key in
-`city_fixes.json` still wins — keep those for real exceptions only. City maps skip the
-country's centre point.
+`city_fixes.json` still wins — keep those for real exceptions only.
+
+The check-in's POINT moves together with the city (user rule 2026-12-29): to the check-in the
+city came from, or to the post you left in case 2. `transform.place_area_points` does the same
+for regions (`State`, `County`, `States and Municipalities`): the real check-in nearest in time
+within 6 h. `[geo_pinned]` rows keep their own point. Nobody around → `no_point`. "Fix
+city/country in D1" carries the moved points (`sync_to_d1.area_point_updates`).
+
+### Kilometres (`metrics/distance.py`)
+
+Total, per-year and per-trip km are measured between `km_rows(rows)`: every check-in except
+accidental ones, `no_point` ones, and impossible jumps (a sea, a lake or a mis-pinned venue more
+than 20 km from both neighbours, there and back above 250 km/h within 3 h). Only the km skip them.
+
+**Accidental check-ins** (`config/accidental_checkins.json`, `checkin_id` → note, per site):
+checked in without being there. They stay in every list, count, city and map, carry the mark
+"✳ accidental check-in" (feed, trips, venue page), and only the km skip them.
 
 It ("Russia" from the Minsk–Moscow train) never carries a city of
 another country (`transform.drop_foreign_city_on_country_rows`): the city goes blank, the

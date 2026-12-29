@@ -14,6 +14,7 @@ from transform import build_categorize_fn, group_category, straddle_sides
 
 from .anniversaries import anniversaries
 from .companions import collect_companions
+from .distance import km_rows
 from .milestones import _f as _num
 from .milestones import _Localiser
 from .pulse import pulse
@@ -711,12 +712,12 @@ def process(
         a = _math.sin(dphi / 2) ** 2 + _math.cos(phi1) * _math.cos(phi2) * _math.sin(dlam / 2) ** 2
         return R * 2 * _math.asin(_math.sqrt(a))
 
+    _km_rows = km_rows(rows)       # without accidental check-ins and impossible jumps
+    _km_keys = {(int(r["date"]), (r.get("venue_id") or "").strip()) for r in _km_rows}
     _coord_rows: list[tuple[int, float, float]] = []
-    for r in sorted(rows, key=lambda r: int(r.get("date", "0") or "0")):
+    for r in _km_rows:
         try:
             lat_f, lng_f = float(r["lat"]), float(r["lng"])
-            if lat_f == 0.0 and lng_f == 0.0:
-                continue
             yr = _lt(r).year
             _coord_rows.append((yr, lat_f, lng_f))
         except (ValueError, KeyError, TypeError, OSError):
@@ -889,7 +890,8 @@ def process(
     _trip_insights = trip_insights(trips, rows, home_city, home_history, city_primary_country)
 
     def _trip_km(t: dict) -> int:
-        cks = sorted(t["checkins"], key=lambda c: c.get("date", 0))
+        cks = sorted((c for c in t["checkins"] if (c.get("ts"), c.get("venue_id") or "") in _km_keys),
+                     key=lambda c: c.get("ts") or 0)
         dist = 0.0
         for i in range(1, len(cks)):
             try:

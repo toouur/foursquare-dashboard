@@ -90,7 +90,8 @@ def compute_venues(rows: list[dict], photos_by_checkin: dict | None = None,
             recent.append([ld.strftime("%Y-%m-%d %H:%M"),  # type: ignore[attr-defined]
                            clean_shout(r.get("shout"), people), people, list(pics),
                            1 if (r.get("source_app") or "") == REFURB else 0,
-                           _likes(likes_by_checkin.get(r.get("checkin_id") or ""))])
+                           _likes(likes_by_checkin.get(r.get("checkin_id") or "")),
+                           1 if r.get("accidental") else 0])
         recent.reverse()
         out[vid] = {
             "name": last.get("venue") or "",
@@ -111,7 +112,7 @@ def compute_venues(rows: list[dict], photos_by_checkin: dict | None = None,
     return out
 
 
-VISIT_FIELDS = ["local", "shout", "with", "photos", "rf", "likes"]
+VISIT_FIELDS = ["local", "shout", "with", "photos", "rf", "likes", "acc"]
 
 
 def _likes(v: dict | None):

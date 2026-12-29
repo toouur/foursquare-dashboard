@@ -147,7 +147,7 @@ _TRIPS_STATS_KEYS = (
 # Check-in fields shipped in the trip shards, positionally. `datetime` is dropped
 # (the page never reads it); `refurbished` is stored as 1/0.
 _TRIP_CK_FIELDS = ('ts', 'date', 'time', 'venue', 'venue_id', 'city', 'country',
-                   'category', 'lat', 'lng', 'checkin_id', 'refurbished', 'photos', 'm', 'elev')
+                   'category', 'lat', 'lng', 'checkin_id', 'refurbished', 'photos', 'm', 'elev', 'accidental')
 _TRIP_SHARD = 10
 
 SITE_URL = "https://4sq.pages.dev/"
@@ -1585,6 +1585,7 @@ if __name__ == "__main__":
     _post_subs = {
         "{{CTRY_CODE_JSON}}": _ctry_flags_json,
         "{{CAT_ICON_JSON}}":  _cat_icons_json,
+        "{{ACCIDENTAL_JSON}}": json.dumps(sorted(mappings.get("accidental") or {})),
     }
     for _out_file in _gen_outputs:
         try:
