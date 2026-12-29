@@ -49,7 +49,8 @@ def test_js_shard_matches_python(tmp_path):
     node = _node()
     if not node:
         pytest.skip("node not installed — cannot run the JS side")
-    src = gen_venue_page.PAGE_TEMPLATE.format(site="", ver_json='""', pix_json='""', top_json="[]")
+    src = gen_venue_page.PAGE_TEMPLATE.format(site="", ver_json='""', pix_json='""', top_json="[]",
+                                              light_css="", light_boot="")
     start = src.index("function venueShard")
     end = src.index("\n}\n", start) + 2
     harness = tmp_path / "h.js"
