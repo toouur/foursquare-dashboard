@@ -6,7 +6,7 @@
   1. Normalise it into a clean list of flight records with IATA codes,
      parsed durations, and km estimates.
   2. Match each flight to the user's "Plane" / "Airport" check-ins by
-     date proximity, returning a checkin_id → flight info map.
+     airport and time, returning a checkin_id → flight info map.
   3. Compute aggregate stats: total flights, hours, km, top airlines,
      top aircraft, top routes, flights per year.
 
@@ -33,7 +33,7 @@ import csv
 import math
 import re
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -211,65 +211,61 @@ def build_iata_coords(checkin_rows: list[dict], flights: list[dict]) -> dict[str
     return out
 
 
+MATCH_KM = 40.0      # a check-in this near an airport is at it
+MATCH_HOURS = 12     # and belongs to a flight that left or landed within this time
+
+
+def _clock(date: str, hms: str) -> datetime | None:
+    try:
+        return datetime.strptime(f"{date} {hms}", "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+
+
 def match_to_checkins(flights: list[dict],
                       checkin_rows: list[dict],
                       iata_coords: dict[str, tuple[float, float, str]]
                       ) -> dict[str, dict]:
-    """Return {checkin_id: {flight_info}}.
+    """Return {checkin_id: {flight_info}} for the "Plane" / airport check-ins.
 
-    Matching rules (in priority order):
-      1. Plane / Airport check-ins on the SAME calendar date as a flight
-         get linked to that flight.
-      2. Multiple eligible check-ins per flight → all link to the same
-         flight record (so departure + gate + plane all show the same).
-      3. A given check-in only links to ONE flight (the nearest in time).
-    """
+    A check-in gets the flight that left from or landed at the airport it stands at,
+    nearest in local time (the diary's times are local too) and within MATCH_HOURS. So a
+    gate shows the flight about to board, not the one that brought you there, and the
+    airport you landed at shows the flight that landed."""
+    from metrics.localtime import row_local      # metrics imports this module
+
     AIRPORT_CATS = {
         "Airport", "International Airport", "Airport Terminal",
         "Airport Gate", "Plane", "Travel Lounge", "Airport Lounge",
     }
 
-    # Bucket flights by date for O(1) lookup
-    flights_by_date: dict[str, list[dict]] = defaultdict(list)
+    ends: list[tuple[datetime, tuple[float, float, str], dict]] = []
     for f in flights:
-        flights_by_date[f["date"]].append(f)
+        dep = _clock(f["date"], f["dep_time"])
+        arr = _clock(f["date"], f["arr_time"] or f["dep_time"])
+        if dep is None or arr is None:
+            continue
+        if arr < dep - timedelta(hours=3):       # past midnight; a little earlier is a flight west
+            arr += timedelta(days=1)
+        ends += [(t, iata_coords[code], f) for t, code in ((dep, f["from_iata"]), (arr, f["to_iata"]))
+                 if code in iata_coords]
 
     matched: dict[str, dict] = {}
     for r in checkin_rows:
-        cat = (r.get("category") or "").strip()
-        if cat not in AIRPORT_CATS:
+        if (r.get("category") or "").strip() not in AIRPORT_CATS:
             continue
         cid = (r.get("checkin_id") or "").strip()
+        try:
+            lat, lng = float(r["lat"]), float(r["lng"])
+            at = row_local(r).replace(tzinfo=None)
+        except (KeyError, TypeError, ValueError):
+            continue
         if not cid:
             continue
-        try:
-            ts = int(r.get("date") or 0)
-        except ValueError:
-            continue
-        if not ts:
-            continue
-        d_utc = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
-        # Also probe ±1 day for late-night arrivals straddling UTC midnight
-        candidates: list[dict] = []
-        for probe in (d_utc,
-                      (datetime.fromtimestamp(ts - 86400, tz=timezone.utc).strftime("%Y-%m-%d")),
-                      (datetime.fromtimestamp(ts + 86400, tz=timezone.utc).strftime("%Y-%m-%d"))):
-            candidates.extend(flights_by_date.get(probe, []))
-        if not candidates:
-            continue
-        # Pick closest in time to the dep_time
-        best = None
-        best_delta = 99999
-        for f in candidates:
-            try:
-                dt_str = f["date"] + " " + (f["dep_time"] or "00:00:00")
-                dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
-                delta = abs((dt.timestamp() - ts)) / 3600  # hours
-            except Exception:
-                delta = 24
-            if delta < best_delta:
-                best_delta = delta
-                best = f
+        best, best_delta = None, timedelta(hours=MATCH_HOURS)
+        for t, (a_lat, a_lng, _name), f in ends:
+            if abs(t - at) <= best_delta and _haversine_km(lat, lng, a_lat, a_lng) < MATCH_KM:
+                best, best_delta = f, abs(t - at)
         if not best:
             continue
         # Build the flight info payload for display

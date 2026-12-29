@@ -1168,7 +1168,10 @@ def main() -> None:
         # read), which is enough to upsert them and to spot a rename, but NOT
         # enough to judge orphans or missing-from-D1 (see below).
         meta_ids = set(venue_meta.keys())
-        if census:
+        # A city/country repair reads the whole table too: search shows venues.city,
+        # and would keep the old town until the next day's census.
+        all_venues = census or args.fix_city_country
+        if all_venues:
             existing_venues = d1.query("SELECT id, name, category, city, country FROM venues")
         else:
             existing_venues = []
@@ -1193,11 +1196,11 @@ def main() -> None:
         # mapped away: the feed was right and the search facet was not.
         # The census already SELECTs the indexed columns for exactly this
         # comparison — it just stopped at setting the FTS flag. Drive the upsert
-        # from it too. Census-only (the incremental probe sees just the touched
+        # from it too. Full scans only (the incremental probe sees just the touched
         # ids, so every untouched venue would read as drifted) and limited to rows
         # that genuinely differ, so the write cost is the size of the drift.
         drifted: set = set()
-        if census:
+        if all_venues:
             for vid, m in venue_meta.items():
                 prev = existing_venue_meta.get(vid)
                 if prev is not None and prev != (m["name"] or None, m["category"] or None,
@@ -1206,7 +1209,7 @@ def main() -> None:
         # Upsert new-checkin venues plus any CSV venue missing from D1. That second
         # arm needs the FULL D1 id set, so it only runs on a census: with a partial
         # set every untouched venue would read as missing and be re-upserted.
-        to_upsert = (new_venue_ids | (meta_ids - existing_venue_ids) | drifted) if census else set(new_venue_ids)
+        to_upsert = (new_venue_ids | (meta_ids - existing_venue_ids) | drifted) if census else new_venue_ids | drifted
         venue_count_after = (len(meta_ids) if census
                              else int(_cached_counts["venues"])
                              + len(new_venue_ids - existing_venue_ids))

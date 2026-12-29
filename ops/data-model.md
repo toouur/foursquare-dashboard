@@ -79,6 +79,8 @@ reads those marks: transport modes and CO₂ (count and km from the diary itself
 feed icons, the ✈️ in trip names, land borders. Speed and airport categories never make one.
 A stretch from a "Plane" check-in counts only where the diary is silent: after its last flight
 (weekly fetch) or with no diary at all (swarm-journal). Checked by `check_consistency` "flights".
+The flight shown ON an airport check-in is `flights.match_to_checkins`: it left from or landed at
+that very airport (40 km), nearest in local time, within 12 h; so a gate shows the flight that boards.
 
 ## City normalization pipeline (priority order)
 
@@ -88,7 +90,7 @@ A stretch from a "Plane" check-in counts only where the diary is silent: after i
    "Home (private)" venue to the centre of an S2 level-13 cell (~1 km square,
    `location.isFuzzed`), for the owner too, though the Swarm app shows the real spot.
    On 2026-12-28 all such venues with a house number got their building's point from
-   OpenStreetMap; a new private home needs its own entry. `--fix-city-country` carries
+   OpenStreetMap; a new private home needs its own entry. `--fix-city-country` (it also refreshes the `venues` table that search reads) carries
    the points to D1.
 1. `country_fixes.json` — per-ts country override.
 2. `city_fixes.json` — per-ts city override.
