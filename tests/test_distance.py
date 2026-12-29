@@ -66,3 +66,13 @@ def test_every_page_reads_the_accidental_mark():
         assert "✳ accidental check-in" in (ROOT / f).read_text(encoding="utf-8"), f
     build = (ROOT / "scripts/build.py").read_text(encoding="utf-8")
     assert "{{ACCIDENTAL_JSON}}" in build and re.search(r"_TRIP_CK_FIELDS = \([^)]*'accidental'\)", build)
+
+
+def test_the_feed_counts_a_day_by_the_same_rule():
+    """kmSkip in feed.html mirrors km_rows: same limits, same accidental list."""
+    from metrics import distance as d
+    src = (ROOT / "templates/feed.html.tmpl").read_text(encoding="utf-8")
+    body = src[src.index("function kmSkip("):src.index("function buildDays(")]
+    assert "ACCIDENTAL.has(p[10])" in body
+    for want in (f"d1<={d.JUMP_KM:g}||d2<={d.JUMP_KM:g}", f"h<{d.JUMP_HOURS:g}", f">{d.DETOUR_KM:g}&&", f">{d.JUMP_KMH:g};"):
+        assert want in body, want

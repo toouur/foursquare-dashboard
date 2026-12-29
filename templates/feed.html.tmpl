@@ -705,6 +705,16 @@ const AVG_ITEM_H=ITEM_STEP+6; // ~132px average, used for unloaded region estima
 // check-in's stop number (1 = the day's first) — over what is loaded, so a day cut
 // by the loaded window counts only its loaded part
 let DAYS={}, STOP=[];
+// Same rule as metrics/distance.py: the km skip accidental check-ins and impossible
+// jumps (a lake, a sea, a mis-pinned venue: there and back too fast between a and b)
+function kmSkip(a,p,b){
+  if(ACCIDENTAL.has(p[10])) return true;
+  if(!a||!b||!b[8]||!b[9]) return false;
+  const d1=havNum(a[8],a[9],p[8],p[9])||0, d2=havNum(p[8],p[9],b[8],b[9])||0;
+  if(d1<=20||d2<=20) return false;
+  const h=Math.max((b[0]-a[0])/3600,0.05);
+  return h<3&&d1+d2-(havNum(a[8],a[9],b[8],b[9])||0)>25&&(d1+d2)/h>250;
+}
 function buildDays(data){
   DAYS={}; STOP=new Array(data.length);
   for(let i=data.length-1;i>=0;i--){
@@ -712,8 +722,11 @@ function buildDays(data){
     if(!o){o=DAYS[d]={n:0,km:0,pts:[],last:null};}
     o.n++; STOP[i]=o.n;
     if(data[i][8]&&data[i][9]){
-      if(o.last){const k=havNum(o.last[0],o.last[1],data[i][8],data[i][9]);if(k)o.km+=k;}
-      o.last=[data[i][8],data[i][9]]; o.pts.push([data[i][8],data[i][9],i]);
+      if(!kmSkip(o.last,data[i],data[i-1])){
+        if(o.last){const k=havNum(o.last[8],o.last[9],data[i][8],data[i][9]);if(k)o.km+=k;}
+        o.last=data[i];
+      }
+      o.pts.push([data[i][8],data[i][9],i]);
     }
   }
 }
