@@ -71,39 +71,39 @@ header .sub{margin-top:8px;font-family:'DM Mono',monospace;font-size:0.72rem;let
 .card-title{font-family:'DM Mono',monospace;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.2em;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .card-title em{color:var(--muted);font-style:normal;text-transform:none;letter-spacing:.02em;font-size:1.12em;}
 /* ── TEMPERATURE HUNTER ── */
-.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
-.th-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.th-k{font-family:'DM Mono',monospace;font-size:0.58rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);}
-.th-v{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;line-height:1;}
-.th-v small{font-size:0.95rem;opacity:.6;font-weight:400;margin-left:2px;}
-.th-bar i{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--bg);opacity:.9;}
-.th-scale{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:0.54rem;color:var(--muted);margin-top:2px;}
-.th-peak .th-v{color:#b9a7ff;}
-.th-peak .th-bar span{background:linear-gradient(90deg,#7fd1a3,#b9a7ff,#e8e2ff);}
-.th-peak .th-b.on{background:rgba(185,167,255,.12);border-color:rgba(185,167,255,.45);}
-.th-cont{display:grid;grid-template-columns:96px 1fr auto;gap:4px 10px;align-items:center;font-size:0.74rem;padding:6px 0;border-bottom:1px solid var(--border);}
-.th-cont:last-child{border-bottom:0;}
-.th-cont .c{font-family:'DM Mono',monospace;font-size:0.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
-.th-cont .bar{height:6px;border-radius:4px;background:var(--card2);overflow:hidden;}
-.th-cont .bar span{display:block;height:100%;background:linear-gradient(90deg,#7fd1a3,#b9a7ff);}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.th-p{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:18px 20px;min-width:0;}
+.th-heat{--c:var(--heat);--g:linear-gradient(90deg,#e8b86d,#f08a4b,#e0453a);}
+.th-cold{--c:var(--cold);--g:linear-gradient(90deg,#9fe3dc,#6db6ff,#3d6fe0);}
+.th-peak{--c:var(--peak);--g:linear-gradient(90deg,#7fd1a3,#b9a7ff);}
+.th-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;}
+.th-k{font-size:.84rem;font-weight:600;color:var(--text);}
+.th-left{font-size:.76rem;color:var(--text2);}
+.th-v{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;line-height:1;color:var(--c);margin-top:12px;}
+.th-v small{font-size:1.1rem;opacity:.75;font-weight:400;margin-left:3px;}
+.th-sub{font-size:.82rem;color:var(--text2);margin-top:6px;line-height:1.45;}
+/* the badges stand on the scale itself: a filled dot = reached */
+.th-track{position:relative;height:8px;border-radius:4px;background:var(--border);margin:24px 14px 32px;}
+.th-track>span{display:block;height:100%;border-radius:4px;background:var(--g);}
+.th-m{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--card2);border:2px solid var(--muted);}
+.th-m.on{background:var(--c);border-color:var(--card2);box-shadow:0 0 0 2px var(--c);}
+.th-m em,.th-z{position:absolute;top:17px;font-style:normal;font-size:.72rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--text2);white-space:nowrap;}
+.th-m em{left:50%;transform:translateX(-50%);}
+.th-m.on em{color:var(--c);font-weight:600;}
+.th-z{left:-14px;top:16px;}.th-z.r{left:auto;right:-14px;}
+.th-streak{font-size:.8rem;color:var(--text2);line-height:1.5;border-top:1px solid var(--border);padding-top:12px;}
+.th-streak b{color:var(--text);}
+.th-cont{display:grid;grid-template-columns:104px 1fr 62px;gap:4px 12px;align-items:center;font-size:.82rem;padding:8px 0;border-bottom:1px solid var(--border);}
+.th-cont:first-child{padding-top:0;}.th-cont:last-child{border-bottom:0;padding-bottom:0;}
+.th-cont .c{color:var(--text);}
+.th-cont .bar{height:7px;border-radius:4px;background:var(--border);overflow:hidden;}
+.th-cont .bar span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7fd1a3,#b9a7ff);}
 .th-cont .bar.low span{background:linear-gradient(90deg,#6db6ff,#3d6fe0);}
-.th-cont .m{font-family:'DM Mono',monospace;font-size:0.64rem;color:var(--text);white-space:nowrap;text-align:right;}
-.th-cont .p{grid-column:2/4;font-size:0.66rem;color:var(--text2);margin-top:-2px;}
-.th-note{font-size:0.68rem;color:var(--muted);margin-top:10px;}
-.th-heat .th-v{color:#f08a4b;}.th-cold .th-v{color:#6db6ff;}
-.th-sub{font-size:0.74rem;color:var(--text2);margin-top:4px;}
-.th-bar{height:10px;border-radius:6px;background:var(--card2);border:1px solid var(--border);margin:12px 0 6px;overflow:hidden;position:relative;}
-.th-bar span{display:block;height:100%;border-radius:6px;}
-.th-heat .th-bar span{background:linear-gradient(90deg,#e8b86d,#f08a4b,#e0453a);}
-.th-cold .th-bar span{background:linear-gradient(90deg,#9fe3dc,#6db6ff,#3d6fe0);}
-.th-left{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);}
-.th-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
-.th-b{font-family:'DM Mono',monospace;font-size:0.64rem;padding:4px 9px;border-radius:999px;border:1px dashed var(--border);color:var(--muted);}
-.th-b.on{border-style:solid;color:var(--text);}
-.th-heat .th-b.on{background:rgba(240,138,75,.12);border-color:rgba(240,138,75,.45);}
-.th-cold .th-b.on{background:rgba(109,182,255,.12);border-color:rgba(109,182,255,.45);}
-.th-streak{font-size:0.72rem;color:var(--text2);margin-top:10px;}
-@media(max-width:700px){.th-grid{grid-template-columns:1fr;}.th-v{font-size:1.6rem;}}
+.th-cont .m{color:var(--text);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;}
+.th-cont .p{grid-column:2/4;font-size:.76rem;color:var(--text2);}
+body.light .th-track,body.light .th-cont .bar{background:#cdc7bc;}
+.th-note{font-size:.78rem;color:var(--text2);line-height:1.5;border-top:1px solid var(--border);padding-top:12px;}
+@media(max-width:700px){.th-grid{grid-template-columns:1fr;}.th-p{padding:16px;}.th-v{font-size:2.3rem;}.th-m em,.th-z{font-size:.62rem;}}
 
 .section-insight{display:block;font-family:'DM Sans',sans-serif;font-size:0.82rem;color:var(--muted);font-style:italic;margin-top:-10px;margin-bottom:14px;line-height:1.5;}
 
@@ -220,34 +220,52 @@ a.ci-count:hover{color:var(--gold);text-decoration:none;}
 
 /* ── RECAP: the year in one card, 20 Dec – 15 Jan (or ?recap=1) ── */
 #s-recap{background:linear-gradient(135deg,rgba(246,211,139,.10),rgba(255,111,174,.06) 60%,transparent),var(--card);}
-.rc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px 22px;margin:4px 0 18px;}
-.rc-kpis b{display:block;font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold);line-height:1;}
-.rc-kpis span{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-.rc-kpis small{display:block;font-family:'DM Mono',monospace;font-size:.62rem;margin-top:4px;}
-.rc-kpis .up{color:#5fd39a;}.rc-kpis .dn{color:#ff7a7a;}
-.rc-lines{font-size:.84rem;color:var(--text2);line-height:1.8;}
-.rc-lines em{font-style:normal;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:8px;}
-.rc-lines b{color:var(--text);font-weight:500;}
-.rc-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;}
-.rc-links a{color:var(--gold);text-decoration:none;}.rc-links a:hover{color:var(--text);}
-@media(max-width:600px){.rc-kpis{grid-template-columns:repeat(2,1fr);}.rc-kpis b{font-size:1.6rem;}}
+/* shared by the recap, pulse and hunter cards: number tiles, bars, chips */
+:root{--up:#5fd39a;--dn:#ff7a7a;--heat:#f08a4b;--cold:#6db6ff;--peak:#b9a7ff;}
+body.light{--up:#17693f;--dn:#a82a28;--heat:#a8460f;--cold:#1d5aa6;--peak:#5a45ad;}
+.hm-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.hm-t{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;min-width:0;}
+.hm-t b{display:block;font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;color:var(--gold);line-height:1.1;}
+.hm-t span{display:block;font-size:.8rem;color:var(--text);margin-top:4px;}
+.hm-t small{display:block;font-size:.74rem;color:var(--text2);margin-top:1px;}
+.hm-t .up{color:var(--up);}.hm-t .dn{color:var(--dn);}
+.hm-t.big{grid-column:span 2;padding:18px 20px;}
+.hm-t.big b{font-size:3rem;line-height:1;}
+.hm-t.big span{font-size:.9rem;}
+.hm-t.zero b{color:var(--muted);}
+.hm-h{font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:8px;}
+.hm-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:22px;}
+.hm-bar{display:grid;grid-template-columns:128px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:5px 0;font-size:.82rem;color:var(--text);}
+.hm-bar .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hm-bar .t{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;}
+.hm-bar .t i{display:block;height:100%;border-radius:4px;background:var(--sun);}
+.hm-bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);}
+.hm-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.hm-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:.78rem;line-height:1.35;color:var(--text);text-decoration:none;}
+body.light .hm-chip{color:var(--text);}
+.hm-chip small{font-size:.92em;color:var(--text2);}
+a.hm-chip:hover{border-color:var(--coral);}
+.hm-kept{font-size:.86rem;color:var(--text2);}.hm-kept b{color:var(--text);font-weight:600;}
+.rc-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
+.rc-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--border);border-radius:999px;font-size:.82rem;color:var(--gold);text-decoration:none;}
+.rc-links a:hover{border-color:var(--coral);}
+@media(max-width:700px){.hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.hm-t.big{grid-column:auto;padding:14px 16px;}.hm-t.big b{font-size:2.1rem;}.hm-t b{font-size:1.55rem;}.hm-cols{grid-template-columns:1fr;}.hm-bar{grid-template-columns:112px minmax(0,1fr) 44px;gap:10px;}}
 
 /* ── PULSE: this month vs a year ago + first times of the last 30 days ── */
 .pulse-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;}
 @media(max-width:900px){.pulse-grid{grid-template-columns:1fr;gap:22px;}}
-.pm-row{display:grid;grid-template-columns:1fr 64px 64px 112px;white-space:nowrap;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);font-size:.8rem;}
-.pm-row.h{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-.pm-row b,.pm-row span{text-align:right;font-family:'DM Mono',monospace;}
-.pm-row b{color:var(--gold);font-weight:500;}
-.pm-row .up{color:#5fd39a;}.pm-row .dn{color:#ff7a7a;}
-.pf-kpis{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:14px 26px;margin-bottom:12px;}
-@media(max-width:600px){.pm-row{grid-template-columns:minmax(0,1fr) 40px 40px 96px;gap:6px;font-size:.74rem;}.pf-kpis{grid-template-columns:repeat(2,1fr);}.pf-kpi b{font-size:1.45rem;}}
-.pf-kpi b{display:block;font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--gold);line-height:1;}
-.pf-kpi span{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-.pf-line{font-size:.78rem;color:var(--text2);margin:6px 0;line-height:1.7;}
-.pf-line em{font-style:normal;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:6px;}
-.pf-line a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--border);}
-.pf-line a:hover{color:var(--gold);}
+.pm-key{display:flex;gap:16px;font-size:.78rem;color:var(--text2);margin-bottom:6px;}
+.pm-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--sun);}
+.pm-key i.p{background:var(--muted);opacity:.55;}
+.pm-row{display:grid;grid-template-columns:88px minmax(0,1fr) 116px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:.84rem;}
+.pm-row:last-child{border-bottom:0;}
+.pm-b{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:.78rem;line-height:1.35;color:var(--text2);}
+.pm-b i{display:block;height:7px;border-radius:4px;background:var(--muted);opacity:.55;min-width:3px;}
+.pm-b.now{color:var(--text);font-weight:600;font-size:.86rem;}.pm-b.now i{background:var(--sun);opacity:1;}
+.pm-d{justify-self:end;white-space:nowrap;font-size:.76rem;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;border:1px solid var(--border);color:var(--text2);}
+.pm-d.up{color:var(--up);border-color:var(--up);}.pm-d.dn{color:var(--dn);border-color:var(--dn);}
+.pf-sec{margin-top:16px;}
+@media(max-width:600px){.pm-row{grid-template-columns:78px minmax(0,1fr) 104px;gap:8px;font-size:.8rem;}}
 
 /* ── TRAVEL TIMELINE (Gantt) ── */
 .tl-wrap{position:relative;}
@@ -757,8 +775,8 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 <div class="grid">
   <div class="card full" id="s-recap" hidden>
     <div class="card-title" id="recapTitle"></div>
-    <div class="rc-kpis" id="recapKpis"></div>
-    <div class="rc-lines" id="recapLines"></div>
+    <div class="hm-tiles" id="recapKpis"></div>
+    <div class="hm-cols" id="recapLines"></div>
     <div class="rc-links"><a id="recapYear" href="#">The whole year →</a><a id="recapCompare" href="compare.html">Compare with any other year →</a></div>
   </div>
   <div class="card full" id="s-pulse" style="display:none;">
@@ -2436,20 +2454,22 @@ function buildCityMap(){
     // against the previous year only once this one is over (a December "so far" would always lose)
     const dl=(a,b)=>{if(soFar||!p||b==null||!b)return ''; const v=a-b, pc=Math.round(100*v/b); return v?'<small class="'+(v>0?'up':'dn')+'">'+(v>0?'+':'')+pc+'% vs '+(Y-1)+'</small>':'';};
     document.getElementById('recapTitle').innerHTML=Y+(soFar?' so far':' in review')+' <em>&middot; the year in one card</em>';
-    const k=(n,l,x)=>'<div><b>'+n+'</b><span>'+l+'</span>'+(x||'')+'</div>';
+    const k=(n,l,x,big)=>'<div class="hm-t'+(big?' big':'')+'"><b>'+n+'</b><span>'+l+'</span>'+(x||'')+'</div>';
+    const sm=x=>'<small>'+x+'</small>';
     document.getElementById('recapKpis').innerHTML=
-      k(fmt(f.checkins),'check-ins',dl(f.checkins,p&&p.checkins))+
-      k(fmt(f.new_venues),'new places',dl(f.new_venues,p&&p.new_venues))+
-      k(fmt(f.cities),'cities · '+fmt(f.new_cities)+' new',dl(f.cities,p&&p.cities))+
+      k(fmt(f.checkins),'check-ins',dl(f.checkins,p&&p.checkins),1)+
+      k(fmt(f.new_venues),'new places',dl(f.new_venues,p&&p.new_venues),1)+
+      k(fmt(f.cities),'cities',sm(fmt(f.new_cities)+' new')+dl(f.cities,p&&p.cities))+
       k(fmt(f.countries),'countries',dl(f.countries,p&&p.countries))+
-      k(fmt(f.trips),'trips · '+fmt(f.trip_days)+' days away')+
+      k(fmt(f.trips),'trips',sm(fmt(f.trip_days)+' days away'))+
       (f.farthest_km?k(fmt(f.farthest_km)+' km','farthest from home'):'');
-    const L=[];
-    if((f.new_countries||[]).length) L.push('<em>First time in</em>'+f.new_countries.map(c=>flagHtml(c,'1em')+' <b>'+esc(c)+'</b>').join(', '));
-    if((f.top_cities||[]).length) L.push('<em>Most time in</em>'+f.top_cities.slice(0,5).map(([c,n])=>'<b>'+cityName(c)+'</b> '+fmt(n)).join(' · '));
-    if((f.top_countries||[]).length) L.push('<em>Countries</em>'+f.top_countries.slice(0,6).map(([c,n])=>flagHtml(c,'1em')+' '+fmt(n)).join(' · '));
-    if(f.photos) L.push('<em>Kept</em><b>'+fmt(f.photos)+'</b> photos and <b>'+fmt(f.shouts)+'</b> notes');
-    document.getElementById('recapLines').innerHTML=L.map(x=>'<div>'+x+'</div>').join('');
+    const L=[], sec=(h,x)=>'<div><div class="hm-h">'+h+'</div>'+x+'</div>';
+    const bars=(a,lbl)=>a.map(([c,n])=>'<div class="hm-bar"><span class="n">'+lbl(c)+'</span><span class="t"><i style="width:'+Math.max(1.5,100*n/a[0][1]).toFixed(1)+'%"></i></span><span class="v">'+fmt(n)+'</span></div>').join('');
+    if((f.top_cities||[]).length) L.push(sec('Most time in',bars(f.top_cities.slice(0,5),cityName)));
+    if((f.top_countries||[]).length) L.push(sec('Countries',bars(f.top_countries.slice(0,6),c=>flagHtml(c,'1em')+' '+esc(c))));
+    if((f.new_countries||[]).length) L.push(sec('First time in','<div class="hm-chips">'+f.new_countries.map(c=>'<span class="hm-chip">'+flagHtml(c,'1em')+' '+esc(c)+'</span>').join('')+'</div>'));
+    if(f.photos) L.push(sec('Kept','<div class="hm-kept"><b>'+fmt(f.photos)+'</b> photos and <b>'+fmt(f.shouts)+'</b> notes</div>'));
+    document.getElementById('recapLines').innerHTML=L.join('');
     document.getElementById('recapYear').href='year-'+Y+'.html';
     document.getElementById('s-recap').hidden=false;
   }).catch(()=>{});
@@ -2463,18 +2483,23 @@ function buildCityMap(){
   document.getElementById('pulseMonthTitle').innerHTML=esc(M.label)+' <em>&middot; '+b.year+' vs the same days of '+a.year+'</em>';
   const rows=[['Check-ins','checkins'],['Places','venues'],['New places','new_venues'],['Cities','cities'],['Countries','countries']];
   const d=(x,y)=>{if(!x&&!y)return '<span></span>'; const v=y-x, p=x?Math.round(100*v/x):null;
-    return '<span class="'+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'+':'')+v.toLocaleString()+(p!=null&&v?' <small>('+(p>0?'+':'')+p+'%)</small>':'')+'</span>';};
-  document.getElementById('pulseMonth').innerHTML='<div class="pm-row h"><span style="text-align:left"></span><span>'+b.year+'</span><span>'+a.year+'</span><span>Δ</span></div>'+
-    rows.map(([l,k])=>'<div class="pm-row"><span style="text-align:left">'+l+'</span><b>'+b[k].toLocaleString()+'</b><span>'+a[k].toLocaleString()+'</span>'+d(a[k],b[k])+'</div>').join('');
+    return '<span class="pm-d '+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'+':'')+v.toLocaleString()+(p!=null&&v?' ('+(p>0?'+':'')+p+'%)':'')+'</span>';};
+  // each pair has its own scale: the longer of the two bars fills the row
+  const bar=(n,m,cls)=>'<div class="pm-b'+cls+'"><i style="width:calc((100% - 52px)*'+(m?n/m:0).toFixed(3)+')"></i>'+n.toLocaleString()+'</div>';
+  document.getElementById('pulseMonth').innerHTML='<div class="pm-key"><span><i></i>'+b.year+'</span><span><i class="p"></i>'+a.year+'</span></div>'+
+    rows.map(([l,k])=>{const m=Math.max(a[k],b[k]);return '<div class="pm-row"><span>'+l+'</span><div>'+bar(b[k],m,' now')+bar(a[k],m,'')+'</div>'+d(a[k],b[k])+'</div>';}).join('');
   const F=P.firsts;
   document.getElementById('pulseFirstTitle').innerHTML='First times <em>&middot; last '+F.window+' days</em>';
-  const kpi=(n,l)=>'<div class="pf-kpi"><b>'+n.toLocaleString()+'</b><span>'+l+'</span></div>';
-  let h='<div class="pf-kpis">'+kpi(F.venues,'new places')+kpi(F.cities.length,'new cities')+kpi(F.countries.length,'new countries')+kpi(F.categories.length,'new categories')+'</div>';
-  if(F.cities.length) h+='<div class="pf-line"><em>Cities</em>'+F.cities.map(([c,co])=>flagHtml(co)+' '+esc(c)).join(', ')+'</div>';
-  if(F.countries.length) h+='<div class="pf-line"><em>Countries</em>'+F.countries.map(c=>flagHtml(c)+' '+esc(c)).join(', ')+'</div>';
-  if(F.categories.length) h+='<div class="pf-line"><em>Categories</em>'+F.categories.map(esc).join(', ')+'</div>';
-  if(F.venue_sample.length) h+='<div class="pf-line"><em>Latest new</em>'+F.venue_sample.map(([n,c,v])=>(v?'<a href="/venue.html#'+esc(v)+'">'+esc(n)+'</a>':esc(n))+(c?' <span style="color:var(--muted)">· '+esc(c)+'</span>':'')+closedTag(v)).join(', ')+'</div>';
-  if(!F.venues) h+='<div class="pf-line">Nothing new in the last '+F.window+' days.</div>';
+  const kpi=(n,one,many)=>'<div class="hm-t'+(n?'':' zero')+'"><b>'+n.toLocaleString()+'</b><span>'+(n===1?one:many)+'</span></div>';
+  const sec=(t,a)=>a.length?'<div class="pf-sec"><div class="hm-h">'+t+'</div><div class="hm-chips">'+a.join('')+'</div></div>':'';
+  const chip=x=>'<span class="hm-chip">'+x+'</span>';
+  let h='<div class="hm-tiles">'+kpi(F.venues,'new place','new places')+kpi(F.cities.length,'new city','new cities')+kpi(F.countries.length,'new country','new countries')+kpi(F.categories.length,'new category','new categories')+'</div>';
+  h+=sec('Cities',F.cities.map(([c,co])=>chip(flagHtml(co)+' '+esc(c))));
+  h+=sec('Countries',F.countries.map(c=>chip(flagHtml(c)+' '+esc(c))));
+  h+=sec('Categories',F.categories.map(c=>chip(esc(c))));
+  h+=sec('Latest new',F.venue_sample.map(([n,c,v])=>{const x='<span>'+esc(n)+(c?' <small>'+esc(c)+'</small>':'')+closedTag(v)+'</span>';
+    return v?'<a class="hm-chip" href="/venue.html#'+esc(v)+'">'+x+'</a>':chip(x);}));
+  if(!F.venues) h+='<div class="pf-sec hm-kept">Nothing new in the last '+F.window+' days.</div>';
   document.getElementById('pulseFirsts').innerHTML=h;
 })();
 
@@ -2488,18 +2513,15 @@ function buildCityMap(){
     var best=o.best.t,goal=o.goal;
     var pct=Math.max(2,Math.min(100,Math.abs(best)/Math.abs(goal)*100));
     var left=Math.round(Math.abs(goal-best)*10)/10;
-    var ticks=o.badges.map(function(b){return '<i style="left:'+(Math.abs(b.t)/Math.abs(goal)*100)+'%"></i>';}).join('');
-    var badges=o.badges.map(function(b){
+    var marks=o.badges.map(function(b){
       var tip=b.first?('first: '+b.first.city+', '+b.first.date+' · '+b.days+' day'+(b.days===1?'':'s')):'not yet';
-      return '<span class="th-b'+(b.first?' on':'')+'" title="'+esc(tip)+'">'+(b.first?'✓ ':'')+sign(b.t)+'°</span>';
+      return '<i class="th-m'+(b.first?' on':'')+'" style="left:'+(Math.abs(b.t)/Math.abs(goal)*100)+'%" title="'+esc(tip)+'"><em>'+sign(b.t)+'°</em></i>';
     }).join('');
-    var st=o.streak&&o.streak.days>1?'<div class="th-streak">Longest run: <b>'+o.streak.days+' days</b> '+(cls==='th-heat'?'at +30° or more':'below 0° all day')+' · '+esc(o.streak.from)+' → '+esc(o.streak.to)+'</div>':'';
-    return '<div class="'+cls+'"><div class="th-head"><span class="th-k">'+label+'</span><span class="th-left">goal '+sign(goal)+'°'+(left>0?' · '+left+'° to go':' · done')+'</span></div>'
+    var st=o.streak&&o.streak.days>1?'<div class="th-streak">Longest run: <b>'+o.streak.days+' days</b> '+(cls==='th-heat'?'at +30° or more':'below 0° all day')+' · '+'<span style="white-space:nowrap">'+esc(o.streak.from)+' →</span> <span style="white-space:nowrap">'+esc(o.streak.to)+'</span></div>':'';
+    return '<div class="th-p '+cls+'"><div class="th-head"><span class="th-k">'+label+'</span><span class="th-left">goal '+sign(goal)+'°'+(left>0?' · '+left+'° to go':' · done')+'</span></div>'
       +'<div class="th-v">'+fmt(best)+'<small>°C</small></div>'
       +'<div class="th-sub">'+esc(o.best.city)+(o.best.country?', '+esc(o.best.country):'')+' · '+esc(o.best.date)+'</div>'
-      +'<div class="th-bar"><span style="width:'+pct+'%"></span>'+ticks+'</div>'
-      +'<div class="th-scale"><span>0°</span><span>'+sign(goal)+'°</span></div>'
-      +'<div class="th-badges">'+badges+'</div>'+st+'</div>';
+      +'<div class="th-track"><span style="width:'+pct+'%"></span><b class="th-z" style="font-weight:400">0°</b>'+marks+'</div>'+st+'</div>';
   }
   document.getElementById('thGrid').innerHTML=side('th-heat','Heat · day max',H.heat)+side('th-cold','Frost · night min',H.cold);
 })();
@@ -2510,19 +2532,16 @@ function buildCityMap(){
   document.getElementById('s-peaks').style.display='';
   function m(x){return (x<0?'−':'')+Math.abs(x).toLocaleString('en-US')+' m';}
   var goal=P.goal||8849,b=P.best;
-  var ticks=P.badges.map(function(x){return '<i style="left:'+(x.m/goal*100)+'%"></i>';}).join('');
-  var badges=P.badges.map(function(x){
+  var marks=P.badges.map(function(x){
     var tip=x.first?('first: '+x.first.city+', '+x.first.date):'not yet';
-    return '<span class="th-b'+(x.first?' on':'')+'" title="'+esc(tip)+'">'+(x.first?'✓ ':'')+x.m.toLocaleString('en-US')+'</span>';
+    return '<i class="th-m'+(x.first?' on':'')+'" style="left:'+(x.m/goal*100)+'%" title="'+esc(x.m.toLocaleString('en-US')+' m · '+tip)+'"><em'+(x.m<1000?' style="transform:translateX(-70%)"':'')+'>'+(x.m<1000?x.m:x.m/1000+'k')+'</em></i>';
   }).join('');
   var pins=(P.summit_pins||[]).length?'<div class="th-note">⛰ Summit pins seen from below, not counted: '+P.summit_pins.map(function(p){return esc(p.venue)+' '+m(p.m);}).join(' · ')+'</div>':'';
-  var left='<div class="th-peak"><div class="th-head"><span class="th-k">Highest check-in</span><span class="th-left">Everest '+m(goal)+' · '+m(goal-b.m)+' to go</span></div>'
+  var left='<div class="th-p th-peak"><div class="th-head"><span class="th-k">Highest check-in</span><span class="th-left">Everest '+m(goal)+' · '+m(goal-b.m)+' to go</span></div>'
     +'<div class="th-v">'+b.m.toLocaleString('en-US')+'<small>m</small></div>'
     +'<div class="th-sub">'+esc(b.venue)+' · '+esc(b.city)+(b.country?', '+esc(b.country):'')+' · '+esc(b.date)+'</div>'
-    +'<div class="th-bar"><span style="width:'+Math.max(2,b.m/goal*100)+'%"></span>'+ticks+'</div>'
-    +'<div class="th-scale"><span>0 m</span><span>'+m(goal)+'</span></div>'
-    +'<div class="th-badges">'+badges+'</div>'+pins+'</div>';
-  var right='<div>'+P.continents.map(function(c){
+    +'<div class="th-track"><span style="width:'+Math.max(2,b.m/goal*100)+'%"></span><b class="th-z" style="font-weight:400">0</b>'+marks+'<b class="th-z r" style="font-weight:400">'+m(goal)+'</b></div>'+pins+'</div>';
+  var right='<div class="th-p">'+P.continents.map(function(c){
     var pk=c.peak||['',0],h='<div class="th-cont"><span class="c">'+esc(c.continent)+'</span><div class="bar"><span style="width:'+(pk[1]?Math.max(2,Math.min(100,c.high.m/pk[1]*100)):0)+'%"></span></div><span class="m">'+m(c.high.m)+'</span>'
       +'<span class="p">'+esc(c.high.city)+(pk[0]?' · '+esc(pk[0])+' '+m(pk[1]):'')+'</span></div>';
     if(c.low){var dp=c.deepest||['',0];h+='<div class="th-cont"><span class="c">↓ below sea</span><div class="bar low"><span style="width:'+(dp[1]?Math.max(2,Math.min(100,c.low.m/dp[1]*100)):0)+'%"></span></div><span class="m">'+m(c.low.m)+'</span>'
