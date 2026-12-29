@@ -21,7 +21,7 @@
  *     Useful for jumping to a specific date (e.g., oldest check‑in).
  *   Response: { cursor: int|null }
  *
- * The month index (ym_index) and total count are now static JSON (feed_meta.json)
+ * The month index (ym_counts) and total count are now static JSON (feed_meta.json)
  * generated at build time – this function no longer queries D1 for them.
  */
 
@@ -41,7 +41,8 @@ const HEADERS_NOSTORE = {
   'Cache-Control': 'no-store',
 };
 
-// Country → IANA timezone (same as original)
+// Country → IANA timezone. Holds everything _COUNTRY_TZ in scripts/metrics/trips.py
+// has (tests/test_feed_time.py), plus the one-zone countries Python finds by point.
 const COUNTRY_TZ = {
   'Belarus':'Europe/Minsk','Moldova':'Europe/Chisinau','Poland':'Europe/Warsaw',
   'Ukraine':'Europe/Kyiv','Italy':'Europe/Rome','Romania':'Europe/Bucharest',
@@ -71,22 +72,45 @@ const COUNTRY_TZ = {
   'Turkmenistan':'Asia/Ashgabat','Qatar':'Asia/Qatar','UAE':'Asia/Dubai',
   'United Arab Emirates':'Asia/Dubai','Saudi Arabia':'Asia/Riyadh','Iraq':'Asia/Baghdad',
   'Lebanon':'Asia/Beirut','Hong Kong':'Asia/Hong_Kong','Macao':'Asia/Macau','Macau':'Asia/Macau',
+  'Oman':'Asia/Muscat','Kuwait':'Asia/Kuwait','Bahrain':'Asia/Bahrain',
+  'Myanmar':'Asia/Rangoon','Cambodia':'Asia/Phnom_Penh','Philippines':'Asia/Manila',
+  'Bangladesh':'Asia/Dhaka','Sri Lanka':'Asia/Colombo','Chile':'America/Santiago',
+  'Argentina':'America/Argentina/Buenos_Aires','Uruguay':'America/Montevideo','Bolivia':'America/La_Paz',
+  'Peru':'America/Lima','Ecuador':'America/Guayaquil','Colombia':'America/Bogota',
+  'Venezuela':'America/Caracas','Panama':'America/Panama','Costa Rica':'America/Costa_Rica',
+  'Cuba':'America/Havana','Jamaica':'America/Jamaica','Luxembourg':'Europe/Luxembourg',
+  'Liechtenstein':'Europe/Vaduz','Andorra':'Europe/Andorra',
 };
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// ё and е are one letter to a reader but two to the index: look for either spelling.
+function ftsTerm(w) {
+  const forms = new Set([w, w.replace(/ё/g, 'е')]);
+  for (let i = 0; i < w.length && forms.size < 8; i++) {
+    if (w[i] === 'е') forms.add(w.slice(0, i) + 'ё' + w.slice(i + 1));
+  }
+  const list = [...forms].map(f => `"${f}"*`);
+  return list.length > 1 ? `(${list.join(' OR ')})` : list[0];
+}
 
 function getTz(country, lng) {
   if (COUNTRY_TZ[country]) return COUNTRY_TZ[country];
   if (country === 'Russia') {
     if (lng == null) return 'Europe/Moscow';
-    if (lng < 60)  return 'Europe/Moscow';
-    if (lng < 73)  return 'Asia/Yekaterinburg';
-    if (lng < 84)  return 'Asia/Omsk';
-    if (lng < 98)  return 'Asia/Krasnoyarsk';
-    if (lng < 115) return 'Asia/Irkutsk';
-    if (lng < 130) return 'Asia/Yakutsk';
-    if (lng < 142) return 'Asia/Vladivostok';
-    return 'Asia/Magadan';
+    // Borders sit on .5 because mapRows caches the zone per whole degree.
+    if (lng < 26.5)  return 'Europe/Kaliningrad';
+    if (lng < 49.5)  return 'Europe/Moscow';
+    if (lng < 53.5)  return 'Europe/Samara';
+    if (lng < 70.5)  return 'Asia/Yekaterinburg';
+    if (lng < 75.5)  return 'Asia/Omsk';
+    if (lng < 88.5)  return 'Asia/Novosibirsk';
+    if (lng < 98.5)  return 'Asia/Krasnoyarsk';
+    if (lng < 109.5) return 'Asia/Irkutsk';
+    if (lng < 130.5) return 'Asia/Yakutsk';
+    if (lng < 141.5) return 'Asia/Vladivostok';
+    if (lng < 155.5) return 'Asia/Magadan';
+    return 'Asia/Kamchatka';
   }
   if (country === 'Brazil') {
     if (lng == null) return 'America/Sao_Paulo';
@@ -96,9 +120,9 @@ function getTz(country, lng) {
   }
   if (country === 'United States') {
     if (lng == null) return 'America/New_York';
-    if (lng > -75)  return 'America/New_York';
-    if (lng > -90)  return 'America/Chicago';
-    if (lng > -110) return 'America/Denver';
+    if (lng > -85.5)  return 'America/New_York';
+    if (lng > -101.5) return 'America/Chicago';
+    if (lng > -114.5) return 'America/Denver';
     return 'America/Los_Angeles';
   }
   if (country === 'Australia') {
@@ -121,13 +145,14 @@ function formatLocal(ts, tz) {
     const d = new Date(ts * 1000);
     const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: tz,
-      day: '2-digit', month: 'short', year: 'numeric',
+      day: '2-digit', month: 'numeric', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hour12: false,
     });
     const parts = fmt.formatToParts(d);
     const p = {};
     for (const { type, value } of parts) p[type] = value;
-    const dateStr = `${p.day} ${p.month} ${p.year}`;
+    // Not month:'short': en-GB writes "Sept", which the feed calendar cannot read.
+    const dateStr = `${p.day} ${MONTHS[p.month - 1]} ${p.year}`;
     const timeStr = `${p.hour}:${p.minute}`;
     return [dateStr, timeStr];
   } catch {
@@ -264,7 +289,7 @@ async function handleGet({ request, env }) {
     const ftsTokens = term.toLowerCase().split(/\s+/)
       .map(w => w.replace(/"/g, ' ').trim())
       .filter(w => /[\p{L}\p{N}]/u.test(w));
-    const ftsMatch = ftsTokens.map(w => `"${w}"*`).join(' AND ');
+    const ftsMatch = ftsTokens.map(ftsTerm).join(' AND ');
     // Arm B covers the 55 reconstructed rows that carry a blank venue_id and so
     // have no venues/FTS row at all. `venue_id = ''` is an equality seek, so the
     // LIKE inside it only ever sees those rows.
@@ -316,7 +341,7 @@ async function handleGet({ request, env }) {
   // --------------------------------------------------------------
   const wantOldest = url.searchParams.get('oldest');
   if (wantOldest !== null) {
-    const lim = Math.min(200, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10)));
+    const lim = Math.min(200, Math.max(1, parseInt(url.searchParams.get('limit'), 10) || 100));
     const dataRes = await env.DB.prepare(
       'SELECT date, venue, city, country, category, venue_id, lat, lng, id, with_name, created_by_name, overlaps_name, source_app ' +
       'FROM checkins ORDER BY date ASC LIMIT ?1'
@@ -337,7 +362,7 @@ async function handleGet({ request, env }) {
     const ts = parseInt(wantAfter, 10);
     if (isNaN(ts)) return jsonResp({ error: 'Invalid timestamp' }, 400);
     const afterId = url.searchParams.get('after_id') || null;
-    const lim = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10)));
+    const lim = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit'), 10) || 50));
     // Compound cursor: items newer than (ts, afterId) to handle duplicate timestamps
     const whereClause = afterId
       ? 'WHERE (date > ?1 OR (date = ?1 AND id > ?2))'
@@ -364,7 +389,7 @@ async function handleGet({ request, env }) {
   const filterCountry = url.searchParams.get('country');
   const filterCity    = url.searchParams.get('city');
   if (filterCountry !== null || filterCity !== null) {
-    const flimit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10)));
+    const flimit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit'), 10) || 50));
     const fcursor   = url.searchParams.get('cursor');
     const fcursorId = url.searchParams.get('cursor_id');
     const fcursorTs = fcursor ? parseInt(fcursor, 10) : NaN;
@@ -409,7 +434,7 @@ async function handleGet({ request, env }) {
   // --------------------------------------------------------------
   // 6. Cursor‑based infinite scroll (default)
   // --------------------------------------------------------------
-  const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit') || '20', 10)));
+  const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get('limit'), 10) || 20));
   const cursor   = url.searchParams.get('cursor');    // Unix timestamp integer
   const cursorId = url.searchParams.get('cursor_id'); // secondary id for compound cursor
 

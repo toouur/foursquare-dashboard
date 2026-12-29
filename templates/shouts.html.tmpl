@@ -252,7 +252,7 @@ function getFiltered(){
 const CMT_FMT = new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 function cmtDate(at){
   if(!at) return '';
-  try{ return CMT_FMT.format(new Date(at*1000)); }catch(e){ return ''; }
+  try{ return CMT_FMT.format(new Date(at*1000)).replace('Sept','Sep'); }catch(e){ return ''; }
 }
 function renderComments(list){
   if(!list || !list.length) return '';

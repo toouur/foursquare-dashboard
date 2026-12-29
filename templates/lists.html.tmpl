@@ -681,7 +681,7 @@ function renderListItems(){
     // the cover grid reads the summary the build kept (nv, ctop); the venues load on open
     const v = lst.nv!=null?lst.nv:(lst.venues||[]).filter(x=>x.visited).length, pct = Math.round(100*v/Math.max(1,lst.count||0));
     const top = lst.ctop?[lst.ctop]:null;
-    const upd = lst.updatedAt ? new Date(lst.updatedAt*1000).toLocaleDateString('en-GB',{month:'short',year:'numeric'}) : '';
+    const upd = lst.updatedAt ? new Date(lst.updatedAt*1000).toLocaleDateString('en-GB',{month:'short',year:'numeric'}).replace('Sept','Sep') : '';
     return `<a class="lt" onclick="selectList(${origIdx})">${cover||'<span class="lt-ph">📋</span>'}<div class="lt-b">${top?flagHtml(top[0]):''}
       <div class="lt-n" title="${esc(lst.name)}">${esc(lst.name)}</div><div class="lt-m">${(lst.count||0).toLocaleString('en-US')} place${lst.count===1?'':'s'}${upd?' · updated '+upd:''}</div>
       <div class="lt-pr"><i style="width:${pct}%"></i></div><div class="lt-pv">${v.toLocaleString('en-US')} visited · ${pct}%</div></div></a>`;

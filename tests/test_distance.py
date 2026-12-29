@@ -83,3 +83,12 @@ def test_the_feed_counts_a_day_by_the_same_rule():
     assert "ACCIDENTAL.has(p[10])" in body
     for want in (f"d1<={d.JUMP_KM:g}||d2<={d.JUMP_KM:g}", f"h<{d.JUMP_HOURS:g}", f">{d.DETOUR_KM:g}&&", f">{d.JUMP_KMH:g};"):
         assert want in body, want
+
+
+def test_one_leg_no_plane_could_do_is_a_jump_but_a_stop_on_the_way_is_not():
+    # a shop pinned 129 km away: 85 minutes "there", 3 minutes "back" (2026-08-11)
+    shop = [row(0, 53.9205, 27.5361), row(85, 54.4407, 29.3066), row(88, 53.8918, 27.5514)]
+    assert len(km_rows(shop)) == 2
+    # a border and a petrol station 200 km on, both logged in the same minute
+    road = [row(0, 58.45, 29.70), row(0, 56.71, 28.66), row(118, 56.05, 29.90)]
+    assert len(km_rows(road)) == 3

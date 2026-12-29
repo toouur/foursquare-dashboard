@@ -1560,7 +1560,7 @@ function filterList(id,q){
   const catIcon=window._catIcon||(()=>'');
   const SHOUT_UID="{{SWARM_USER_ID}}";
   const _cfmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-  const cDate=at=>{try{return at?_cfmt.format(new Date(at*1000)):'';}catch(e){return '';}};
+  const cDate=at=>{try{return at?_cfmt.format(new Date(at*1000)).replace('Sept','Sep'):'';}catch(e){return '';}};
   const renderCmts=list=>{
     if(!list||!list.length)return '';
     const rows=list.map(c=>{
@@ -2384,7 +2384,7 @@ function buildCityMap(){
       if(_filter.country) p.set('country',_filter.country);
       else if(_filter.city) p.set('city',_filter.city);
       if(_cursor!=null){p.set('cursor',_cursor);if(_cursorId)p.set('cursor_id',_cursorId);}
-      const res=await fetch('/api/feed?_v=companions&'+p);
+      const res=await fetch('/api/feed?_v=localtime&'+p);
       if(!res.ok) throw new Error(res.status);
       const data=await res.json();
       ciRenderRows(data.items||[]);

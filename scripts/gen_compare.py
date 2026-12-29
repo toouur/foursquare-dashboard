@@ -163,7 +163,8 @@ function get(k) {{
 function delta(a, b) {{
   if (a == null || b == null) return '';
   const d = b - a, cls = d > 0 ? 'up' : d < 0 ? 'down' : '';
-  const pct = a ? ' (' + (d > 0 ? '+' : '') + Math.round(100 * d / a) + '%)' : '';
+  // 8,617 → 27 is not "-100%" while something is left
+  const p = a ? Math.round(100 * d / a) : 0, pct = a ? ' (' + (d > 0 ? '+' : '') + (p === -100 && b ? -99 : p) + '%)' : '';
   return '<span class="' + cls + '">' + (d > 0 ? '+' : '') + fmt(Math.round(d * 100) / 100) + pct + '</span>';
 }}
 function ranks(list, other, closed) {{
@@ -222,6 +223,9 @@ fetch('year_facts.json?v=' + VER).then(r => {{ if (!r.ok) throw new Error('HTTP 
   D = j;
   selA.innerHTML = selB.innerHTML = opts();
   const ys = Object.keys(D.years).sort(), q = new URLSearchParams(location.search);
+  // A year that has just begun says nothing against a full one: it is offered in the
+  // lists, but opens by default only once it has two months of active days.
+  if (ys.length > 2 && D.years[ys[ys.length - 1]].days < 60) ys.pop();
   const ok = k => k && get(k);
   selA.value = ok(q.get('a')) ? q.get('a') : (ys[ys.length - 2] || ys[0]);
   selB.value = ok(q.get('b')) ? q.get('b') : ys[ys.length - 1];

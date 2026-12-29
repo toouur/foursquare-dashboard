@@ -193,7 +193,8 @@ def test_feed_meta_generated(built_site):
     assert meta_path.exists(), "feed_meta.json not generated"
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert meta["total"] == 16, f"expected 16 check-ins in meta, got {meta['total']}"
-    assert "2019-07" in meta["ym_index"] and "2021-05" in meta["ym_index"]
+    assert "2019-07" in meta["ym_counts"] and "2021-05" in meta["ym_counts"]
+    assert sum(meta["ym_counts"].values()) == meta["total"]
 
 
 def test_pwa_manifest_and_service_worker(built_site):

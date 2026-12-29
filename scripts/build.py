@@ -95,8 +95,8 @@ def save_category_list(rows: list[dict], out_path: str) -> None:
 
 
 def generate_feed_meta(rows: list[dict], output_dir: str, landed: list[int] | None = None):
-    """Create feed_meta.json with ym_index, total, first_ts, landed.
-    Replaces expensive D1 query for month index.  landed (timestamps of the
+    """Create feed_meta.json with ym_counts, total, first_ts, landed.
+    ym_counts is check-ins per local month (the feed calendar shows them).  landed (timestamps of the
     check-ins you flew to, metrics.flown) feeds the feed's client-side
     transport-mode classifier.
     """
@@ -109,18 +109,14 @@ def generate_feed_meta(rows: list[dict], output_dir: str, landed: list[int] | No
     total = len(rows_sorted)
     first_ts = int(rows_sorted[-1]["date"]) if total > 0 else 0
 
-    ym_index = {}
-    for idx, row in enumerate(rows_sorted):
-        ts = int(row.get("date", 0) or 0)
-        if ts == 0:
-            continue
-        d = datetime.fromtimestamp(ts, tz=timezone.utc)
-        ym = d.strftime("%Y-%m")
-        if ym not in ym_index:
-            ym_index[ym] = idx   # first (newest) check-in in that month
+    ym_counts: dict[str, int] = {}
+    for row in rows_sorted:
+        if int(row.get("date", 0) or 0):
+            ym = _row_local(row).strftime("%Y-%m")
+            ym_counts[ym] = ym_counts.get(ym, 0) + 1
 
     meta = {
-        "ym_index": ym_index,
+        "ym_counts": ym_counts,
         "total": total,
         "first_ts": first_ts,
         "landed": landed or [],
@@ -128,7 +124,7 @@ def generate_feed_meta(rows: list[dict], output_dir: str, landed: list[int] | No
     out_path = os.path.join(output_dir, "feed_meta.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False)
-    log.info("Generated %s (months: %d, total: %d)", out_path, len(ym_index), total)
+    log.info("Generated %s (months: %d, total: %d)", out_path, len(ym_counts), total)
 
 
 # Templates are loaded at import time from the templates/ directory.

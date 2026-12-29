@@ -41,6 +41,16 @@ const HEADERS_NOSTORE = {
 
 const EMPTY = { venue: [], city: [], trip: [], tip: [], companion: [] };
 
+// ё and е are one letter to a reader but two to the index: look for either spelling.
+function ftsTerm(w) {
+  const forms = new Set([w, w.replace(/ё/g, 'е')]);
+  for (let i = 0; i < w.length && forms.size < 8; i++) {
+    if (w[i] === 'е') forms.add(w.slice(0, i) + 'ё' + w.slice(i + 1));
+  }
+  const list = [...forms].map(f => `"${f}"*`);
+  return list.length > 1 ? `(${list.join(' OR ')})` : list[0];
+}
+
 export async function onRequestGet({ request, env, waitUntil }) {
   if (!env.DB) {
     return jsonResp({ error: 'DB binding not configured', ...EMPTY }, 503);
@@ -57,7 +67,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const hit   = await cache.match(request);
   if (hit) return hit;
 
-  const likeLc = `%${q.toLowerCase()}%`;
+  // % and _ are typed text here, not wildcards ("__" used to list everybody).
+  const likeLc = `%${q.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`;
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
 
   // FTS5 MATCH expression: each word becomes a prefix-matched phrase, AND-ed
@@ -67,9 +78,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const ftsTokens = words
     .map(w => w.replace(/"/g, ' ').trim())
     .filter(w => /[\p{L}\p{N}]/u.test(w));
-  const ftsMatch  = ftsTokens.map(w => `"${w}"*`).join(' AND ');
+  const ftsMatch  = ftsTokens.map(ftsTerm).join(' AND ');
   // City search restricts the same tokens to the city/country columns of venues_fts.
-  const ftsCity   = ftsTokens.map(w => `{city country} : "${w}"*`).join(' AND ');
+  const ftsCity   = ftsTokens.map(w => `{city country} : ${ftsTerm(w)}`).join(' AND ');
 
   // One failing table must not take out the whole endpoint. Two real cases:
   //   - `companions` is created by sync_to_d1.py, but the deploy step in
@@ -130,7 +141,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     // name_lc is pre-lowercased so the match works for Cyrillic too (SQLite's
     // LIKE only folds case for ASCII).
     safe(env.DB.prepare(
-      'SELECT name, cnt FROM companions WHERE name_lc LIKE ?1 ' +
+      "SELECT name, cnt FROM companions WHERE name_lc LIKE ?1 ESCAPE '\\' " +
       'ORDER BY cnt DESC LIMIT 20'
     ).bind(likeLc).all(), 'companions'),
 

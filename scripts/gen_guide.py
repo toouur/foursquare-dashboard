@@ -488,7 +488,7 @@ def build_page(
     payload_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tmpl = tmpl.replace("{{GUIDE_DATA_JSON}}", payload_json)
     tmpl = tmpl.replace("{{UPDATED}}", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
-    tmpl = tmpl.replace("{{TOTAL_CHECKINS}}", str(data["totals"]["total_checkins"]))
+    tmpl = tmpl.replace("{{TOTAL_CHECKINS}}", f'{data["totals"]["total_checkins"]:,}')
     tmpl = tmpl.replace("{{TOTAL_COUNTRIES}}", str(data["totals"]["total_countries"]))
 
     out_path = Path(out_path)

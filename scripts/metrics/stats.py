@@ -1559,6 +1559,19 @@ def process(
         "First stop <strong>{fv}</strong>{fc} in {fm}; the last was <strong>{lv}</strong>{lc}",
     ]
 
+    # The year still running: no verdict on it yet, and nothing has "ended".
+    _STARTING_INTROS = [
+        "The year has only just begun",
+        "Early days yet — the year is still finding its feet",
+        "A fresh page, with the first lines just going in",
+    ]
+    _OPEN_SO_FAR = [
+        "First stop <strong>{fv}</strong>{fc} in {fm}; the latest is <strong>{lv}</strong>{lc}",
+        "It began at <strong>{fv}</strong>{fc} in {fm}, and for now it stands at <strong>{lv}</strong>{lc}",
+    ]
+    _now = datetime.now(tz=timezone.utc)
+    _year_part = _now.timetuple().tm_yday / 365
+
     # Each pool is dealt in turn, oldest year first: the n-th year that draws
     # from a pool gets its n-th phrase, so no two years repeat one until the
     # pool runs out. `(yr + salt) % len` gave 2022 and 2026 the same opener.
@@ -1634,25 +1647,31 @@ def process(
         Every phrase is picked deterministically by year so each rebuild
         reads the same, but adjacent years read differently.
         """
-        # Pick the intro by year character
-        if total >= 0.95 * _max_yr_total:
+        # Pick the intro by year character; the running year is judged by its pace, and
+        # not at all before April. `>=`: at midnight at home it is still last year in UTC.
+        running = yr >= _now.year
+        early = running and (yr > _now.year or _now.month < 4)
+        pace = total / _year_part if running else total
+        if early:
+            intro = _pick(_STARTING_INTROS, yr)
+        elif total >= 0.95 * _max_yr_total:
             intro = _pick(_BUSY_INTROS, yr)
-        elif total >= 0.7 * _max_yr_total:
+        elif pace >= 0.7 * _max_yr_total:
             intro = _pick(_TRAVEL_INTROS, yr)
         elif n_countries >= 15:
             intro = _pick(_ROAM_INTROS, yr)
-        elif n_countries <= 3 and total > 0.4 * _max_yr_total:
+        elif n_countries <= 3 and pace > 0.4 * _max_yr_total:
             intro = _pick(_HOME_INTROS, yr)
-        elif total < 0.3 * _mean_yr_total:
+        elif pace < 0.3 * _mean_yr_total:
             intro = _pick(_QUIET_INTROS, yr)
         else:
             intro = _pick(_DEFAULT_INTROS, yr)
 
         # ── S1 — character + anchor + peak ─────────────────────────────
         s1_parts: list[str] = [intro]
-        if top_city and top_city_n and top_city_n > max(40, total * 0.10):
+        if top_city and top_city_n > max(40, total * 0.10):
             s1_parts.append(_pick(_ANCHOR_PHRASES, yr, 1).format(city=top_city))
-        if peak_mon_name:
+        if peak_mon_name and not early:
             vibe = _MONTH_VIBE.get(peak_mon_name, "")
             vibe_str = (vibe + " ") if vibe else ""
             s1_parts.append(_pick(_PEAK_PHRASES, yr, 2).format(vibe=vibe_str, mon=peak_mon_name))
@@ -1723,7 +1742,7 @@ def process(
         if fv and lv and fv != lv:
             fc_str = f" in {fc}" if fc and fc != top_city else ""
             lc_str = f" in {lc}" if lc and lc != top_city else ""
-            sentence5 = _pick(_OPEN_CLOSE, yr, 9).format(
+            sentence5 = _pick(_OPEN_SO_FAR if running else _OPEN_CLOSE, yr, 9).format(
                 fv=fv, fc=fc_str, fm=fm, lv=lv, lc=lc_str, lm=lm) + "."
 
         # ── S6 — a line in my own words (a real shout that year) ───────

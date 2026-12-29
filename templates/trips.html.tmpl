@@ -474,7 +474,7 @@ function renderGrid(trips){
     const top = ts.length >= 3 ? ts.reduce((m,t)=>t.checkin_count>m.checkin_count?t:m, ts[0]) : null;
     const st = yearStrip(+y, ts);
     return `<section class="yr-sec" id="yr-${y}"><div class="yr-head"><span class="yr-big">${y}</span>
-      <span class="yr-chip">${ts.length} trip${ts.length===1?'':'s'}</span><span class="yr-chip">${st.away} days away</span>
+      <span class="yr-chip">${ts.length} trip${ts.length===1?'':'s'}</span><span class="yr-chip">${st.away} day${st.away===1?'':'s'} away</span>
       <span class="yr-chip"><i style="background:#2fd6b5"></i>ground</span><span class="yr-chip"><i style="background:#ff7a6b"></i>with a flight</span></div>
       ${st.html}<div class="yr-mlab">${MON3.map(m=>`<span>${m.toUpperCase()}</span>`).join('')}</div>
       <div class="tgrid">${ts.map(t=>tripCard(t, t===top)).join('')}</div></section>`;
@@ -581,11 +581,15 @@ function renderTripCulture(t){
     card.style.display = '';
   });
 }
+// Each open or close takes a number; work that finishes under an older one is dropped,
+// so a double click or a quick switch cannot start two maps or show the wrong trip.
+let _tripTurn=0;
 function showTrip(id){
+  const turn=++_tripTurn;
   const t = TRIPS.find(x=>x.id===id);
   if(!t) return Promise.resolve();
   return loadTripCheckins(t).catch(()=>{ t.checkins = t.checkins || []; })
-    .then(()=>{ _renderTrip(t); renderTripCulture(t); renderTripElev(t); });
+    .then(()=>{ if(turn!==_tripTurn) return; _renderTrip(t); renderTripCulture(t); renderTripElev(t); });
 }
 // Height profile: elevation of every check-in (ASTER 30 m, from the build's geo cache),
 // in time order; shown when the trip climbs or drops 150 m or more.
@@ -609,7 +613,7 @@ function renderTripElev(t){
   card.style.display='';
 }
 function _renderTrip(t){
-  const id = t.id;
+  const id = t.id, turn = _tripTurn;
   // Build flat gallery array for this trip (all photos in timeline order)
   _gallery = [];
   const cidGalStart = {};
@@ -680,6 +684,7 @@ function _renderTrip(t){
   // Map
   if(activeMap){ activeMap.remove(); activeMap=null; }
   setTimeout(()=>{
+    if(turn!==_tripTurn) return;
     activeMap = L.map('detailMap',{preferCanvas:true});
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key={{CARTO_KEY}}',
       {attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:19}).addTo(activeMap);
@@ -849,6 +854,7 @@ function decPoly(s){ // polyline5 → [[lat,lng],…]
 }
 
 function showList(){
+  _tripTurn++;
   document.getElementById('detailView').style.display = 'none';
   document.getElementById('listView').style.display = 'block';
   if(activeMap){ activeMap.remove(); activeMap=null; }

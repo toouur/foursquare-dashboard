@@ -434,7 +434,7 @@ const CITY_PAGES={{CITY_PAGES_JSON}};   // {city: slug} for cities with a city-<
 
 let ALL=[];
 
-let YM_IDX={};
+let YM_CNT={};   // "YYYY-MM" → check-ins of that month, local dates
 let META_TOTAL=0;
 let FIRST_TS=null;
 let LANDED=[];   // sorted timestamps of the check-ins you flew to (metrics/flown.py)
@@ -1138,19 +1138,19 @@ function renderCal(){
 
   document.getElementById('calYrLbl').textContent=calYr;
 
-  const curYM=DATA[activeIdx]?new Date(DATA[activeIdx][0]*1000).toISOString().slice(0,7):'';
+  const curYM=DATA[activeIdx]?rowToYmd(DATA[activeIdx]).slice(0,7):'';
 
   document.getElementById('calGrid').innerHTML=MOS.map((m,i)=>{
 
     const ym=`${calYr}-${String(i+1).padStart(2,'0')}`;
 
-    const has=ym in YM_IDX;
+    const has=ym in YM_CNT;
 
     const cur=ym===curYM.slice(0,7);
 
     const sel=ym===selYM;
 
-    const n=has?YM_IDX[ym]:0;
+    const n=has?YM_CNT[ym]:0;
 
     const cnt=n>=1000?Math.round(n/100)/10+'k':n||'';
 
@@ -1170,7 +1170,7 @@ async function _fetchDayCounts(ym){
   if(_ymDaysFetching.has(ym)) return _ymDaysFetching.get(ym);
   const p=(async()=>{
     try{
-      const data=await(await fetch(`/api/feed?_v=refurb&month=${ym}`)).json();
+      const data=await(await fetch(`/api/feed?_v=localtime&month=${ym}`)).json();
       const items=data.items||[];
       const[myr,mmo]=ym.split('-').map(Number);
       const mdays=new Date(myr,mmo,0).getDate();
@@ -1246,7 +1246,7 @@ async function goYMD(ymd){
   const ts=YD_IDX[ymd];
   if(ts==null) return;
   try{
-    const d=await(await fetch(`/api/feed?_v=refurb&cursor=${ts+1}&limit=50`)).json();
+    const d=await(await fetch(`/api/feed?_v=localtime&cursor=${ts+1}&limit=50`)).json();
     const items=d.items||[];
     if(!items.length) return;
     _loadGen++;
@@ -1288,7 +1288,7 @@ async function fetchAndShowMonth(ym){
 
   let rawItems=[];
   try{
-    const res=await fetch(`/api/feed?_v=refurb&month=${ym}`);
+    const res=await fetch(`/api/feed?_v=localtime&month=${ym}`);
     const data=await res.json();
     rawItems=data.items||[];
   }catch(e){}
@@ -1344,7 +1344,7 @@ async function goLatest(){
   if(monthMode) exitMonthView();
   if(revDone){jumpTo(0);return;}
   try{
-    const d=await(await fetch('/api/feed?_v=refurb&limit=100')).json();
+    const d=await(await fetch('/api/feed?_v=localtime&limit=100')).json();
     const items=d.items||[];
     if(!items.length) return;
     _loadGen++;
@@ -1371,7 +1371,7 @@ async function goLatest(){
 async function goOldest(){
   if(monthMode) exitMonthView();
   try{
-    const d=await(await fetch('/api/feed?_v=refurb&oldest=1&limit=100')).json();
+    const d=await(await fetch('/api/feed?_v=localtime&oldest=1&limit=100')).json();
     const items=d.items||[];
     if(!items.length) return;
     _loadGen++;
@@ -1405,7 +1405,7 @@ async function loadFwd(){
   const gen=_loadGen;
   try{
     const cid=fwdCursorId?`&cursor_id=${encodeURIComponent(fwdCursorId)}`:'';
-    const d=await(await fetch(`/api/feed?_v=refurb&limit=50&cursor=${fwdCursor}${cid}`)).json();
+    const d=await(await fetch(`/api/feed?_v=localtime&limit=50&cursor=${fwdCursor}${cid}`)).json();
     if(gen!==_loadGen) return;
     const items=d.items||[];
     if(!items.length){fwdDone=true;return;}
@@ -1431,7 +1431,7 @@ async function loadRev(){
   const gen=_loadGen;
   try{
     const rid=revCursorId?`&after_id=${encodeURIComponent(revCursorId)}`:'';
-    const d=await(await fetch(`/api/feed?_v=refurb&after=${revCursor}${rid}&limit=50`)).json();
+    const d=await(await fetch(`/api/feed?_v=localtime&after=${revCursor}${rid}&limit=50`)).json();
     if(gen!==_loadGen) return;
     const items=d.items||[];
     if(!items.length){revDone=true;return;}
@@ -1527,7 +1527,7 @@ function onSearch(q){
       (r[5]||'').toLowerCase().includes(lo)||(r[6]||'').toLowerCase().includes(lo));
     _applySearchResults(local, ql);
     try{
-      const d=await(await fetch('/api/feed?_v=refurb&q='+encodeURIComponent(ql))).json();
+      const d=await(await fetch('/api/feed?_v=localtime&q='+encodeURIComponent(ql))).json();
       if(gen!==_srchGen) return; // stale
       _applySearchResults(d.items||[], ql);
     }catch(e){console.warn('search',e);}
@@ -1545,7 +1545,7 @@ window.addEventListener('resize',()=>{lastR=[-1,-1];renderVis();});
 
   try{
     const meta=await(await fetch('/feed_meta.json')).json();
-    YM_IDX=meta.ym_index||{};
+    YM_CNT=meta.ym_counts||{};
     META_TOTAL=meta.total||0;
     FIRST_TS=meta.first_ts||null;
     LANDED=meta.landed||[];
@@ -1553,23 +1553,11 @@ window.addEventListener('resize',()=>{lastR=[-1,-1];renderVis();});
     renderCal();
     // ── Page insight ─────────────────────────────────────────────────────────
     (function(){
-      var ym = YM_IDX || {};
-      var months = Object.keys(ym);
-      // Months are newest-first; last entry is oldest month
-      var oldestYm = months.length ? months[months.length - 1] : '';
-      var oldestYr = oldestYm ? oldestYm.split('-')[0] : '';
-      // Compute busiest month by diff between consecutive sorted entries
-      var sorted = months.slice().sort();
+      var months = Object.keys(YM_CNT).sort();
+      var oldestYr = months.length ? months[0].split('-')[0] : '';
       var bestMo = '', bestN = 0;
-      for (var i = 1; i < sorted.length; i++) {
-        var n = (ym[sorted[i]] || 0) - (ym[sorted[i-1]] || 0);
-        if (n > bestN) { bestN = n; bestMo = sorted[i-1]; }
-      }
-      // Also check the last month's absolute offset (it IS the count for that month)
-      // Actually ym values are cumulative from newest → oldest. The first month's count
-      // is the raw value of the most recent month. The last entry value = total of all
-      // months preceding it, so diff logic above is correct.
-      var bestLabel = bestMo ? bestMo.replace('-', '\u2009') : '';
+      months.forEach(function(m){ if (YM_CNT[m] > bestN) { bestN = YM_CNT[m]; bestMo = m; } });
+      var bestLabel = bestMo ? MOS[+bestMo.slice(5) - 1] + ' ' + bestMo.slice(0, 4) : '';
       var txt = (META_TOTAL||0).toLocaleString() + ' check-ins'
         + (oldestYr ? ', dating back to ' + oldestYr : '') + '. '
         + (bestLabel && bestN ? 'Busiest month: ' + bestLabel + ' (' + bestN.toLocaleString() + ' check-ins). ' : '')
@@ -1581,7 +1569,7 @@ window.addEventListener('resize',()=>{lastR=[-1,-1];renderVis();});
 
   let newestData={items:[],has_more:false,next_cursor:null,next_cursor_id:null};
   try{
-    newestData=await(await fetch(`/api/feed?_v=refurb&limit=${PG}`)).json();
+    newestData=await(await fetch(`/api/feed?_v=localtime&limit=${PG}`)).json();
   }catch(e){console.warn('init fetch',e);}
 
   const items=newestData.items||[];
@@ -1596,7 +1584,7 @@ window.addEventListener('resize',()=>{lastR=[-1,-1];renderVis();});
   DATA=ALL;
   buildPos(DATA);
   document.getElementById('vsSizer').style.height=totalH+'px';
-  if(!Object.keys(YM_IDX).length) renderCal();
+  if(!Object.keys(YM_CNT).length) renderCal();
   renderVis();
   if(ALL.length) activate(0,false);
 
