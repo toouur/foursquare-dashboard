@@ -235,7 +235,7 @@
     "_note": "city review 2026-11-13: bus station at 53.17,22.07 (Łomża), was inferred as Białystok"
   },
   "624c081e0e2c082f3679892e": {
-    "city": "Pasargadae",
+    "city": "Madarsoleyman",
     "country": "Iran",
     "_note": "city review 2026-11-13: restaurant by Pasargadae, Foursquare said Shiraz (90 km)"
   },
@@ -1824,5 +1824,90 @@
     "city": "Durankulak",
     "country": "Bulgaria",
     "_note": "Площада на центъра: 1 km from Durankulak, 32 km from Kavarna"
+  },
+  "5949ff35fc9e9420b7eb3be5": {
+    "city": "Raubichi",
+    "country": "Belarus",
+    "_note": "Беговая дорожка «Раубичи»"
+  },
+  "51dd70bc498ef9038129e6fa": {
+    "city": "Għajnsielem",
+    "country": "Malta",
+    "_note": "Pjazza Indipendenza: the square of Għajnsielem"
+  },
+  "5001ce62e4b0b1602bcc6c06": {
+    "city": "Floriana",
+    "country": "Malta",
+    "_note": "Fosos: outside the walls of Valletta"
+  },
+  "52d004ac498e0fc6e853ff1e": {
+    "city": "Floriana",
+    "country": "Malta",
+    "_note": "Pjazza Giovanni XXIII"
+  },
+  "56583c12498e840920f6fd5d": {
+    "city": "Paola",
+    "country": "Malta",
+    "_note": "the green bean: on Paola Square"
+  },
+  "4fbf38b5e4b07afe94b40e5e": {
+    "city": "Pembroke",
+    "country": "Malta",
+    "_note": "Swieqi - Pembroke Park + Ride 2: same place as Park + Ride 1"
+  },
+  "6210bca67ef4586cf1e6d7e5": {
+    "city": "Poiana Brașov",
+    "country": "Romania",
+    "_note": "Magazin Tedi Shop"
+  },
+  "5c73dd731acf11002cab85eb": {
+    "city": "Poiana Brașov",
+    "country": "Romania",
+    "_note": "Poiana Brașov ski resort"
+  },
+  "4f17b47ee4b062dab937bfc3": {
+    "city": "Canti",
+    "country": "Indonesia",
+    "_note": "Pantai Munca Indah: next to the Canti pier"
+  },
+  "5f49e202a1c2a845490c0dfb": {
+    "city": "Căpățânenii Ungureni",
+    "country": "Romania",
+    "_note": "Statuia Omul de Fier: at the Vidraru dam"
+  },
+  "4c5921212091a5938b345cd0": {
+    "city": "Chanak",
+    "country": "Uzbekistan",
+    "_note": "Oybek border post: nearest village, Bekabad is 36 km away"
+  },
+  "507ab89ee4b027cede4b3ff8": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
+  },
+  "4f0fe36ee4b0960dfd2b304e": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
+  },
+  "516a4611498e8d42b195d230": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
+  },
+  "516a430be4b05c4b9dfaedd1": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
+  },
+  "516a3e91498e28efdf7254fb": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
+  },
+  "507ab86ee4b0a4757e99b03b": {
+    "city": "Madarsoleyman",
+    "country": "Iran",
+    "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
   }
 }
