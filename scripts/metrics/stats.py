@@ -1089,11 +1089,9 @@ def process(
         return False
 
     _seg_rows = []
-    for r in sorted(rows, key=lambda r: int(r.get("date", "0") or "0")):
+    for r in _km_rows:             # the same points as total_km
         try:
             t = int(r["date"]); la = float(r["lat"]); lo = float(r["lng"])
-            if la == 0 and lo == 0:
-                continue
             _seg_rows.append((t, la, lo, _lt(r).year))
         except (ValueError, KeyError, TypeError):
             pass
