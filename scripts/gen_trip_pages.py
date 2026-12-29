@@ -166,7 +166,7 @@ def _render_trip_page(trip: dict, checkins: list[dict],
 <meta name="twitter:card" content="summary">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{{--bg:#0b0d13;--card:#12151f;--card2:#181c28;--border:#222738;--gold:#e8b86d;--teal:#4ecdc4;--muted:#4a5270;--text:#cdd5f0;--text2:#7a85a8;}}
+:root{{--bg:#0b0d13;--card:#12151f;--card2:#181c28;--border:#222738;--gold:#e8b86d;--teal:#4ecdc4;--muted:#8790b4;--text:#cdd5f0;--text2:#7a85a8;}}
 *{{margin:0;padding:0;box-sizing:border-box;}}
 body{{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}}
 a{{color:inherit;text-decoration:none;}}
@@ -235,7 +235,7 @@ a:hover{{color:var(--gold);}}
   <div class="hero-title">{_esc(base_name)}{('<span class="hero-icon">' + icon + '</span>') if icon else ''}</div>
   <div class="hero-dates">{start_date} – {end_date}</div>
   <div class="kpis">
-    <div class="kpi"><div class="kpi-v">{duration}</div><div class="kpi-l">Days</div></div>
+    <div class="kpi"><div class="kpi-v">{duration}</div><div class="kpi-l">{"Day" if str(duration) == "1" else "Days"}</div></div>
     <div class="kpi"><div class="kpi-v">{checkin_count:,}</div><div class="kpi-l">Check-ins</div></div>
     <div class="kpi"><div class="kpi-v">{unique_places:,}</div><div class="kpi-l">Places</div></div>
     <div class="kpi"><div class="kpi-v">{len(countries)}</div><div class="kpi-l">Countries</div></div>

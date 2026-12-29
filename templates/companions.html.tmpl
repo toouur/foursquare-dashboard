@@ -31,6 +31,9 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light{--like:#a32a63;}
+body.light .topnav a:visited{color:#54576a;}
+body.light .topnav-logo:visited{color:#7a3e00;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
 .topnav{display:flex;align-items:center;gap:20px;padding:18px 56px;border-bottom:1px solid var(--border);background:var(--card);}
@@ -50,7 +53,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .gs-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;}
 .gs-input::placeholder{color:var(--muted);}
 .gs-esc-hint{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:2px 6px;cursor:pointer;flex-shrink:0;}
-.topnav a:visited{color:#4a5270;}
+.topnav a:visited{color:#8790b4;}
 .topnav-logo:visited{color:#e8b86d;}
 /* ── People strip (replaces the sticky sidebar that covered the log on phones) ── */
 /* desktop: the avatars wrap onto a second row; phones: a swipeable row with no scrollbar */
@@ -410,10 +413,10 @@ function show(idx){
       ${uid?`<a class="person-name" href="https://foursquare.com/user/${uid}" target="_blank" rel="noopener">${esc(name)}</a>`:`<div class="person-name">${esc(name)}</div>`}
     </div></div>
     <div class="pf-kpis">
-      <div class="pf-kpi"><b>${count.toLocaleString()}</b><span>check-ins together</span></div>
+      <div class="pf-kpi"><b>${count.toLocaleString()}</b><span>check-in${count===1?'':'s'} together</span></div>
       <div class="pf-kpi"><b>${yrs<1?Math.max(1,Math.round(yrs*12))+' mo':Math.round(yrs)+' yr'+(Math.round(yrs)===1?'':'s')}</b><span>from first to latest</span></div>
-      <div class="pf-kpi"><b>${nCities}</b><span>cities · ${nCtry} countr${nCtry===1?'y':'ies'}</span></div>
-      <div class="pf-kpi"><b>${together.length}</b><span>trips together</span></div>
+      <div class="pf-kpi"><b>${nCities}</b><span>${nCities===1?'city':'cities'} · ${nCtry} countr${nCtry===1?'y':'ies'}</span></div>
+      <div class="pf-kpi"><b>${together.length}</b><span>trip${together.length===1?'':'s'} together</span></div>
       ${LIKED_BY[uid]?`<div class="pf-kpi"><b>♥ ${LIKED_BY[uid].toLocaleString()}</b><span>of your check-ins liked</span></div>`:''}
     </div>
     <div class="bento">
@@ -563,7 +566,7 @@ show(idx>=0?idx:0);
     const mx=LIKERS[0][2];
     const likerRow=([id,nm,c])=>`<div class="cc-row" style="grid-template-columns:minmax(0,200px) 1fr 50px">
       <div class="cc-name">${esc(nm)}</div><div style="height:6px;border-radius:3px;background:var(--card);overflow:hidden"><i style="display:block;height:100%;width:${Math.round(100*c/mx)}%;background:linear-gradient(90deg,#ff6fae,#ff9a6b)"></i></div>
-      <div style="font-family:'DM Mono',monospace;font-size:.7rem;color:#ff8fbf;text-align:right">♥ ${c.toLocaleString()}</div></div>`;
+      <div style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--like,#ff8fbf);text-align:right">♥ ${c.toLocaleString()}</div></div>`;
     const showLikers=all=>{
       document.getElementById('likersList').innerHTML=(all?LIKERS:LIKERS.slice(0,20)).map(likerRow).join('')+
         (!all&&LIKERS.length>20?`<button class="more-btn" onclick="showAllLikers()">SHOW ALL ${LIKERS.length} ▾</button>`:'');
@@ -594,10 +597,11 @@ show(idx>=0?idx:0);
     document.getElementById('reachCard').style.display='';
     const list=document.getElementById('reachList'), mapEl=document.getElementById('reachMap');
     let lay=null, G=null, pick=RC[0].name;
+    const pl=(n,one,many)=>n+' '+(+n===1?one:many);
     list.innerHTML=RC.map((c,i)=>`<button type="button" class="cc-row reach-row${i===0?' on':''}" data-i="${i}" aria-pressed="${i===0}">
         <div class="cc-name">${esc(c.name)}</div>
         <div class="cc-flags" style="justify-content:flex-start;gap:6px">${c.country_list.slice(0,14).map(co=>flagHtml(co,'1.05em')).join('')}</div>
-        <div class="reach-n">${(CN[c.name]||[])[6]??c.countries} countries · ${c.regions} regions · ${(CN[c.name]||[])[5]??c.cities} cities · ${((CN[c.name]||[])[1]??c.checkins).toLocaleString('en-US')} together</div>
+        <div class="reach-n">${pl((CN[c.name]||[])[6]??c.countries,'country','countries')} · ${pl(c.regions,'region','regions')} · ${pl((CN[c.name]||[])[5]??c.cities,'city','cities')} · ${((CN[c.name]||[])[1]??c.checkins).toLocaleString('en-US')} together</div>
       </button>`).join('');
     const paint=()=>{ if(!lay) return; const on=new Set((RC.find(c=>c.name===pick)||{}).codes||[]);
       lay.setStyle(f=>on.has(f.properties.code)?{color:'#4ecdc4',weight:1,opacity:.9,fillColor:'#4ecdc4',fillOpacity:.5}

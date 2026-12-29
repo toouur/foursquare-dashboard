@@ -31,6 +31,8 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light .lists-hero h1,body.light .dh-name{color:var(--text);}
+body.light .vc-closed{color:#a82a28;border-color:rgba(168,42,40,.5);}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
 .page{display:flex;flex-direction:column;height:100vh;}
@@ -681,7 +683,7 @@ function renderListItems(){
     const top = lst.ctop?[lst.ctop]:null;
     const upd = lst.updatedAt ? new Date(lst.updatedAt*1000).toLocaleDateString('en-GB',{month:'short',year:'numeric'}) : '';
     return `<a class="lt" onclick="selectList(${origIdx})">${cover||'<span class="lt-ph">📋</span>'}<div class="lt-b">${top?flagHtml(top[0]):''}
-      <div class="lt-n" title="${esc(lst.name)}">${esc(lst.name)}</div><div class="lt-m">${(lst.count||0).toLocaleString('en-US')} places${upd?' · updated '+upd:''}</div>
+      <div class="lt-n" title="${esc(lst.name)}">${esc(lst.name)}</div><div class="lt-m">${(lst.count||0).toLocaleString('en-US')} place${lst.count===1?'':'s'}${upd?' · updated '+upd:''}</div>
       <div class="lt-pr"><i style="width:${pct}%"></i></div><div class="lt-pv">${v.toLocaleString('en-US')} visited · ${pct}%</div></div></a>`;
   }).join('') + '</div>';
 }
@@ -711,7 +713,7 @@ function selectList(idx){
     document.getElementById('listsHero').style.display='none';
     document.getElementById('detailEmpty').style.display='none';
     document.getElementById('detailContent').style.display='flex';
-    document.getElementById('detailHeader').innerHTML='<button class="dh-back" onclick="showIndex()">← All lists</button><div class="dh-name">'+esc(lst.name)+'</div><div class="dh-meta"><span>Loading '+(lst.count||0)+' venues…</span></div>';
+    document.getElementById('detailHeader').innerHTML='<button class="dh-back" onclick="showIndex()">← All lists</button><div class="dh-name">'+esc(lst.name)+'</div><div class="dh-meta"><span>Loading '+(lst.count||0)+(lst.count===1?' venue…':' venues…')+'</span></div>';
     document.getElementById('venuesScroll').innerHTML='';
     return;
   }
@@ -745,7 +747,7 @@ function selectList(idx){
       <div><div><b>${Math.round(100*pctV)}%</b><span>visited</span></div></div></div><div style="min-width:0">
     <div class="dh-name">${lst.url?`<a href="${esc(lst.url)}" target="_blank" rel="noopener">${esc(lst.name)}</a>`:esc(lst.name)}</div>
     <div class="dh-meta">
-      <span>${lst.count} venues</span>
+      <span>${lst.count} venue${lst.count===1?'':'s'}</span>
       <span class="dh-visited">✓ ${visitedCount} visited</span><span>${(lst.count||0)-visitedCount} to go</span>
       ${withCoords?`<span>${withCoords} on map</span>`:''}
     </div>
@@ -1146,7 +1148,7 @@ function _renderCustomVenues(customs) {
   const countEl = document.querySelector('#detailHeader .dh-meta span:first-child');
   if (countEl && lst) {
     const base = lst.count || 0;
-    countEl.textContent = (base + customs.length) + ' venues';
+    countEl.textContent = (base + customs.length) + (base + customs.length === 1 ? ' venue' : ' venues');
   }
   if (!customs.length) return;
   const scroll = document.getElementById('venuesScroll');

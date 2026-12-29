@@ -31,6 +31,7 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light .vc-closed{color:#a82a28;border-color:rgba(168,42,40,.5);}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
 .page{display:flex;flex-direction:column;height:100vh;}
@@ -146,9 +147,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 </div>
   <div class="topbar">
     <h1>Rated Places</h1>
-    <button class="sbtn act" id="fLike"    onclick="setFilter('like',this)"><span>❤️</span> Liked <span id="cntLike" style="opacity:.55;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
-    <button class="sbtn"     id="fNeutral" onclick="setFilter('neutral',this)"><span style="filter:grayscale(1) brightness(0.55)">😐</span> Neutral <span id="cntNeutral" style="opacity:.55;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
-    <button class="sbtn"     id="fDislike" onclick="setFilter('dislike',this)"><span style="filter:saturate(0.25) brightness(0.55)">💔</span> Disliked <span id="cntDislike" style="opacity:.55;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
+    <button class="sbtn act" id="fLike"    onclick="setFilter('like',this)"><span>❤️</span> Liked <span id="cntLike" style="opacity:.85;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
+    <button class="sbtn"     id="fNeutral" onclick="setFilter('neutral',this)"><span style="filter:grayscale(1) brightness(0.55)">😐</span> Neutral <span id="cntNeutral" style="opacity:.85;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
+    <button class="sbtn"     id="fDislike" onclick="setFilter('dislike',this)"><span style="filter:saturate(0.25) brightness(0.55)">💔</span> Disliked <span id="cntDislike" style="opacity:.85;font-size:.65rem;font-family:'DM Mono',monospace;"></span></button>
     <button class="sbtn"     id="fClosed"  onclick="toggleClosed(this)">Closed only</button>
     <select class="sbtn" id="fYear" aria-label="Filter by year" onchange="setYear(this.value)" style="padding:4px 7px;cursor:pointer;"></select>
     <div class="tb-right">

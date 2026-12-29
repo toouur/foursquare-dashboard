@@ -77,7 +77,7 @@ header .sub{margin-top:8px;font-family:'DM Mono',monospace;font-size:0.72rem;let
 .th-cold{--c:var(--cold);--g:linear-gradient(90deg,#9fe3dc,#6db6ff,#3d6fe0);}
 .th-peak{--c:var(--peak);--g:linear-gradient(90deg,#7fd1a3,#b9a7ff);}
 .th-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;}
-.th-k{font-size:.84rem;font-weight:600;color:var(--text);}
+.th-k{font-size:.84rem;font-weight:600;color:var(--c,var(--teal));}
 .th-left{font-size:.76rem;color:var(--text2);}
 .th-v{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;line-height:1;color:var(--c);margin-top:12px;}
 .th-v small{font-size:1.1rem;opacity:.75;font-weight:400;margin-left:3px;}
@@ -233,7 +233,7 @@ body.light{--up:#17693f;--dn:#a82a28;--heat:#a8460f;--cold:#1d5aa6;--peak:#5a45a
 .hm-t.big b{font-size:3rem;line-height:1;}
 .hm-t.big span{font-size:.9rem;}
 .hm-t.zero b{color:var(--muted);}
-.hm-h{font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:8px;}
+.hm-h{font-size:.8rem;font-weight:600;color:var(--teal);margin-bottom:8px;}
 .hm-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;margin-top:22px;}
 .hm-bar{display:grid;grid-template-columns:128px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:5px 0;font-size:.82rem;color:var(--text);}
 .hm-bar .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -242,7 +242,7 @@ body.light{--up:#17693f;--dn:#a82a28;--heat:#a8460f;--cold:#1d5aa6;--peak:#5a45a
 .hm-bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);}
 .hm-chips{display:flex;flex-wrap:wrap;gap:6px;}
 .hm-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:.78rem;line-height:1.35;color:var(--text);text-decoration:none;}
-body.light .hm-chip{color:var(--text);}
+body.light .hm-chip,body.light .hm-bar a{color:var(--text);}
 .hm-chip small{font-size:.92em;color:var(--text2);}
 a.hm-chip:hover{border-color:var(--coral);}
 .hm-kept{font-size:.86rem;color:var(--text2);}.hm-kept b{color:var(--text);font-weight:600;}
@@ -358,7 +358,7 @@ a.hm-chip:hover{border-color:var(--coral);}
 .otd-chip{flex:0 0 auto;font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 13px;cursor:pointer;white-space:nowrap;transition:border-color 0.15s,color 0.15s,background 0.15s;}
 .otd-chip:hover{border-color:var(--gold);color:var(--text);}
 .otd-chip.active{background:var(--gold);border-color:var(--gold);color:#0b0d13;font-weight:600;}
-.otd-chip .otd-ct{opacity:0.55;margin-left:6px;}
+.otd-chip .otd-ct{opacity:1;margin-left:6px;}
 .otd-chip.active .otd-ct{opacity:0.8;}
 .otd-ann{margin-top:10px;font-size:.8rem;color:var(--text2);line-height:1.8;}
 .otd-ann>em{font-style:normal;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-right:8px;}
@@ -591,7 +591,10 @@ a.hm-chip:hover{border-color:var(--coral);}
 /* ── 2026 refresh: the sunset palette of the year/years/country pages, laid over
    the existing layout — markup and scripts are untouched ── */
 :root{--sun:linear-gradient(135deg,#f6d38b 0%,#ff9a6b 55%,#ff6fae 100%);--coral:#ff9a6b;--coral-soft:#ffb38f;}
-body.light{--sun:linear-gradient(135deg,#a8661a 0%,#c4552d 55%,#b8336a 100%);--coral:#b4502a;--coral-soft:#a4482a;}
+body.light{--sun:linear-gradient(135deg,#a8661a 0%,#c4552d 55%,#b8336a 100%);--coral:#94401f;--coral-soft:#94401f;}
+body.light .cat-pill.active{color:#fff;}
+body.light .mob-nav{background:rgba(229,224,215,.97);}
+body.light .rc-closed{color:#a82a28;border-color:rgba(168,42,40,.5);}
 header h1{background:var(--sun);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 .kpi .num{background:var(--sun);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 .recent-title,.card-title{color:var(--coral);}
@@ -1925,7 +1928,7 @@ function buildCountriesMap(){
     });
 
     L.marker([lat,lng],{icon})
-      .bindTooltip(`<b>${esc(country)}</b> &nbsp;${count.toLocaleString()} check-ins`,{
+      .bindTooltip(`<b>${esc(country)}</b> &nbsp;${count.toLocaleString()} check-in${count===1?'':'s'}`,{
         direction:'top',opacity:0.97,offset:[0,-half]})
       .addTo(countriesMapInst);
   });
@@ -2121,7 +2124,7 @@ function buildByCountry(sort){
     return `<div class="country-group" data-country="${esc(country).toLowerCase()}">
       <div class="country-group-header">
         <span class="country-group-name">${f} ${esc(country)}</span>
-        <span class="country-group-meta">${data.cities.length} cities · ${(countryTotals[country]||data.total).toLocaleString()}</span>
+        <span class="country-group-meta">${data.cities.length} ${data.cities.length===1?'city':'cities'} · ${(countryTotals[country]||data.total).toLocaleString()}</span>
       </div>
       <div class="country-city-list">${cityRows}</div>
     </div>`;
@@ -2215,8 +2218,8 @@ function buildCityMap(){
     if(!coords) return;
     const pop=worldPopMap[name.toLowerCase()];
     const popStr=pop?(pop>=1?pop.toFixed(1)+'M':(pop*1000).toFixed(0)+'K'):'';
-    const tooltip=popStr?`${name} (${popStr}) · ${count.toLocaleString()} check-ins`
-                        :`${name} · ${count.toLocaleString()} check-ins`;
+    const tooltip=popStr?`${name} (${popStr}) · ${count.toLocaleString()} check-in${count===1?'':'s'}`
+                        :`${name} · ${count.toLocaleString()} check-in${count===1?'':'s'}`;
     L.circleMarker([coords[0],coords[1]],{radius:5,color:'#4ec9b0',fillColor:'#4ec9b0',fillOpacity:0.8,weight:1})
       .bindTooltip(tooltip,{direction:'top',opacity:0.9}).addTo(cityDotLayer);
   });
@@ -2401,7 +2404,7 @@ function buildCityMap(){
     document.getElementById('ciDrawerBody').innerHTML='';
     document.getElementById('ciDrawerTitle').textContent=filter.label||'';
     const initCount=filter.count||null;
-    document.getElementById('ciDrawerCount').textContent=initCount?initCount.toLocaleString()+' check-ins':'';
+    document.getElementById('ciDrawerCount').textContent=initCount?initCount.toLocaleString()+(+initCount===1?' check-in':' check-ins'):'';
     document.getElementById('ciDrawerFoot').style.display='none';
     document.getElementById('ciDrawer').classList.add('open');
     document.getElementById('ciDrawerScrim').classList.add('open');

@@ -33,6 +33,7 @@ STYLE = ("<style data-closed>.closed-tag,.score-tag{display:inline-block;font-fa
          "font-weight:400;letter-spacing:.04em;line-height:1.4;color:#ef4444;-webkit-text-fill-color:#ef4444;"
          "border:1px solid rgba(239,68,68,.45);border-radius:3px;padding:1px 4px;margin-left:5px;"
          "vertical-align:middle;white-space:nowrap;text-transform:none;flex:none;}"
+         "body.light .closed-tag:not(.pd *){color:#a82a28;-webkit-text-fill-color:#a82a28;border-color:rgba(168,42,40,.5);}"
          # one-line rows: a long name (.nt) is shortened, the marks after it stay in sight
          ":has(>.nt){display:flex!important;align-items:center;min-width:0;}"
          ".nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"

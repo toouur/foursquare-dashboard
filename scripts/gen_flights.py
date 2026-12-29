@@ -425,6 +425,7 @@ a{{color:var(--teal);}}
 
 .crumb{{position:fixed;top:14px;left:18px;z-index:200;font-family:'DM Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);background:rgba(18,21,31,.85);backdrop-filter:blur(8px);border:1px solid var(--border);padding:6px 12px;border-radius:6px;text-decoration:none;}}
 .crumb:hover{{color:var(--gold);}}
+body.light .crumb,body.light .side-nav{{background:rgba(220,215,208,.97);}}
 
 /* ── Hero: title, then the route map as the centrepiece ── */
 .hero{{padding:64px 28px 10px;max-width:1300px;margin:0 auto;position:relative;}}
@@ -616,11 +617,11 @@ details[open] .ly-arrow{{transform:rotate(90deg);}}
 <div class="log" style="padding-bottom:0"><div class="log-h">The <em>log</em></div></div>
 <div class="fbar">
   <span class="lbl">Year</span>
-  <select id="fYear"><option value="">All</option></select>
+  <select id="fYear" aria-label="Year"><option value="">All</option></select>
   <span class="lbl">Airline</span>
-  <select id="fAirline"><option value="">All</option></select>
+  <select id="fAirline" aria-label="Airline"><option value="">All</option></select>
   <span class="lbl">Aircraft</span>
-  <select id="fAircraft"><option value="">All</option></select>
+  <select id="fAircraft" aria-label="Aircraft"><option value="">All</option></select>
   <input id="fQ" type="text" placeholder="Search route / airport / note…" style="width:240px;">
   <span class="count" id="fCount"></span>
 </div>

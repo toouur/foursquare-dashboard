@@ -367,7 +367,13 @@ function moreLog(){{
 </html>"""
 
 
+_ONE = {"check-ins": "check-in", "venues": "venue", "years": "year", "cities": "city",
+        "days": "day", "days in transit": "day in transit"}
+
+
 def _kpi(num: str, lbl: str) -> str:
+    if num == "1":
+        lbl = _ONE.get(lbl, lbl)
     return f'<div class="kpi"><div class="kpi-num">{num}</div><div class="kpi-lbl">{_esc(lbl)}</div></div>'
 
 
@@ -603,7 +609,7 @@ def _once_and_not_yet(crows: list[dict], cat_cfg: dict, global_eg: Counter) -> s
             yr = row_local(r).year if _ts(r) else ""
             chips.append(f'<a class="chip" href="/venue.html#{_esc(r["venue_id"].strip())}">'
                          f'{_esc((r.get("venue") or "").strip())}{score_tag(r["venue_id"])}{marker(r["venue_id"])}<b>{yr}</b></a>')
-        out += (f'<section><div class="sec-h">Been once · {len(once):,} places</div>'
+        out += (f'<section><div class="sec-h">Been once · {len(once):,} place{'' if len(once) == 1 else 's'}</div>'
                 '<div class="sec-note">Cafés, bars, sights and parks you have visited a single time, newest first.</div>'
                 '<div class="chips">' + "".join(chips) + "</div></section>")
     here = {explorer.get(_cat(r)) for r in crows}

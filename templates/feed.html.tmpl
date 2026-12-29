@@ -42,6 +42,11 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light .day-row b{color:#94401f;}
+body.light .fcard:not(.active) .fc-stop{color:#7a3e00;}
+body.light .gap-row.g-sm .gap-lbl{color:var(--muted);}
+body.light .gap-row.g-sm .gap-line{background:rgba(0,0,0,.12);}
+body.light .gap-row.g-md .gap-lbl{color:var(--gold);}
 
 *{box-sizing:border-box;margin:0;padding:0;}
 
@@ -199,11 +204,11 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 
 .g-sm .gap-line{background:rgba(255,255,255,.055);}
 
-.g-sm .gap-lbl{font-size:.50rem;color:rgba(255,255,255,.18);}
+.g-sm .gap-lbl{font-size:.50rem;color:var(--muted);}
 
 .g-md .gap-line{background:rgba(232,184,109,.18);}
 
-.g-md .gap-lbl{font-size:.56rem;color:rgba(232,184,109,.55);}
+.g-md .gap-lbl{font-size:.56rem;color:rgba(232,184,109,.8);}
 
 .g-lg .gap-line{background:rgba(232,184,109,.45);height:2px;}
 
@@ -841,7 +846,7 @@ function fillW(i,w){
 
   const tStr=t!=null?`${Math.round(t)}°C`:'';
 
-  if(ic||tStr) wrow.innerHTML=`<span>${ic}</span><span>${tStr}</span>${desc?`<span style="opacity:.7">${desc}</span>`:''}`;
+  if(ic||tStr) wrow.innerHTML=`<span>${ic}</span><span>${tStr}</span>${desc?`<span style="opacity:.9">${desc}</span>`:''}`;
 
   else wrow.innerHTML='';
 
@@ -1316,10 +1321,10 @@ async function fetchAndShowMonth(ym){
   renderCal();
 
   const[yr2,mo2]=ym.split('-').map(Number);
-  const label=`${MOS[mo2-1]} ${yr2} · ${items.length.toLocaleString()} check-ins`;
+  const label=`${MOS[mo2-1]} ${yr2} · ${items.length.toLocaleString()} check-in${items.length===1?'':'s'}`;
   document.getElementById('monthBarLabel').textContent=label;
   document.getElementById('monthBar').classList.add('visible');
-  document.getElementById('badge').textContent=items.length.toLocaleString()+' check-ins';
+  document.getElementById('badge').textContent=items.length.toLocaleString()+(items.length===1?' check-in':' check-ins');
 }
 
 function exitMonthView(){

@@ -26,7 +26,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="stylesheet" href="{{SITE_CSS_LINK}}">
 <style>
-:root{--bg:#0b0d13;--card:#12151f;--card2:#181c28;--border:#222738;--gold:#e8b86d;--teal:#4ecdc4;--muted:#4a5270;--text:#cdd5f0;--text2:#7a85a8;}
+:root{--bg:#0b0d13;--card:#12151f;--card2:#181c28;--border:#222738;--gold:#e8b86d;--teal:#4ecdc4;--muted:#8790b4;--text:#cdd5f0;--text2:#7a85a8;}
 body.light{--bg:#ddd8cf;--card:#f0ece3;--card2:#e5e0d7;--border:#aaa49a;--gold:#7a3e00;--teal:#155c58;--muted:#54576a;--text:#15172a;--text2:#373b58;}
 body.light header{background:linear-gradient(160deg,#d6d1c8 0%,#dedad1 70%);}
 body.light .side-nav{background:rgba(220,215,208,0.97);}
@@ -34,6 +34,7 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light .filter-pill.active{color:#fff;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
 a{color:inherit;}
@@ -445,10 +446,10 @@ function tripCard(t, big){
       <div class="tc-name">${esc(bareName(t.name))}${bike}</div>
       <div class="tc-countries">${t.countries.slice(0,6).map(tFlag).join('')}<span class="c">${esc((t.cities||[]).slice(0,3).join(' · '))}</span></div>
       <div class="tc-stats">
-        <span class="tc-stat"><b>${t.checkin_count.toLocaleString()}</b> check-ins</span>
-        <span class="tc-stat"><b>${t.unique_places.toLocaleString()}</b> places</span>
+        <span class="tc-stat"><b>${t.checkin_count.toLocaleString()}</b> check-in${t.checkin_count===1?'':'s'}</span>
+        <span class="tc-stat"><b>${t.unique_places.toLocaleString()}</b> place${t.unique_places===1?'':'s'}</span>
         ${(t.km||0)>0?`<span class="tc-stat"><b>${t.km.toLocaleString()}</b> km</span>`:''}
-        ${t.photo_count>0?`<span class="tc-stat tc-photos-link" onclick="event.preventDefault();event.stopPropagation();showTrip(${t.id}).then(()=>setTimeout(scrollToPhotos,300))"><b>${t.photo_count.toLocaleString()}</b> photos</span>`:''}
+        ${t.photo_count>0?`<span class="tc-stat tc-photos-link" onclick="event.preventDefault();event.stopPropagation();showTrip(${t.id}).then(()=>setTimeout(scrollToPhotos,300))"><b>${t.photo_count.toLocaleString()}</b> photo${t.photo_count===1?'':'s'}</span>`:''}
       </div>
     </div></a>`;
 }
@@ -630,11 +631,11 @@ function _renderTrip(t){
   if((t.tags||[]).includes('bicycle')){const _sp=document.createElement('span');_sp.className='trip-icon';_sp.textContent=' 🚲';_h2.appendChild(_sp);}
   document.getElementById('detailDates').textContent = t.start_date + ' – ' + t.end_date;
   document.getElementById('detailKpis').innerHTML =
-    `<div class="detail-kpi"><div class="num">${t.duration}</div><div class="lbl">Days</div></div>
+    `<div class="detail-kpi"><div class="num">${t.duration}</div><div class="lbl">Day${t.duration===1?'':'s'}</div></div>
      <div class="detail-kpi"><div class="num">${t.checkin_count.toLocaleString()}</div><div class="lbl">Check-ins</div></div>
      <div class="detail-kpi"><div class="num">${t.unique_places.toLocaleString()}</div><div class="lbl">Unique Places</div></div>
-     <div class="detail-kpi"><div class="num">${t.countries.length}</div><div class="lbl">Countries</div></div>
-     ${t.photo_count>0?`<span class="detail-photos-btn" style="cursor:pointer" onclick="scrollToPhotos()">📸 ${t.photo_count.toLocaleString()} photos</span>`:''}  `;
+     <div class="detail-kpi"><div class="num">${t.countries.length}</div><div class="lbl">${t.countries.length===1?'Country':'Countries'}</div></div>
+     ${t.photo_count>0?`<span class="detail-photos-btn" style="cursor:pointer" onclick="scrollToPhotos()">📸 ${t.photo_count.toLocaleString()} photo${t.photo_count===1?'':'s'}</span>`:''}  `;
   // Countries + cities
   document.getElementById('detailCountries').innerHTML =
     t.countries.map(c=>`<span class="detail-country">🌍 ${c}</span>`).join('')
@@ -658,7 +659,7 @@ function _renderTrip(t){
   });
   document.getElementById('detailTimeline').innerHTML = Object.keys(byDay).sort().map(day=>
     `<div class="tl-day">
-      <div class="tl-day-header">${day} &nbsp;·&nbsp; ${byDay[day].length} check-ins</div>
+      <div class="tl-day-header">${day} &nbsp;·&nbsp; ${byDay[day].length} check-in${byDay[day].length===1?'':'s'}</div>
       ${byDay[day].map(c=>{
         const fsUrl = c.venue_id ? `/venue.html#${c.venue_id}` : null;
         const cPhotos = (PIX_DIR && c.photos) ? c.photos : [];

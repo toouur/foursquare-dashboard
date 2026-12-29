@@ -308,6 +308,10 @@ _SMALL_NUMS = ["zero", "one", "two", "three", "four", "five", "six",
                "seven", "eight", "nine", "ten", "eleven", "twelve"]
 
 
+def _count(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
 def _nword(n: int) -> str:
     """Counts up to twelve as words ('seven'), larger ones as digits."""
     return _SMALL_NUMS[n] if 0 <= n < len(_SMALL_NUMS) else f"{n:,}"
@@ -939,6 +943,7 @@ html.js .mo:not(.in){{opacity:0;transform:translateY(40px);}}
 /* ── Year nav (prev/next) ── */
 .year-nav{{display:flex;justify-content:space-between;gap:20px;padding:60px 28px 80px;max-width:1200px;margin:0 auto;position:relative;z-index:5;}}
 .year-nav a{{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(18,21,31,0.78);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:12px;padding:14px 22px;text-decoration:none;color:var(--text);font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;transition:border-color .2s;}}
+body.light .year-nav a{{background:var(--card);}}
 .year-nav a:hover{{border-color:var(--gold);}}
 .year-nav a span:last-child{{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--gold);}}
 .year-nav .end{{text-align:right;align-items:flex-end;}}
@@ -1679,7 +1684,7 @@ def build_page(
                 f'<div class="mo-text-box">'
                 f'<div class="mo-num">{mo_num}</div>'
                 f'<div class="mo-name">{mo_name}</div>'
-                f'<div class="mo-count">{n:,} check-ins</div>'
+                f'<div class="mo-count">{n:,} check-in{"" if n == 1 else "s"}</div>'
                 f'<div class="mo-narrative">{mo_narr}</div>'
                 f'{mood_html}'
                 f'{shout_html}'
@@ -1764,7 +1769,7 @@ def build_page(
                 f'<a class="trip-card" href="/trips.html#trip-{t.get("id")}">'
                 + _trip_cover(t) +
                 f'<div class="trip-body"><div class="trip-name">{_esc(t.get("name", "Trip"))}</div>'
-                f'<div class="trip-meta">{_esc(t.get("start_date", ""))} → {_esc(t.get("end_date", ""))} · {t.get("duration", 0)} days · {t.get("checkin_count", 0)} check-ins</div>'
+                f'<div class="trip-meta">{_esc(t.get("start_date", ""))} → {_esc(t.get("end_date", ""))} · {_count(t.get("duration", 0), "day")} · {_count(t.get("checkin_count", 0), "check-in")}</div>'
                 f'<div class="trip-countries">{" · ".join(_esc(c) for c in (t.get("countries") or [])[:5])}</div>'
                 f'</div></a>'
                 for t in trips_y

@@ -93,7 +93,7 @@ td.d{{font-family:'DM Mono',monospace;font-size:.72rem;}}
 .mrow:last-child{{border-bottom:none;}}
 .mv{{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;}}
 .mv.a{{color:var(--ca);}} .mv.b{{color:var(--cb);text-align:right;}}
-.mv.lose{{opacity:.5;}}
+.mv.lose{{opacity:.75;}}
 .mmid{{min-width:0;}}
 .mlbl{{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:5px;}}
 .mlbl b{{font-family:'DM Mono',monospace;font-size:.62rem;font-weight:400;white-space:nowrap;}}

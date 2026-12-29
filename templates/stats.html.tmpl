@@ -30,6 +30,9 @@ body.light .side-nav a:hover,body.light .side-nav button:hover{background:rgba(0
 body.light .heatmap-tooltip,body.light .map-status{background:rgba(220,215,208,0.97);}
 body.light .card{box-shadow:0 2px 8px rgba(0,0,0,.10);}
 body.light a{color:var(--teal);}
+body.light{--dn:#a82a28;}
+body.light .topnav a:visited{color:#54576a;}
+body.light .ms-tag.t-comeback_long{color:#5a45ad;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
 a{color:inherit;}
@@ -52,7 +55,7 @@ a{color:inherit;}
 .gs-input::placeholder{color:var(--muted);}
 .gs-esc-hint{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:2px 6px;cursor:pointer;flex-shrink:0;}
 /* visited: must use literal hex, not var() */
-.topnav a:visited{color:#4a5270;}
+.topnav a:visited{color:#8790b4;}
 
 /* ── PAGE HEADER ── */
 .page-header{padding:36px 56px 28px;border-bottom:1px solid var(--border);background:linear-gradient(160deg,#0f1220 0%,#0b0d13 70%);}
@@ -199,7 +202,7 @@ a{color:inherit;}
 .ex-ctry .of{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);}
 .ex-ctry .bar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;max-width:260px;}
 .ex-ctry .bar i{display:block;height:100%;background:var(--gold);}
-.ex-ctry.full .n{color:#4ecdc4;}
+.ex-ctry.full .n{color:var(--teal);}
 .ex-more{display:block;margin:10px 0 0;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.08em;color:var(--text);cursor:pointer;}
 .ex-more:hover{border-color:var(--gold);color:var(--gold);}
 @media(max-width:600px){.ex-tiles{grid-template-columns:1fr 1fr;}.ex-tile .v{font-size:1.1rem;}}
@@ -270,7 +273,7 @@ a{color:inherit;}
 .st-toc button:hover,.st-toc button:focus-visible{border-color:var(--gold);color:var(--text);}
 @media(max-width:700px){.st-toc{padding:0 16px 12px;}.st-toc button{min-height:40px;}}
 .st-tabs button.on{background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);color:#1a1206;border-color:transparent;}
-.st-tabs button b{font-weight:400;opacity:.6;margin-left:5px;}
+.st-tabs button b{font-weight:400;opacity:.85;margin-left:5px;}
 .ins-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 56px 0;margin-bottom:14px;max-width:1500px;}
 .ins-grid[hidden]{display:none;}
 .ins{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px 18px;min-width:0;}
@@ -911,7 +914,7 @@ new Chart(document.getElementById('yearChart'),{
     var yr=d[i][0],cnt=d[i][1];
     var delta=i>0?cnt-d[i-1][1]:null;
     var pct=i>0&&d[i-1][1]?((delta/d[i-1][1])*100):null;
-    var col=delta===null?'var(--muted)':delta>=0?'#4ecdc4':'#e63946';
+    var col=delta===null?'var(--muted)':delta>=0?'var(--teal)':'var(--dn,#ff7a7a)';
     var sign=delta===null?'':delta>=0?'+':'';
     var bg=i%2===0?'rgba(255,255,255,.02)':'transparent';
     rows+='<tr style="background:'+bg+';">'
@@ -1717,7 +1720,7 @@ new Chart(document.getElementById('catChart'),{
   var M=S.milestones;if(!M||!M.events)return;
   document.getElementById('milestonesCard').style.display='';
   var R=M.records||{},tiles=[];
-  function tile(n,l,sub){tiles.push('<div class="streak-stat"><div class="s-num">'+n+'</div><div class="s-lbl">'+l+(sub?'<br><span style="font-size:10px;opacity:.7">'+sub+'</span>':'')+'</div></div>');}
+  function tile(n,l,sub){tiles.push('<div class="streak-stat"><div class="s-num">'+n+'</div><div class="s-lbl">'+l+(sub?'<br><span style="font-size:10px;opacity:.95">'+sub+'</span>':'')+'</div></div>');}
   if(R.farthest_day)tile(R.farthest_day.km.toLocaleString()+' km','Farthest from home',esc(R.farthest_day.date));
   if(R.busiest_day)tile(R.busiest_day.n,'Busiest day',esc(R.busiest_day.date));
   if(R.most_countries_day)tile(R.most_countries_day.n,'Countries in a day',esc(R.most_countries_day.date));
@@ -1970,7 +1973,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   if(K&&K.length){
     show('exChainCard');
     put('exChainList',bars(K,function(c){return esc(c.brand);},function(c){return c.countries;},function(c){
-      return '<span title="'+esc(c.country_list.join(', '))+'">'+c.countries+' countries · '+n(c.visits)+' visits</span>';
+      return '<span title="'+esc(c.country_list.join(', '))+'">'+c.countries+(c.countries===1?' country · ':' countries · ')+n(c.visits)+(c.visits===1?' visit</span>':' visits</span>');
     },'var(--gold)')+'<div class="ex-sub">First and latest</div>'+K.slice(0,8).map(function(c){
       return row(esc(c.brand),esc(c.first.city)+' '+esc(c.first.date)+' → '+esc(c.last.city)+' '+esc(c.last.date),c.cities+' cities');
     }).join(''));
@@ -2052,8 +2055,8 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     var pc=function(x){var p=Math.round((x-1)*100);return (p>0?'+':'')+p+'%';};
     put('exMoodCols',['rain','freezing','hot'].filter(function(b){return MD.buckets[b];}).map(function(b){var B=MD.buckets[b];
       return '<div><div class="ex-sub">'+lab[b]+' · '+n(B.n)+' check-ins</div>'
-        +B.more.map(function(g){return row(esc(g[0]),n(g[2])+' check-ins','<span style="color:#4ecdc4">'+pc(g[1])+'</span>');}).join('')
-        +B.less.map(function(g){return row(esc(g[0]),n(g[2])+' check-ins','<span style="color:#e07a5f">'+pc(g[1])+'</span>');}).join('')+'</div>';}).join(''));
+        +B.more.map(function(g){return row(esc(g[0]),n(g[2])+' check-ins','<span style="color:var(--teal)">'+pc(g[1])+'</span>');}).join('')
+        +B.less.map(function(g){return row(esc(g[0]),n(g[2])+' check-ins','<span style="color:var(--dn,#e07a5f)">'+pc(g[1])+'</span>');}).join('')+'</div>';}).join(''));
   }
 
   var CR=X.city_returns;
@@ -2145,7 +2148,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
       +tile('Never at the source',FP.never_at_source.length,FP.never_at_source.slice(0,3).map(esc).join(', ')+(FP.never_at_source.length>3?' …':'')));
     put('exFoodList',FP.cuisines.map(function(c){
       var w=c.where.slice(0,5).map(function(x){return esc(x[0])+' '+x[1];}).join(' · ')+(c.where.length>5?' · +'+(c.where.length-5):'');
-      return row('<b>'+flagOf(c.flag)+esc(c.cuisine)+'</b> · '+c.places+' places'+(c.at_source?' · <span style="color:#4ecdc4">at the source ×'+c.at_source+'</span>':''),
+      return row('<b>'+flagOf(c.flag)+esc(c.cuisine)+'</b> · '+c.places+' places'+(c.at_source?' · <span style="color:var(--teal)">at the source ×'+c.at_source+'</span>':''),
         'eaten in '+w+' · favourite '+vl(c)+(c.city?', '+esc(c.city):'')+' ×'+c.visits,n(c.n));}).join(''));
   }
 

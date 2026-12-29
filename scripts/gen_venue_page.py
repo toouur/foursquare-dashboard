@@ -103,7 +103,7 @@ details[open] .yr-arrow{{transform:rotate(90deg);}}
 .vr-day b{{font-weight:500;color:var(--text);display:inline-block;min-width:1.3em;text-align:right;margin-left:3px;}}
 .vr-d.we .vr-day{{color:var(--gold);opacity:.85;}}
 .vr.rfv .vr-day b{{color:var(--rose);}}
-.vr-t{{font-size:.58rem;color:var(--muted);opacity:.75;margin-top:3px;letter-spacing:.04em;}}
+.vr-t{{font-size:.58rem;color:var(--muted);margin-top:3px;letter-spacing:.04em;}}
 .vr-x{{font-size:.88rem;color:var(--text);min-width:0;overflow-wrap:anywhere;line-height:1.4;}}
 .vr-x .w{{display:block;color:var(--muted);font-size:.76rem;margin-top:1px;}}
 .vr-x .w:first-child{{margin-top:0;font-size:.82rem;}}

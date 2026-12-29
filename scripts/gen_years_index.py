@@ -175,8 +175,8 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None,
         )
         stat_row = (
             f"<span><strong>{ys['total']:,}</strong> check-ins</span>"
-            f"<span><strong>{ys['cities']}</strong> cities</span>"
-            f"<span><strong>{ys['countries']}</strong> countries</span>"
+            f"<span><strong>{ys['cities']}</strong> {'city' if ys['cities'] == 1 else 'cities'}</span>"
+            f"<span><strong>{ys['countries']}</strong> {'country' if ys['countries'] == 1 else 'countries'}</span>"
             + (f"<span class='new'>+{ys['new_countries']} new</span>" if ys.get('new_countries') else '')
         )
         card_html_parts.append(
@@ -278,6 +278,7 @@ html.js .yc:not(.in){{opacity:0;transform:translateY(30px);}}
 .hero-title,.yc-year{{background:linear-gradient(150deg,#f6d38b 0%,#ff9a6b 55%,#ff6fae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
 .hero{{height:52vh;}}
 .life-lede strong,.life-lede::first-letter{{color:#f6b98b;}}
+body.light .life-lede strong,body.light .life-lede::first-letter{{color:var(--gold);}}
 /* year strip: one bar per year, height = check-ins */
 .ystrip{{max-width:1100px;margin:34px auto 0;padding:0 28px;}}
 .ystrip-h{{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center;}}
@@ -301,6 +302,7 @@ html.js .yc:not(.in){{opacity:0;transform:translateY(30px);}}
 .yc-stats .new{{border-color:rgba(255,154,107,.4);color:#ff9a6b;}}
 .yc-vivid{{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;}}
 .yc-vivid strong{{color:#f6b98b;}}
+body.light .side-nav{{background:rgba(220,215,208,.97);}}
 .yc-cta{{color:#ff9a6b;}}
 .yc:hover{{border-color:#ff9a6b;}}
 @media(max-width:1000px){{.grid{{grid-template-columns:1fr 1fr;}}}}
