@@ -15,6 +15,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import light_theme
 from metrics.localtime import row_local, wall_ts
 
 
@@ -343,9 +344,17 @@ a{{color:inherit;text-decoration:none;}}
   .ph-tooltip{{display:none;}}
   #tipPhotosSection{{padding:0 8px 24px!important;}}
 }}
+{light_theme.CSS}body.light .page-hero h1{{color:var(--text);}}
+body.light .page-hero h1 em{{background-image:var(--sun);}}
+body.light .ph-chip{{color:var(--text);}}
+body.light .country-share{{background:var(--sun);}}
+body.light .gs-btn kbd,body.light .gs-esc-hint{{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.2);}}
+body.light .side-nav{{background:rgba(220,215,208,.97);}}
+body.light .side-nav a:hover{{background:rgba(0,0,0,.08);}}
 </style>
 </head>
 <body>
+{light_theme.BOOT}
 
 <nav class="topnav">
   <a href="index.html" class="topnav-logo">Check-in Journal</a>

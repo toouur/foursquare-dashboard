@@ -15,6 +15,7 @@ import json
 import logging
 from pathlib import Path
 
+import light_theme
 from make_thumbs import thumb_url
 from metrics.year_facts import compute_year_facts
 from year_covers import select_year_covers
@@ -110,9 +111,21 @@ td.d{{font-family:'DM Mono',monospace;font-size:.72rem;}}
 .legend{{font-family:'DM Mono',monospace;font-size:.56rem;color:var(--muted);letter-spacing:.08em;margin-top:10px;}}
 .hero-name{{display:inline-block;background:linear-gradient(150deg,#f6d38b 0%,#ff9a6b 55%,#ff6fae 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
 @media(max-width:600px){{.duel{{gap:6px;}}.vs span{{display:none;}}#swap{{padding:8px;}}.side{{min-height:130px;padding:12px;border-radius:16px;}}.side .big{{font-size:1.7rem;}}.side select{{font-size:.75rem;padding:6px 8px;}}.mrow{{grid-template-columns:70px 1fr 70px;gap:8px;}}.mv{{font-size:1rem;}}.mrows,.card{{padding:6px 12px;}}}}
+{light_css}body.light{{--ca:#8a4a08;--cb:#a3285f;}}
+/* the two photo cards stay dark with light text */
+body.light .side{{--ca:#f6c27a;--cb:#ff7aa8;--text:#e0e2ec;background:#1b1822;}}
+body.light .side option,body.light .side optgroup{{background:#12141c;color:#e0e2ec;}}
+body.light .mrow{{border-bottom-color:rgba(0,0,0,.09);}}
+body.light .mrow:last-child{{border-bottom:none;}}
+body.light .up{{color:#17693f;}} body.light .down{{color:#a82a28;}}
+body.light .sec-h,body.light .rank-row.both span:first-child::before{{color:var(--accent);}}
+body.light .chip{{background:var(--card2);}}
+body.light .mv.lose{{opacity:.9;}}
+body.light .split i.a,body.light .pair i.a{{background:#cf9340;}} body.light .split i.b,body.light .pair i.b{{background:#cc5a8e;}}
 </style>
 </head>
 <body>
+{light_boot}
 <a class="crumb" href="/stats.html">← stats</a>
 <div class="wrap">
 <h1 class="hero-name">Compare</h1>
@@ -252,7 +265,7 @@ def build_page(
         covers = {str(y): thumb_url(c["src"]) for y, c in
                   select_year_covers(rows or [], photos_by_checkin or {}, config_dir, pix_url=pix_url).items()}
     (out_dir / "compare.html").write_text(
-        PAGE_TEMPLATE.format(site=SITE_URL, ver_json=json.dumps(ver),
+        PAGE_TEMPLATE.format(site=SITE_URL, light_css=light_theme.CSS, light_boot=light_theme.BOOT, ver_json=json.dumps(ver),
                              covers_json=json.dumps(covers, ensure_ascii=False).replace("</", "<\\/")),
         encoding="utf-8")
     n = len(facts["years"]) + len(facts["eras"])

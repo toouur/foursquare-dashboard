@@ -16,6 +16,7 @@ import json
 import logging
 from pathlib import Path
 
+import light_theme
 from metrics.life import compute_life
 
 log = logging.getLogger(__name__)
@@ -88,9 +89,19 @@ a{{color:var(--teal);}}
 .legend button b{{font-weight:400;color:var(--muted);}}
 .note{{color:var(--muted);font-size:.85rem;margin-top:18px;max-width:780px;}}
 @media(max-width:700px){{.wrap{{padding:78px 12px 90px;}}.chart{{grid-template-columns:92px minmax(0,1fr);}}.labels div{{padding:0 8px;font-size:.5rem;}}.labels div.sub{{font-size:.66rem;}}.tools .key{{margin-left:0;width:100%;}}.kpi b{{font-size:1.4rem;}}}}
+{light_css}body.light .kpi b{{background-image:var(--sun);}}
+body.light .kpi:nth-child(2) b{{background-image:var(--cool);}}
+body.light .kpi:nth-child(3) b{{background-image:var(--sea);}}
+body.light .key{{--teal:#1a9c84;--coral:#d4523f;}}
+body.light .lane.alt{{background:rgba(0,0,0,.025);}}
+body.light .ylines i{{background:rgba(0,0,0,.09);}}
+body.light .trip-link:hover rect{{fill:#15172a;}}
+body.light .cursor{{background:rgba(21,23,42,.7);box-shadow:none;}}
+body.light .tip{{background:rgba(240,236,227,.97);box-shadow:0 14px 40px rgba(0,0,0,.2);}}
 </style>
 </head>
 <body>
+{light_boot}
 <a class="crumb" href="/stats.html">← stats</a>
 <div class="wrap">
 <h1 class="hero-name">Life in Stripes</h1>
@@ -109,7 +120,10 @@ const VER = {ver_json};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}})[c]);
 const NS = 'http://www.w3.org/2000/svg';
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const PEOPLE_COL = ['#2fd6b5','#4cb8ff','#9b7bff','#ff6fae','#ff7a6b','#f6c25b','#b8e65c','#5ee0f0'];
+// the stripes are drawn once, in the colours of the theme the page opened with
+const LIGHT = document.body.classList.contains('light');
+const GROUND = LIGHT ? '#1a9c84' : '#2fd6b5', FLOWN = LIGHT ? '#d4523f' : '#ff7a6b';
+const PEOPLE_COL = LIGHT ? ['#1a9c84','#2a86c9','#7455d6','#d1478a','#d4523f','#b9821a','#6f9a24','#2a95a6'] : ['#2fd6b5','#4cb8ff','#9b7bff','#ff6fae','#ff7a6b','#f6c25b','#b8e65c','#5ee0f0'];
 let L = null, DAYS = 0, T0 = 0, COLORS = [], HL = null, ZOOM = 1;
 const dayStr = i => new Date(T0 + i * 864e5).toISOString().slice(0, 10);
 const dayNice = i => {{ const d = new Date(T0 + i * 864e5); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }};
@@ -145,9 +159,9 @@ function build() {{
   const cdays = L.countries.map(() => 0);
   L.country_runs.forEach(r => cdays[r[2]] += r[1]);
   const order = cdays.map((d, i) => [d, i]).sort((a, b) => b[0] - a[0]).map(p => p[1]);
-  const quiet = ['#3a4058', '#4a4560'];
-  const vivid = ['#9b7bff','#f6c25b','#4cb8ff','#ff6fae','#b8e65c','#5ee0f0','#ff7a6b','#c084fc','#34d399','#fb923c','#f472b6','#60a5fa'];
-  order.forEach((ci, k) => {{ COLORS[ci] = k < 2 ? quiet[k] : (k - 2 < vivid.length ? vivid[k - 2] : 'hsl(' + Math.round((k * 137.508) % 360) + ',62%,62%)'); }});
+  const quiet = LIGHT ? ['#c6c0b4', '#b5adb6'] : ['#3a4058', '#4a4560'];
+  const vivid = LIGHT ? ['#7455d6','#cc9420','#2a86c9','#d1478a','#6f9a24','#2a95a6','#d4523f','#9a55d0','#1f9d6c','#d97320','#b83c78','#3f73c9'] : ['#9b7bff','#f6c25b','#4cb8ff','#ff6fae','#b8e65c','#5ee0f0','#ff7a6b','#c084fc','#34d399','#fb923c','#f472b6','#60a5fa'];
+  order.forEach((ci, k) => {{ COLORS[ci] = k < 2 ? quiet[k] : (k - 2 < vivid.length ? vivid[k - 2] : 'hsl(' + Math.round((k * 137.508) % 360) + (LIGHT ? ',50%,45%)' : ',62%,62%)')); }});
   const lab = [], lanes = [];
   const add = (label, h, html, cls, dot) => {{
     // the name sits in its own span: text-overflow cannot ellipsize a flex container's text
@@ -163,7 +177,7 @@ function build() {{
   add('country', 40, '<div id="clane" style="width:100%">' + countryLane() + '</div>');
   // trips coloured by how you got there; each trip is a real link with its own hit area
   add('trips', 26, svg(26, L.trips.map(t => {{
-    const r = '<rect x="' + t[0] + '" width="' + Math.max(t[1], 1) + '" y="4" height="18" rx="0" fill="' + (isAir(t) ? '#ff7a6b' : '#2fd6b5') + '"><title>' + esc(t[2]) + '</title></rect>';
+    const r = '<rect x="' + t[0] + '" width="' + Math.max(t[1], 1) + '" y="4" height="18" rx="0" fill="' + (isAir(t) ? FLOWN : GROUND) + '"><title>' + esc(t[2]) + '</title></rect>';
     return t[3] != null ? '<a href="/trips.html#trip-' + t[3] + '" class="trip-link">' + r + '</a>' : r;
   }})));
   // density: an area under the weekly check-in count (square-root scale)
@@ -171,7 +185,7 @@ function build() {{
   let path = 'M0,' + H;
   L.weeks.forEach((n, k) => {{ const y = (H - (H - 4) * Math.sqrt(n) / mx).toFixed(1); path += 'L' + (k * 7) + ',' + y + 'L' + (k * 7 + 7) + ',' + y; }});
   path += 'L' + DAYS + ',' + H + 'Z';
-  add('density', H, '<svg xmlns="' + NS + '" viewBox="0 0 ' + DAYS + ' ' + H + '" preserveAspectRatio="none" style="height:' + H + 'px"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#e8b86d" stop-opacity=".35"/></linearGradient></defs><path d="' + path + '" fill="url(#dg)"/></svg>');
+  add('density', H, '<svg xmlns="' + NS + '" viewBox="0 0 ' + DAYS + ' ' + H + '" preserveAspectRatio="none" style="height:' + H + 'px"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (LIGHT ? '#c4552d' : '#ff9a6b') + '"/><stop offset="1" stop-color="' + (LIGHT ? '#d9a04a' : '#e8b86d') + '" stop-opacity="' + (LIGHT ? '.7' : '.35') + '"/></linearGradient></defs><path d="' + path + '" fill="url(#dg)"/></svg>');
   if (L.people.length) {{
     const mStart = L.months.map(m => (Date.parse(m + '-01T00:00:00Z') - T0) / 864e5);
     L.people.forEach(([name, cnt], pi) => {{
@@ -267,7 +281,8 @@ def build_page(
     body = json.dumps(life, ensure_ascii=False, separators=(",", ":"))
     (out_dir / "life_data.json").write_text(body, encoding="utf-8")
     ver = hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]
-    (out_dir / "life.html").write_text(PAGE_TEMPLATE.format(site=SITE_URL, ver_json=json.dumps(ver)),
+    (out_dir / "life.html").write_text(PAGE_TEMPLATE.format(site=SITE_URL, ver_json=json.dumps(ver),
+                                                            light_css=light_theme.CSS, light_boot=light_theme.BOOT),
                                        encoding="utf-8")
     log.info("life.html: %d days, %d country runs", life.get("days", 0), len(life.get("country_runs", [])))
     return int(life.get("days", 0))

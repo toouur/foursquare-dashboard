@@ -16,6 +16,7 @@ import json
 import logging
 from pathlib import Path
 
+import light_theme
 from metrics.venues import compute_venues, write_venue_shards
 
 log = logging.getLogger(__name__)
@@ -132,9 +133,16 @@ details[open] .yr-arrow{{transform:rotate(90deg);}}
 .ext:hover{{color:var(--gold);}}
 .note{{color:var(--muted);font-size:.85rem;margin-top:24px;}}
 @media(max-width:600px){{.wrap{{padding:78px 16px 90px;}}.log{{padding:2px 12px 12px;}}.vr{{grid-template-columns:52px 1fr auto;gap:0 10px;}}.vr-x{{font-size:.84rem;}}.vr-p span{{width:42px;height:32px;}}.vr-p span:nth-child(n+3){{display:none;}}.vr-p i.m2{{display:flex;}}.yr-strip{{display:none;}}}}
+{light_css}body.light .bar-col .bar{{background:linear-gradient(180deg,#d9a04a,#8a4a08);}}
+body.light .bar-col.h .bar{{background:linear-gradient(180deg,#3aa892,#155c58);}}
+body.light .vr+.vr{{box-shadow:0 -1px 0 rgba(0,0,0,.07);}}
+body.light .vr:hover,body.light .vr:hover+.vr{{box-shadow:none;}}
+body.light .vr-x .lk{{color:#a3285f;}}
+body.light #map{{background:#0d0f16;}}
 </style>
 </head>
 <body>
+{light_boot}
 <a class="crumb" href="/index.html">← dashboard</a>
 <div class="wrap" id="app"></div>
 <div id="gallery" onclick="if(event.target===this)galClose()">
@@ -254,7 +262,7 @@ function render(id, rec, f) {{
   let h = '<div class="hero-cat">' + esc(rec.cat || 'Venue') + scoreTag(rec.fr, true) + closedTag(id) + '</div><h1 class="hero-name">' + esc(rec.name) + '</h1>' +
     '<div class="hero-sub">' + placeHtml + ' · <a class="ext" href="https://foursquare.com/v/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open on Foursquare ↗</a></div><div class="kpis">' +
     [[fmt(rec.n), rec.n === 1 ? 'visit' : 'visits'], [rec.first, 'first visit'], [rec.last, 'last visit'],
-     [span, span === 1 ? 'year' : 'years span'], [fmt(rec.companions.length), 'companions'], [fmt(rec.photos), 'photos']]
+     [span, span === 1 ? 'year' : 'years span'], [fmt(rec.companions.length), rec.companions.length === 1 ? 'companion' : 'companions'], [fmt(rec.photos), rec.photos === 1 ? 'photo' : 'photos']]
       .map(([a, b]) => '<div class="kpi"><div class="kpi-num' + (/^\d{{4}}-/.test(a) ? ' sm' : '') + '">' + esc(a) + '</div><div class="kpi-lbl">' + esc(b) + '</div></div>').join('') + '</div>';
   const rh = rhythm(rec, ix);
   if (rh) h += '<div class="rhythm">' + rh + '</div>';
@@ -303,7 +311,7 @@ function render(id, rec, f) {{
       }}).join('');
     }}).join('') + '</div>';
     return '<details class="yr"' + (yi < 2 ? ' open' : '') + '><summary><span class="yr-y">' + y + '</span><span class="yr-meta">' +
-      fmt(vs.length) + (vs.length === 1 ? ' visit' : ' visits') + (pics ? ' · ' + pics + ' photos' : '') + '</span>' +
+      fmt(vs.length) + (vs.length === 1 ? ' visit' : ' visits') + (pics ? ' · ' + pics + (pics === 1 ? ' photo' : ' photos') : '') + '</span>' +
       '<span class="yr-strip" title="visits per month">' + months.map((n, m) => '<i style="height:' + Math.round(18 * n / mm) + 'px" title="' + MONTHS[m] + ': ' + n + '"></i>').join('') + '</span>' +
       '<span class="yr-arrow">›</span></summary>' + body + '</details>';
   }}).join('') + '</section>';
@@ -363,6 +371,7 @@ def build_page(
     top_json = json.dumps([{"id": vid, "name": r["name"], "city": r["city"], "n": r["n"]}
                            for vid, r in top], ensure_ascii=False).replace("</", "<\\/")
     page = PAGE_TEMPLATE.format(
+        light_css=light_theme.CSS, light_boot=light_theme.BOOT,
         site=SITE_URL,
         ver_json=json.dumps(ver),
         pix_json=json.dumps((pix_url or "").rstrip("/")),

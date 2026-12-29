@@ -17,6 +17,8 @@ import json
 import logging
 from pathlib import Path
 
+import light_theme
+
 log = logging.getLogger(__name__)
 
 SITE_URL = "https://4sq.pages.dev"
@@ -97,9 +99,20 @@ section{{margin-top:50px;}}
 .yr .a{{font-weight:700;font-size:.95rem;}}
 @media(max-width:900px){{.wall{{grid-template-columns:repeat(3,minmax(0,1fr));}}.films{{grid-template-columns:repeat(2,minmax(0,1fr));}}}}
 @media(max-width:600px){{.wall{{grid-template-columns:repeat(2,minmax(0,1fr));}}.ft{{min-height:120px;}}.fr{{font-size:2rem;}}.wrap{{padding:78px 14px 90px;}}.item{{grid-template-columns:70px 1fr auto;gap:8px;}}#wmap{{height:340px;}}}}
+{light_css}body.light .kpi-num,body.light .big-h em{{background-image:var(--sun);}}
+body.light .kpi:nth-child(3n+2) .kpi-num,body.light .yr b{{background-image:var(--cool);}}
+body.light .kpi:nth-child(3n) .kpi-num{{background-image:var(--sea);}}
+body.light .legend i{{box-shadow:0 0 0 1px rgba(0,0,0,.3);}}
+body.light .pill.opera{{color:#a3285f;border-color:#a3285f;}} body.light .pill.concert{{color:#1d5aa6;border-color:#1d5aa6;}} body.light .pill.theatre{{color:#7d5200;border-color:#7d5200;}} body.light .pill.circus{{color:#155c58;border-color:#155c58;}} body.light .pill.reading{{color:#5a45ad;border-color:#5a45ad;}}
+body.light #wmap{{background:#0d0f16;}}
+/* the bottles keep their dark cards */
+body.light .wl{{--muted:#a9b0c8;}}
+body.light .ft{{--ink:color-mix(in srgb,var(--c) 42%,#15172a);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,var(--card)),var(--card) 72%);border-color:color-mix(in srgb,var(--c) 45%,var(--border));}}
+body.light .fr,body.light .fw{{color:var(--ink);}}
 </style>
 </head>
 <body>
+{light_boot}
 <a class="crumb" href="/index.html">← dashboard</a>
 <div class="wrap">
 <h1 class="hero-name">Sound · Taste · Frame · Stage</h1>
@@ -240,7 +253,8 @@ def build_page(out_path: str = "", culture: dict | None = None, music_by_year: d
              (("Last.fm ↗", "lastfm_profile"), ("Vivino ↗", "vivino_profile"), ("IMDb ↗", "imdb_profile"))]
     prof_html = "".join(f'<a href="{_attr(u)}" target="_blank" rel="noopener">{lbl}</a>' for lbl, u in links if u)
     (out_dir / "culture.html").write_text(
-        PAGE_TEMPLATE.format(site=SITE_URL, ver_json=json.dumps(ver), profiles=prof_html), encoding="utf-8")
+        PAGE_TEMPLATE.format(site=SITE_URL, ver_json=json.dumps(ver), profiles=prof_html,
+                             light_css=light_theme.CSS, light_boot=light_theme.BOOT), encoding="utf-8")
     log.info("culture.html: %d films, %d wines, %d stage nights, %d trips with culture",
              len(data["films"]), len(data["wines"]), len(data.get("stage", [])), len(data.get("trips", {})))
     return len(data["films"]) + len(data["wines"])

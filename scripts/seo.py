@@ -26,6 +26,8 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
+import light_theme
+
 # Not for search engines: the private visit counter, the search shell, the venue
 # page (one empty shell filled from #id) and the 404 page.
 SITEMAP_SKIP = {"visits.html", "search.html", "venue.html", "index.html", "404.html"}
@@ -221,9 +223,11 @@ body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:
 color:#cdd5f0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px}}
 h1{{font-size:56px;margin:0;color:#e8b86d;letter-spacing:.04em}}p{{color:#8790b4;margin:8px 0 24px}}
 a{{color:#4ecdc4;text-decoration:none;margin:0 10px}}a:hover{{text-decoration:underline}}
+body.light{{background:#e9e4dc;color:#15172a}}.light h1{{color:#7a3e00}}.light p{{color:#54576a}}.light a{{color:#155c58}}
 </style>
 </head>
 <body>
+{light_boot}
 <main>
 <h1>404</h1>
 <p>No check-ins at this address.</p>
@@ -241,7 +245,7 @@ def finish_site(out_dir: Path, site_url: str, rows: list[dict], city_pages: dict
     card_url = ""
     if make_og_card(rows, out_dir / OG_CARD, headline, subline):
         card_url = f"{site_url.rstrip('/')}/{OG_CARD}"
-    (out_dir / "404.html").write_text(PAGE_404.format(site_name=SITE_NAME), encoding="utf-8")
+    (out_dir / "404.html").write_text(PAGE_404.format(site_name=SITE_NAME, light_boot=light_theme.BOOT), encoding="utf-8")
     pages = 0
     for p in out_dir.glob("*.html"):
         if p.name == "404.html" or p.name.startswith("google"):

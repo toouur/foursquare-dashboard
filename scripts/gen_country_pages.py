@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import light_theme
 from closed_marks import marker, score_cell, score_tag
 from metrics.companions import collect_companions
 from metrics.localtime import row_local
@@ -214,7 +215,7 @@ section{{margin-top:52px;}}
 .trip-cover.none{{aspect-ratio:auto;height:6px;background:linear-gradient(90deg,#f6d38b,#ff9a6b 55%,#ff6fae);opacity:.7;}}
 .trip-body{{padding:12px 16px 14px;}}
 .trip-name{{color:#f6b98b;}}
-.photos{{grid-template-columns:repeat(4,1fr);}}
+.photos{{grid-template-columns:repeat(4,minmax(0,1fr));}}
 .photos img{{border-radius:12px;}}
 .photos img:first-child{{grid-column:span 2;grid-row:span 2;height:100%;aspect-ratio:auto;contain:size;}}
 .log-btn:hover,.more-btn:hover{{border-color:#ff9a6b;}}
@@ -250,11 +251,33 @@ a.chip:hover{{border-color:#ff9a6b;color:#ff9a6b;}}
 .lb-p{{left:16px;top:50%;transform:translateY(-50%);}}
 .lb-n{{right:16px;top:50%;transform:translateY(-50%);}}
 @media(max-width:700px){{.lmap{{height:340px;}}.lb-p,.lb-n{{top:auto;bottom:52px;transform:none;}}}}
-@media(max-width:700px){{.cmap text{{font-size:26px;stroke-width:5px;}}.cmap circle{{transform-box:fill-box;}}.kpis{{grid-template-columns:1fr 1fr;}}.photos{{grid-template-columns:repeat(3,1fr);}}.hero{{min-height:340px;}}.yr-bar .yr-lbl{{font-size:.42rem;writing-mode:vertical-rl;transform:rotate(180deg);}}.yr-bar .yr-n{{display:none;}}}}
+@media(max-width:700px){{.cmap text{{font-size:26px;stroke-width:5px;}}.cmap circle{{transform-box:fill-box;}}.kpis{{grid-template-columns:1fr 1fr;}}.photos{{grid-template-columns:repeat(3,minmax(0,1fr));}}.hero{{min-height:340px;}}.yr-bar .yr-lbl{{font-size:.42rem;writing-mode:vertical-rl;transform:rotate(180deg);}}.yr-bar .yr-n{{display:none;}}}}
 @media(max-width:600px){{.wrap{{padding:6px 16px 90px;}}.hero-in{{padding:96px 16px 26px;}}}}
+{light_css}/* the header stays a dark photo with light text */
+body.light .hero::after{{background:linear-gradient(180deg,rgba(10,12,18,.15),rgba(10,12,18,.6));}}
+body.light .hero-bg.none{{background:radial-gradient(ellipse at 30% 20%,rgba(255,154,107,.3),transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(255,111,174,.22),transparent 60%),#1b1822;}}
+body.light .kpi{{background:var(--card);}}
+body.light .kpi-num{{background-image:var(--sun);}}
+body.light .sec-h,body.light .rank-n,body.light .trip-name,body.light .yr-bar .yr-n,body.light a.chip:hover{{color:var(--accent);}}
+body.light .yr-bar .bar{{background:linear-gradient(180deg,#c4552d,#d9a04a);}}
+body.light .yr-bar.zero .bar{{background:var(--border);}}
+body.light .yr-bar.home .bar{{background:linear-gradient(180deg,#3aa892,#1f7a6b);}}
+body.light .legend i{{background:#2a8c7c;}}
+body.light .cmap circle{{fill:#c4552d;}}
+body.light .cmap circle.hot{{fill:#a8661a;}}
+body.light .cmap text{{fill:var(--text);stroke:var(--card);}}
+body.light .shout{{color:var(--text);}}
+body.light .log-r{{border-bottom-color:rgba(0,0,0,.09);}}
+body.light .log-r .d b{{color:var(--muted);}}
+body.light a.chip{{border-color:#b89468;color:var(--gold);}}
+body.light a.chip b{{color:#6e4a22;}}
+body.light .lmap .leaflet-bar a{{color:#e0e2ec;border-bottom-color:#222738;}}
+body.light .lmap .leaflet-bar a:hover{{background:#181a24;color:#ff9a6b;}}
+body.light .lb{{--border:#3a4058;--text:#e0e2ec;}}
 </style>
 </head>
 <body>
+{light_boot}
 <a class="crumb" href="{crumb_href}">{crumb_label}</a>
 <header class="hero"><div class="hero-bg{hero_cls}"{hero_style}></div><div class="hero-in">
 <div class="hero-flag">{flag_big}</div>
@@ -884,6 +907,7 @@ def _render(
                 f"{len(venues):,} venues in {name}.")
         crumb = ("/index.html#s-countries", "← all countries")
     html = PAGE_TEMPLATE.format(
+        light_css=light_theme.CSS, light_boot=light_theme.BOOT,
         title=_esc(title), description=_esc(desc), site=SITE_URL, page=f"{kind}-{slug}.html",
         crumb_href=crumb[0], crumb_label=_esc(crumb[1]),
         flag_big=_flag(country), name=_esc(name), sub=" · ".join(sub),
