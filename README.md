@@ -53,7 +53,7 @@ A self-updating personal analytics platform for **73,000+ Foursquare/Swarm check
 **Serverless:** Cloudflare Pages (hosting), Pages Functions (search/feed/health APIs), D1 (SQLite + FTS5 at the edge), R2 (photo storage), Workers (check-in poller)
 **Front-end (CDN):** Leaflet (maps, CARTO basemaps with an API key), Chart.js, Twemoji · installable PWA (service worker + web manifest)
 **CI/CD:** GitHub Actions — hourly incremental build + deploy + D1 sync, a daily route-geometry warm and a daily enrichment re-scan, plus ~20 on-demand maintenance workflows
-**Quality:** ruff + mypy + a 821-test pytest suite (offline unit · live API contract · Playwright E2E · axe-core a11y), an HTML deploy gate, and weekly Lighthouse budgets
+**Quality:** ruff + mypy + a 816-test pytest suite (offline unit · live API contract · Playwright E2E · axe-core a11y), an HTML deploy gate, and weekly Lighthouse budgets
 
 ## Table of contents
 
@@ -220,7 +220,7 @@ lazy loading, lightbox, and inline tip photos ·
 │       ├── venue-tips.js        # /api/venue-tips — tips for a given venue_id
 │       ├── custom-list.js       # /api/custom-list — custom curated lists
 │       └── health.js            # /api/health — D1 + data-freshness health check (200/503)
-├── tests/                    # 821-test pytest suite (see "Tests" section below)
+├── tests/                    # 816-test pytest suite (see "Tests" section below)
 │   ├── conftest.py           # Markers (live/e2e) + shared make_row() factory
 │   ├── test_*.py             # Offline unit (259) / live API contract (22) / E2E + a11y (22)
 │   └── load/search.js        # k6 load-test script for /api/search
@@ -444,12 +444,12 @@ python scripts/build.py --cat-list
 
 ## Tests
 
-The repo ships a **821-test pytest suite** in [`tests/`](tests/), split into three rings by
+The repo ships a **816-test pytest suite** in [`tests/`](tests/), split into three rings by
 what they need to run:
 
 | Ring | Marker | Tests | Needs |
 |------|--------|-------|-------|
-| Offline unit + parity | *(none / `not live`)* | 758 | nothing — no network, no secrets |
+| Offline unit + parity | *(none / `not live`)* | 753 | nothing — no network, no secrets |
 | API contract | `live` | 22 | internet (hits the deployed site) |
 | Browser E2E smoke + accessibility | `live` + `e2e` | 41 | internet + Playwright chromium |
 
@@ -515,15 +515,15 @@ never block a code push.
   Warsaw UTC+1/+2) can never shift a check-in across a date boundary and make the test
   flaky depending on the season.
 
-#### `tests/test_transport_mode.py` — transport-mode classifier (45 tests)
+#### `tests/test_transport_mode.py` — transport-mode classifier (40 tests)
 
 - **Why:** the per-segment transport-mode inference (`scripts/transport_mode.py`) drives
-  the mode icons on the trips map and in the feed. It is a rule cascade (FR24 flight
-  windows, exact-name category anchors, speed/dwell bands) topped by a self-training
+  the mode icons on the trips map and in the feed. It is a rule cascade (flights of the
+  FR24 diary, exact-name category anchors, speed/dwell bands) topped by a self-training
   Naive Bayes layer — plenty of boundary conditions to regress silently.
-- **What it verifies:** band thresholds (walk/car/plane by speed, plane by ≥500 km range,
-  bike only on bike-tagged trips); dwell handling for long slow segments; FR24 window
-  matching; category anchors beating speed bands; the NB layer adjudicating only band-C
+- **What it verifies:** band thresholds (walk/car/train by speed and range, never a plane,
+  bike only on bike-tagged trips); dwell handling for long slow segments; marked
+  flights; category anchors beating speed bands; the NB layer adjudicating only band-C
   segments (bike-B protected); and degenerate inputs (empty, single check-in, missing
   coordinates) never crashing.
 - **How to run:** `python -m pytest tests/test_transport_mode.py -q`
@@ -682,7 +682,8 @@ Smaller suites, each pinning one subsystem or one real defect:
 | `test_refresh_backfill_venue.py` | 13 | Foursquare metadata refresh for `rf*` rows, `[geo_pinned]` honoured |
 | `test_sync_to_d1.py` / `test_sync_dedupe.py` | 21 / 8 | D1 sync: copy-count insert cap, backfill hash gate, companion reconcile, id chunking under the bind limit |
 | `test_sync_venue_changes.py` | 18 | venue renames reach tips / backfill / ratings / comments and the D1 venues table |
-| `test_trip_insights.py` | 16 | trip eras, gateways, seasonality, the real-flight ✈️ rule |
+| `test_trip_insights.py` | 11 | trip eras, gateways, seasonality |
+| `test_flown.py` | 4 | the diary's flights on the check-ins, no more and no fewer |
 | `test_trip_names_heal.py` | 12 | trip-name self-heal: MIGRATED / REMOVED / SUSPICIOUS |
 
 #### `tests/conftest.py` — shared plumbing
@@ -705,7 +706,7 @@ across the unit suites.
 - **mypy** — type-check gate over `scripts/` (config: `[mypy]` in [`setup.cfg`](setup.cfg);
   pragmatic settings for a gradually-typed codebase — `ignore_missing_imports`,
   `allow_redefinition`, `var-annotated` disabled — but annotated code is checked for
-  real, and the tree is currently clean across all 116 files). Runs in the same CI `lint`
+  real, and the tree is currently clean across all 117 files). Runs in the same CI `lint`
   job as ruff. Run locally: `python -m mypy`
 - **Lighthouse audit** — [`.github/workflows/lighthouse.yml`](.github/workflows/lighthouse.yml)
   runs weekly (Monday 07:00 UTC) + on dispatch: headless-Chrome Lighthouse against 4 live
@@ -1709,8 +1710,9 @@ The Minsk era sets none of them and stays frozen on the original behaviour.
   or **SUSPICIOUS** (a shift over 24 h, a merge, or no explanation). Suspicious keys are
   kept untouched and reported; a name is never guessed onto a trip. CI commits the healed
   file and raises a `::warning::` for suspicious keys.
-- **✈️ only for a real flight** (`trip_insights.trip_used_plane`): a "Plane" check-in, or
-  an airport visit spanning 100+ km. Seeing someone off at the airport is not a flight.
+- **✈️ only for a real flight** (`metrics/flown.py`): the flights of the FR24 diary, matched to
+  the check-ins you landed at, and no others. The same marks drive the plane icons on the trip map
+  and in the feed, the transport modes, CO₂ and the land borders.
 
 ### Trip analytics
 

@@ -7,8 +7,7 @@ datetime, lat, lng) for real place check-ins (no rf rows, no whole-country rows)
 in time order.
 
   borders   land/sea crossings between consecutive check-ins in two countries
-            (not a flight: no airport on both ends, under BORDER_MAX_KM apart,
-            within BORDER_MAX_H), the pairs, the busiest day, the border posts
+            (not a flight: metrics.flown; within BORDER_MAX_H), the pairs, the busiest day, the border posts
   zones     the UTC offsets seen, the westmost/eastmost, the biggest jump between
             two check-ins, the farthest from the home clock
   streaks   days abroad in a row, days in a row with a never-seen place / city,
@@ -25,9 +24,9 @@ from datetime import date, datetime
 
 from transform import group_category
 
+from .flown import flew
 from .trips import _home_at
 
-BORDER_MAX_KM = 500       # farther in a day is a flight even without an airport row
 BORDER_MAX_H = 24
 ABROAD_GAP_DAYS = 3       # silent days inside a trip abroad don't break the run
 LUCK_MIN_DAYS = 4
@@ -49,11 +48,6 @@ def _place(r: dict, d: datetime | None = None) -> dict:
     return out
 
 
-def _air(r: dict) -> bool:
-    c = group_category(r)
-    return "Airport" in c or c in {"Plane", "Airline", "Airport Gate"}
-
-
 def _home_country_of(rows_or_pts) -> dict[str, str]:
     """city → its most common country (a gateway tagged with the neighbour loses)."""
     seen: dict[str, Counter] = defaultdict(Counter)
@@ -66,18 +60,18 @@ def _home_country_of(rows_or_pts) -> dict[str, str]:
 
 # ── borders ─────────────────────────────────────────────────────────────────
 
-def borders(pts: list[tuple[dict, datetime, float, float]]) -> dict:
+def borders(pts: list[tuple[dict, datetime, float, float]], landed: list[int]) -> dict:
     pairs: Counter = Counter()
     by_day: dict[str, list[tuple[str, str]]] = defaultdict(list)
     n = 0
     first: dict | None = None
-    for (a, _da, la, ga), (b, db, lb, gb) in zip(pts, pts[1:]):
+    for (a, _da, _la, _ga), (b, db, _lb, _gb) in zip(pts, pts[1:]):
         ca, cb = a.get("country") or "", b.get("country") or ""
         if not ca or not cb or ca == cb:
             continue
         if int(b["date"]) - int(a["date"]) > BORDER_MAX_H * 3600:
             continue
-        if (_air(a) and _air(b)) or _km(la, ga, lb, gb) > BORDER_MAX_KM:
+        if flew(landed, int(a["date"]), int(b["date"])):
             continue
         n += 1
         pairs[tuple(sorted((ca, cb)))] += 1

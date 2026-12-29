@@ -70,9 +70,15 @@ as its own trip — the same check-ins shown twice. That was 21.10.2018 "Zaslawy
 Belarus" inside the Veloby bike trip, hidden by hand with exclude key `1540131430`,
 removed 2026-10-13 as redundant (build identical with and without it).
 Auto-name icon (`build._infer_icon`): ✈️ only for a REAL flight
-(`metrics.trip_insights.trip_used_plane` — a "Plane" check-in, or an airport visit
-spanning 100+ km; same city on both sides = seeing someone off, never ✈️), otherwise
-the first/last-5 hub probe.
+(`metrics.flown`, below), otherwise the first/last-5 hub probe.
+
+**Flights** (`metrics/flown.py`, user rule 2026-12-29: exactly the diary's, no others).
+`mark_flown` sets `flown` on the check-in each flight of `flights.csv` ended at: the stretch
+within a day of it whose ends lie nearest to its two airports. Everything that shows a flight
+reads those marks: transport modes and CO₂ (count and km from the diary itself), trip map and
+feed icons, the ✈️ in trip names, land borders. Speed and airport categories never make one.
+A stretch from a "Plane" check-in counts only where the diary is silent: after its last flight
+(weekly fetch) or with no diary at all (swarm-journal). Checked by `check_consistency` "flights".
 
 ## City normalization pipeline (priority order)
 
@@ -365,7 +371,8 @@ It applies to every such check-in Foursquare gives no city for, on both sites. A
 The check-in's POINT moves together with the city (user rule 2026-12-29): to the check-in the
 city came from, or to the post you left in case 2. `transform.place_area_points` does the same
 for regions (`State`, `County`, `States and Municipalities`): the real check-in nearest in time
-within 6 h. `[geo_pinned]` rows keep their own point. Nobody around → `no_point`. "Fix
+within 6 h; a region takes that check-in's CITY too ("Transilvania" in Bran is Bran) unless
+`city_fixes`/`venue_fixes` name one. `[geo_pinned]` rows keep their own point. Nobody around → `no_point`. "Fix
 city/country in D1" carries the moved points (`sync_to_d1.area_point_updates`).
 
 ### Kilometres (`metrics/distance.py`)
@@ -382,6 +389,11 @@ It ("Russia" from the Minsk–Moscow train) never carries a city of
 another country (`transform.drop_foreign_city_on_country_rows`): the city goes blank, the
 country stays. "Another country" = no real check-in puts that city in this country, so a
 border twin (Sculeni) keeps its name on both sides.
+
+By hand, same idea (`city_fixes.json` by ts, 2026-12-29): a vehicle = the city it left; a sea,
+river, national park or long road = the nearest check-in in time. An island, cape or bay with no
+city = the nearest village (`venue_fixes.json`); an area name is never a city ("Olkhon Island",
+"Krakatau", "Selat Sunda" are gone).
 
 Two guards against a city being named from far away (review of 2026-11-13):
 - **Generic merge names** (`transform.GENERIC_CITY_NAMES`: Downtown, Centre, Old Town…)

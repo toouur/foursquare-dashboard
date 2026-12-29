@@ -1649,5 +1649,175 @@
     "lat": 59.4358,
     "lng": 24.757,
     "_note": "Tallink: a merged ship venue pinned near Stockholm; the check-in is in Tallinn"
+  },
+  "612343d68039c517ba19b5b9": {
+    "city": "Ulan-Khushin",
+    "country": "Russia",
+    "_note": "Залив Баян Шунген: nearest village"
+  },
+  "5208a41711d28afd42da1473": {
+    "city": "Peschanaya",
+    "country": "Russia",
+    "_note": "20 км до Хобоя: nearest village"
+  },
+  "60c7447aecd648572cbc60df": {
+    "city": "Peschanaya",
+    "country": "Russia",
+    "_note": "Урочище Песчаное: nearest village"
+  },
+  "58cf81ad9836313dc5fbafbb": {
+    "city": "Kharantsy",
+    "country": "Russia",
+    "_note": "Остров Крокодил: nearest village"
+  },
+  "5e5dd4481f5bc9000847301d": {
+    "city": "Ulan-Khushin",
+    "country": "Russia",
+    "_note": "Остров Беленький: nearest village (3.9 km; Kharantsy 4.8)"
+  },
+  "51d7f53a498e1ce6c7d6ce1a": {
+    "city": "Maly Khuzhir",
+    "country": "Russia",
+    "_note": "Озеро Ханхой: nearest village, 1.2 km"
+  },
+  "4bff111ae584c92899b76d25": {
+    "city": "Canti",
+    "country": "Indonesia",
+    "_note": "Dermaga Canti: the pier is in the village"
+  },
+  "4f7fb282e4b0d99659123357": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau SEBUKU: no village on the island; the Sebesi boat trip"
+  },
+  "5556afd0498ec057456a8fa0": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau Sebuku Kecil: nearest village (Tejang Pulau Sebesi)"
+  },
+  "534a44b1498e429cc02fcb64": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Lagoon Bungou: nearest village (Tejang Pulau Sebesi)"
+  },
+  "539c4a07498ee8946dfd8552": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Dermaga Pulau Sebesi: nearest village (Tejang Pulau Sebesi)"
+  },
+  "65b48ac969bbb535983b7080": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Cottage Krakatau, Sebesi: nearest village (Tejang Pulau Sebesi)"
+  },
+  "51d82874e4b00508ee3fffb7": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau Umang-Umang: nearest village (Tejang Pulau Sebesi)"
+  },
+  "50a179c7e4b0912bf49dc9b3": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Cagar Alam krakatau: nearest village (Tejang Pulau Sebesi)"
+  },
+  "595e7eb7531593143d1da008": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau Krakatau: nearest village (Tejang Pulau Sebesi)"
+  },
+  "520849ed11d228eeeb6a41a6": {
+    "city": "Maly Khuzhir",
+    "country": "Russia",
+    "_note": "Улан-Хушинский залив: the point is at the village"
+  },
+  "52176ea7498efbd0adbe6f03": {
+    "city": "Yalga",
+    "country": "Russia",
+    "_note": "коса в б. Елгай: 1.6 km"
+  },
+  "53eedea6498e77d98c623dbe": {
+    "city": "Yalga",
+    "country": "Russia",
+    "_note": "Мыс Елгай: 4 km"
+  },
+  "50027e14e4b0a7c212e48f40": {
+    "city": "Yalga",
+    "country": "Russia",
+    "_note": "о. Замогой: nearest village"
+  },
+  "5052b11ae4b07f9d61dab8f1": {
+    "city": "Kurma",
+    "country": "Russia",
+    "_note": "о. Огой: nearest village"
+  },
+  "501dfa2de4b09ed2451421af": {
+    "city": "Kurma",
+    "country": "Russia",
+    "_note": "Ступа Просветления, Огой: nearest village"
+  },
+  "4fffd1bce4b0008e4fdd1e7e": {
+    "city": "Kurma",
+    "country": "Russia",
+    "_note": "Серебряный источник: 1 km"
+  },
+  "53e867c1498ee437285240a7": {
+    "city": "Sakhyurta",
+    "country": "Russia",
+    "_note": "Ольхонские Ворота: nearest village"
+  },
+  "4e6836852271685ed95cd1f8": {
+    "city": "Shumikha",
+    "country": "Russia",
+    "_note": "Ст. Уланово, КБЖД: nearest settlement"
+  },
+  "60c9e9324f87490c536e5d36": {
+    "city": "Shumikha",
+    "country": "Russia",
+    "_note": "Итальянская стенка, 102 km of the КБЖД"
+  },
+  "51e54ce4498ee22b6322261f": {
+    "city": "Shumikha",
+    "country": "Russia",
+    "_note": "Шумиха, КБЖД"
+  },
+  "501a27e1e4b00e994a2d5523": {
+    "city": "Polovinnaya",
+    "country": "Russia",
+    "_note": "Мыс Половинный, КБЖД"
+  },
+  "536480e1498e423eadacc7f8": {
+    "city": "Polovinnaya",
+    "country": "Russia",
+    "_note": "станция Половинная, КБЖД"
+  },
+  "4faa019ce4b0f8337cc53840": {
+    "city": "Marituy",
+    "country": "Russia",
+    "_note": "Маритуй, КБЖД"
+  },
+  "55af3716498ef6fadd70ba1b": {
+    "city": "Marituy",
+    "country": "Russia",
+    "_note": "Тоннель Киркирей 3, КБЖД: nearest settlement"
+  },
+  "6128946617992e0eeb517a14": {
+    "city": "Baklan",
+    "country": "Russia",
+    "_note": "Баклань, КБЖД"
+  },
+  "4e7d683429c2e87745fcf6a1": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau Sebesi: nearest village (Tejang Pulau Sebesi)"
+  },
+  "4cd464d48e5b6a31b0a973ac": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Pulau Anak Krakatau: nearest village (Tejang Pulau Sebesi)"
+  },
+  "4e0a97d262e1c76af9ecebca": {
+    "city": "Tejang",
+    "country": "Indonesia",
+    "_note": "Gunung Anak Krakatau: nearest village (Tejang Pulau Sebesi)"
   }
 }

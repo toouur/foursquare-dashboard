@@ -49,6 +49,7 @@ RU = {
     "city pages": "страницы городов",
     "years": "годы: страница года, Compare и главная",
     "farthest": "самая дальняя точка",
+    "flights": "перелёты",
     "shouts": "шауты",
     "companions": "компаньоны",
     "photo countries": "фото по странам",
@@ -197,6 +198,14 @@ def _farthest(s: Site) -> str:
     return "" if a == b else f"years {a} km / stats {b} km"
 
 
+def _flights(s: Site) -> str:
+    a = ((js_const(s.page("stats.html"), "S") or {}).get("transport_kpis") or {}).get("flights")
+    m = re.search(r"<h1>([\d,]+) flights", s.page("flights.html"))
+    b = _num(m.group(1)) if m else 0
+    c = sum(bool(r.get("flown")) for r in s.rows)      # icons on trips and the feed, land borders
+    return "" if a == b == c else f"stats {a} / flights page {b} / check-ins {c}"
+
+
 def _shouts(s: Site) -> str:
     a = sum(bool(x.get("text")) for x in js_const(s.page("shouts.html"), "ALL") or [])
     b = sum(q["shouts"] or 0 for q in json.loads(s.page("year_facts.json"))["years"].values())
@@ -269,6 +278,7 @@ CHECKS: list[tuple[str, tuple[str, ...], Callable[[Site], str]]] = [
     ("city pages", (), _city_pages),
     ("years", ("year_facts.json",), _years),
     ("farthest", ("stats.html",), _farthest),
+    ("flights", ("stats.html", "flights.html"), _flights),
     ("shouts", ("shouts.html", "year_facts.json"), _shouts),
     ("companions", ("companions.html",), _companions),
     ("photo countries", ("photos.html",), _photo_countries),
@@ -367,6 +377,10 @@ def _load_rows(data: Path, config_dir: Path) -> list[dict]:
                 rows += [dict(r) for r in csv.DictReader(fh)]
     transform.apply_transforms(rows, transform.load_mappings(config_dir),
                                transform.build_blank_city_resolver(config_dir / "city_merge_normalized_review.csv"))
+    from flights import load_flights
+    from metrics.flown import mark_flown
+    diary = data / "flights.csv"
+    mark_flown(rows, load_flights(diary) if diary.exists() else [])
     return rows
 
 

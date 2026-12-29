@@ -47,6 +47,13 @@ def test_a_region_moves_to_where_you_were_and_a_pinned_or_lonely_one_stays():
     assert len(km_rows(out)) == 3
 
 
+def test_a_region_takes_the_city_you_were_in_unless_fixed_by_hand():
+    rows = [row(0, 45.51, 25.37, "Bran", "Romania"), row(10, 46.0, 25.0, "Poiana Brașov", "Romania", "State"),
+            row(40, 45.59, 25.46, "Râșnov", "Romania")]
+    assert run([dict(r) for r in rows])[1]["city"] == "Bran"
+    assert run(rows, city_fixes={rows[1]["date"]: "Zărnești"})[1]["city"] == "Zărnești"
+
+
 def test_an_accidental_check_in_keeps_everything_but_the_kilometres():
     rows = run([row(0, 53.9, 27.56), row(1500, 40.75, 29.83, "Derince", "Turkey", cid="oops"), row(3000, 53.9, 27.56)],
                accidental={"oops": "by mistake"})

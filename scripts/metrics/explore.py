@@ -35,6 +35,7 @@ from transform import group_category
 from . import frontiers as fr
 from . import horizons as hz
 from . import rhythms as rh
+from .flown import arrivals
 from .localtime import row_local
 from .trips import _home_at, _localise, _parse_ts
 
@@ -743,7 +744,7 @@ def compute_explore(rows: list[dict], config_dir: Path | str, geo: dict | None =
         out["elevation"] = elevation(pts, geo["elevation"], pins)
         out["peaks"] = peaks(pts, geo["elevation"], _load(cfg / "continents.json"), pins)
     pts.sort(key=lambda p: int(p[0]["date"]))
-    out["borders"] = fr.borders(pts)
+    out["borders"] = fr.borders([p for p in pts if not p[0].get("accidental")], arrivals(rows))
     out["zones"] = fr.zones(pts, home_city, home_history)
     out["streaks"] = fr.streaks(pts, home_city, home_history)
     if geo.get("regions"):

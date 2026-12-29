@@ -28,10 +28,10 @@ def test_borders_count_land_crossings_not_flights():
            pt(T0 + 2 * H, "Leușeni", "Moldova", 46.8, 28.2, 3, category="Border Crossing", vid="post"),
            pt(T0 + 3 * H, "Iași", "Romania", 47.16, 27.6, 3),
            pt(T0 + 9 * H, "Iași", "Romania", 47.16, 27.6, 3, category="Airport"),
-           pt(T0 + 13 * H, "Rome", "Italy", 41.8, 12.25, 2, category="Airport"),     # a flight
+           pt(T0 + 13 * H, "Rome", "Italy", 41.8, 12.25, 2, category="Airport"),     # flown to
            pt(T0 + 30 * H, "Vatican City", "Holy See", 41.90, 12.45, 2),
            pt(T0 + 31 * H, "Rome", "Italy", 41.90, 12.48, 2)]
-    b = fr.borders(pts)
+    b = fr.borders(pts, [T0 + 13 * H])
     assert b["crossings"] == 3 and b["pair_count"] == 2
     assert b["pairs"][0][2] == 2 and set(b["pairs"][0][:2]) == {"Holy See", "Italy"}
     assert b["busiest"]["route"] == ["Italy", "Holy See", "Italy"]   # same 2 countries, more crossings

@@ -18,7 +18,8 @@ Full key-file map, implementation notes and deployment details. Moved out of CLA
   trip, top abroad country + gateway; an era owns the trips that START in it),
   `trip_gateways` (stations/airports that open/close trips — rides, roads and border
   crossings are not gateways), `trip_seasonality` (days away per year×month). Nothing
-  here feeds back into detection or names.)
+  here feeds back into detection or names.) `flown.py` (`mark_flown` — which stretches were
+  flown, the one source for everything that shows a flight; `data-model.md`).
 - Tips generation: `scripts/gen_tips.py` (also exports `CTRY_NORM`, loaded from `config/country_aliases.json`)
 - Photos generation: `scripts/gen_photos.py`
 - Shouts page: `scripts/gen_shouts.py` (free-text shout archive, ~4.5k entries — 3.8k shouts analyzed + ~650 comment-only check-ins; ~980 carry comment threads)

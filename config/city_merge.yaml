@@ -550,12 +550,12 @@
   "Benda": "Jakarta"  # ok — Tangerang area
   "Kabupaten Lampung Selatan": "Bakauheni"  # ok — Bakauheni ferry terminal, South Lampung regency
   "Ketapang": "Bakauheni"  # ok — Ketapang ferry dock, same Sunda Strait terminal area
-  "Rajabasa": "Krakatau"  # ok — check-ins at Krakatau islands (coords ~-5.9,105.5)
-  "Lampung": "Krakatau"  # ok — Dermaga Canti ferry dock, departure point for Krakatau
-  "Pulau": "Krakatau"  # ok — check-ins at Cagar Alam Krakatau / Pulau Krakatau
+  "Rajabasa": "Tejang"  # ok — the Krakatau islands: nearest village, on Sebesi
+  "Lampung": "Canti"  # ok — Dermaga Canti ferry dock, departure point for Krakatau
+  "Pulau": "Tejang"  # ok — check-ins at Cagar Alam Krakatau / Pulau Krakatau
   "Penengahan": "Penengahan"  # village on the Trans-Sumatra highway
-  "Kecamatan Talang Ubi": "South Sumatra"  # ok — check-ins at "South Sumatra" venue, Pali regency
-  "Selat Sunda": "Selat Sunda"  # ok — on-sea check-ins at Merak–Bakauheni ferry crossing
+  "Kecamatan Talang Ubi": "Talang Ubi"  # ok — centre of the "South Sumatra" region venue
+  "Selat Sunda": "Bakauheni"  # ok — the strait: the ferry port on the Sumatra side
 
   # ══ IRAN ══
   "Tehrān": "Tehran"  # ok — diacritic → Tehran (common English name)
@@ -958,8 +958,9 @@
   "Skidzyel'": "Skidel"  # ok — Belarusian Latin apostrophe
   "Пос. Хужир": "Khuzhir"  # auto-added from city_merge_normalized_by_country.json
   "Ломоносов": "Lomonosov"  # auto-added from city_merge_normalized_by_country.json
-  "Ol'khonskiy Rayon": "Olkhon Island"  # ok — administrative district name for Olkhon Island area
-  "Olkhonsky District": "Olkhon Island"  # ok — English form of same district
+  "Baykal": "Port Baikal"  # ok — the settlement at the Angara source, Foursquare has both names
+  "Ol'khonskiy Rayon": "Khuzhir"  # ok — the district name; the village on Olkhon (places farther away: venue_fixes)
+  "Olkhonsky District": "Khuzhir"  # ok — English form of same district
   "Ryazanskiy rayon": "Ryazan"  # ok — Spaso-Preobrazhensky Cathedral inside Ryazan city (54.63,39.75)
 
   # ══ RUSSIA / SAINT PETERSBURG ══

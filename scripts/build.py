@@ -22,7 +22,7 @@ from transform import load_mappings, apply_transforms, build_blank_city_resolver
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
 from metrics.localtime import local_dt as _local_dt, row_local as _row_local
-from metrics.trip_insights import trip_used_plane
+from metrics.flown import arrivals, flew, mark_flown
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 log = logging.getLogger(__name__)
@@ -94,10 +94,10 @@ def save_category_list(rows: list[dict], out_path: str) -> None:
     log.info("Category list → %s  (%d categories)", out_path, len(cats))
 
 
-def generate_feed_meta(rows: list[dict], output_dir: str, flight_days: list[str] | None = None):
-    """Create feed_meta.json with ym_index, total, first_ts, flight_days.
-    Replaces expensive D1 query for month index.  flight_days (sorted
-    "YYYY-MM-DD" strings from the FR24 diary) feeds the feed's client-side
+def generate_feed_meta(rows: list[dict], output_dir: str, landed: list[int] | None = None):
+    """Create feed_meta.json with ym_index, total, first_ts, landed.
+    Replaces expensive D1 query for month index.  landed (timestamps of the
+    check-ins you flew to, metrics.flown) feeds the feed's client-side
     transport-mode classifier.
     """
     if not rows:
@@ -123,7 +123,7 @@ def generate_feed_meta(rows: list[dict], output_dir: str, flight_days: list[str]
         "ym_index": ym_index,
         "total": total,
         "first_ts": first_ts,
-        "flight_days": flight_days or [],
+        "landed": landed or [],
     }
     out_path = os.path.join(output_dir, "feed_meta.json")
     with open(out_path, "w", encoding="utf-8") as f:
@@ -424,17 +424,20 @@ if __name__ == "__main__":
              pin_rentals(rows, _home_ctry), ", ".join(sorted(_home_ctry)))
 
     # ── Generate static feed_meta.json (replaces expensive D1 query) ─────────
-    # FR24 flight calendar days ride along for the feed's client-side
-    # transport-mode classifier (flights.csv lives next to checkins.csv).
+    # The FR24 diary (flights.csv next to checkins.csv) says which stretches were flown;
+    # everything that shows a flight reads the marks (metrics.flown).
+    _metrics_flights: list[dict] = []
     _flights_csv = Path(args.input).resolve().parent / "flights.csv"
-    _flight_days: list[str] = []
     if _flights_csv.exists():
         try:
-            from flights import load_flights as _lf_days
-            _flight_days = sorted({f["date"] for f in _lf_days(_flights_csv) if f.get("date")})
-        except Exception as _fde:
-            _pass_failed("flight days for feed_meta", _fde)
-    generate_feed_meta(rows, args.output_dir, _flight_days)
+            from flights import load_flights as _lf_metrics
+            _metrics_flights = _lf_metrics(_flights_csv)
+        except Exception as _mfe:
+            _pass_failed("flights.csv load for metrics", _mfe)
+    log.info("Flown: %d stretches between check-ins, %d flights in the diary",
+             mark_flown(rows, _metrics_flights), len(_metrics_flights))
+    _landed = arrivals(rows)
+    generate_feed_meta(rows, args.output_dir, _landed)
 
     trip_names_path = config_dir / "trip_names.json"
     trip_names: dict = {}
@@ -475,18 +478,6 @@ if __name__ == "__main__":
         str(k): int(v)
         for k, v in settings.get("new_country_year_overrides", {}).items()
     }
-
-    # Real FR24 flight diary, threaded into metrics so the per-year narrative
-    # flight counts + transport-mode classifier reconcile against actual flights
-    # (unmatched fast hops are demoted from "flight").
-    _metrics_flights: list[dict] = []
-    _metrics_flights_csv = Path(args.input).resolve().parent / "flights.csv"
-    if _metrics_flights_csv.exists():
-        try:
-            from flights import load_flights as _lf_metrics
-            _metrics_flights = _lf_metrics(_metrics_flights_csv)
-        except Exception as _mfe:
-            _pass_failed("flights.csv load for metrics", _mfe)
 
     log.info("Computing metrics (home=%s, min_checkins=%d) …", home_city, min_checkins)
     _name_report: dict = {}
@@ -653,10 +644,9 @@ if __name__ == "__main__":
     def _infer_icon(trip: dict) -> str:
         checkins = trip.get("checkins", [])
         # A flight anywhere in the trip wins — the mode that took you furthest.
-        # Only a real flight counts: an airport visit with the same city on
-        # both sides (seeing someone off) does not, and it never earns ✈️
-        # from the probe below either.
-        if trip_used_plane(checkins):
+        # Only a real flight counts: an airport visit (seeing someone off) does
+        # not, and it never earns ✈️ from the probe below either.
+        if checkins and flew(_landed, int(checkins[0]["ts"]) - 1, int(checkins[-1]["ts"])):
             return "✈️"
         # Probe first 5 and last 5 check-ins — transport hubs appended by extension
         probe = checkins[:5] + checkins[-5:]
@@ -794,19 +784,14 @@ if __name__ == "__main__":
     # this build's own rule-anchored segments (see scripts/transport_mode.py).
     try:
         import transport_mode as _tm
-        _fl_modes = []
-        if flights_path.exists():
-            from flights import load_flights as _lf_modes
-            _fl_modes = _lf_modes(flights_path)
-        _tm_windows = _tm.flight_windows(_fl_modes)
         _tm_bikes = ["bicycle" in t.get("tags", []) for t in trips]
         _tm_model = _tm.train_model(
-            [t.get("checkins", []) for t in trips], _tm_windows, _tm_bikes)
+            [t.get("checkins", []) for t in trips], _landed, _tm_bikes)
         from collections import Counter as _Counter
         _tm_counts = _Counter()
         for t, _bike in zip(trips, _tm_bikes):
             _modes = _tm.classify_segments(
-                t.get("checkins", []), _tm_windows, bike=_bike, model=_tm_model)
+                t.get("checkins", []), _landed, bike=_bike, model=_tm_model)
             for c, m in zip(t.get("checkins", []), _modes):
                 if m:
                     c["m"] = m
@@ -841,7 +826,7 @@ if __name__ == "__main__":
                             if not str(r.get("checkin_id") or "").startswith("rf") and r.get("date")),
                            key=lambda c: c["ts"])
             try:
-                _modes_all = _tm.classify_segments(_real, _tm_windows, model=_tm_model)
+                _modes_all = _tm.classify_segments(_real, _landed, model=_tm_model)
             except Exception:
                 _modes_all = [""] * len(_real)
             for _c, _m in zip(_real, _modes_all):

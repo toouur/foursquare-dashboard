@@ -14,6 +14,7 @@ import yaml
 import logging
 import unicodedata
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from datetime import datetime, timezone
 from itertools import pairwise
 from pathlib import Path
@@ -605,6 +606,7 @@ def apply_transforms(
     malformed_dates = 0
     pending: list[int] = []          # blank cities, inferred once every real city is known
     pins: list[int] = []             # whole-country check-ins, placed last by time
+    regions: set[int] = set()        # region check-ins without a city fix, placed by time too
     generic: list[int] = []          # merged from a generic name ("Downtown"), checked by distance
 
     for _idx, row in enumerate(rows):
@@ -702,6 +704,8 @@ def apply_transforms(
         # transliterations like "Al Ma'ādī", "Ma'ādī al Khabīrī", etc.
         city_normalised = city.replace("\u2019", "'").replace("\u2018", "'")
 
+        if (row.get("category") or "").strip() in REGION_CATEGORIES:
+            regions.add(_idx)
         if not city and blank_city_resolver is not None:
             if (row.get("category") or "").strip() in PIN_CATEGORIES:
                 pins.append(_idx)    # its point is the country's centre: never by coordinates
@@ -761,7 +765,7 @@ def apply_transforms(
     if pins:
         blank_filled += place_country_pins(rows, pins, mappings.get("border_sides"))
     if blank_city_resolver is not None:
-        place_area_points(rows)
+        place_area_points(rows, regions)
     accidental = mappings.get("accidental") or {}
     for row in rows:
         if row.get("checkin_id") in accidental:
@@ -860,7 +864,8 @@ def place_country_pins(rows: list[dict], pins: list[int], border_sides: dict[str
 
 
 # Whole countries and regions: the venue's point is the middle of the area.
-AREA_CATEGORIES = _COUNTRY_LEVEL | {"County", "States and Municipalities"}
+REGION_CATEGORIES = frozenset({"State", "County", "States and Municipalities"})
+AREA_CATEGORIES = _COUNTRY_LEVEL | REGION_CATEGORIES
 
 
 def _take_point(r: dict, src: dict) -> None:
@@ -869,10 +874,12 @@ def _take_point(r: dict, src: dict) -> None:
         r["point_placed"] = "1"
 
 
-def place_area_points(rows: list[dict]) -> int:
+def place_area_points(rows: list[dict], regions: Collection[int] = ()) -> int:
     """Move every whole-country / region check-in to where you were: the point of the
     real check-in nearest in time (NEIGHBOUR_MAX_GAP_S), in the same city if there is
-    one, else in the same country, else any. Rows place_country_pins has placed and
+    one, else in the same country, else any. The `regions` (indexes of the region
+    check-ins nobody gave a city by hand) take the CITY of that check-in as well:
+    "Transilvania" in Bran is Bran. Rows place_country_pins has placed and
     [geo_pinned] ones keep their point; one with nobody around gets `no_point` and is
     left out of the kilometres. Returns the number of rows moved."""
     order = sorted((i for i in range(len(rows))
@@ -896,13 +903,16 @@ def place_area_points(rows: list[dict]) -> int:
                 if (o.get("category") or "").strip() in AREA_CATEGORIES or not o.get("lat"):
                     continue
                 same = o.get("country") == r.get("country")
-                rank = (0 if same and o.get("city") == r.get("city") else 1 if same else 2, gap)
+                mine = i in regions or o.get("city") == r.get("city")
+                rank = (0 if same and mine else 1 if same else 2, gap)
                 if best is None or rank < best:
                     best, src = rank, o
         if src is None:
             r["no_point"] = "1"
         else:
             _take_point(r, src)
+            if i in regions and src.get("city") and src.get("country") == r.get("country"):
+                r["city"], r["city_inferred"] = src["city"], "1"
             n += 1
     return n
 

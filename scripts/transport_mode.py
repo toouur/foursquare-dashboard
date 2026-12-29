@@ -7,10 +7,10 @@ For each pair of consecutive check-ins (A → B) infer how the traveller got
 from A to B.  Three signal families, combined as a rule cascade with a
 self-training statistical layer for the ambiguous middle band:
 
-  1. FR24 flight diary — a diary flight whose calendar day intersects
-     [A.ts, B.ts] plus a ≥100 km jump is authoritative: flight.
+  1. Flights — metrics.flown (the FR24 diary) is authoritative both ways: a
+     stretch it marks is a flight, and nothing else ever is, however fast.
   2. Venue categories — exact-name anchor sets (in-vehicle categories like
-     "Train"/"Plane"/"Bus Line" at either endpoint; station categories at
+     "Train"/"Bus Line" at either endpoint; station categories at
      the departure endpoint).  Exact names only: substring matching would
      drag in "Police Station", "TV Station", "Stationery Store"…
   3. Speed & distance bands — v = d / Δt is a LOWER BOUND of true travel
@@ -30,9 +30,9 @@ Mode codes (single char, embedded in TRIPS_JSON as checkin["m"]):
     F ferry/boat · P plane · G gap (Δt too large to infer) · "" none
 
 Exposed surface (called from build.py):
-    flight_windows(flights)            → sorted [(ts0, ts1), …]
-    train_model(checkin_seqs, windows) → model (or None)
-    classify_segments(checkins, windows, bike=False, model=None) → [mode, …]
+    train_model(checkin_seqs, landed) → model (or None)
+    classify_segments(checkins, landed, bike=False, model=None) → [mode, …]
+        landed: metrics.flown.arrivals(rows)
         one mode char per check-in: modes[i] is how the traveller ARRIVED
         at checkins[i] (modes[0] == "").
 """
@@ -40,16 +40,15 @@ Exposed surface (called from build.py):
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
 
 from flights import _haversine_km
+from metrics.flown import flew
 
 # ── Category anchors (exact venue-category names, from real data) ─────────────
 
 # In-vehicle categories: being checked in at one at EITHER endpoint of a
 # segment means you were on that vehicle for the segment.
 IN_VEHICLE = {
-    "Plane": "P",
     "Train": "T",
     "Bus Line": "U",
     "Boat or Ferry": "F",
@@ -59,8 +58,6 @@ IN_VEHICLE = {
 # boarding, so they anchor the segment that LEAVES them (and, weaker, the
 # one arriving — people also check in when getting off).
 STATION = {
-    "Airport": "P", "International Airport": "P", "Airport Terminal": "P",
-    "Airport Gate": "P", "Airport Lounge": "P",
     "Rail Station": "T", "Train Station": "T", "Metro Station": "T",
     "Tram Station": "T", "Light Rail Station": "T", "Platform": "T",
     "Airport Tram Station": "T", "Monorail": "T",
@@ -118,8 +115,8 @@ _MIN_DIST = {"T": 3.5}
 # Band thresholds (km/h, km)
 SAME_PLACE_KM = 0.05
 FLIGHT_MIN_KM = 100.0
-FLIGHT_SPEED = 150.0
-FLIGHT_DIST = 500.0
+ROAD_SPEED = 150.0      # faster, or farther than this in one stretch: a train
+ROAD_KM = 500.0
 DRIVE_SPEED = 25.0
 WALK_SPEED = 7.0
 WALK_MAX_KM = 8.0
@@ -139,36 +136,6 @@ MODE_META = {  # char → (emoji, css colour, label) — mirrored in the templat
     "P": ("✈️", "#e87a7a", "flew"),
     "G": ("·", "#666666", "gap"),
 }
-
-
-# ── FR24 diary → time windows ─────────────────────────────────────────────────
-
-def flight_windows(flights: list[dict], slack_h: float = 3.0) -> list[tuple[int, int]]:
-    """Each diary flight becomes a UTC window (day start − slack, day end + slack).
-
-    FR24 dep/arr times are airport-local with no offsets, so the calendar
-    day (± slack for red-eyes/timezones) is the honest resolution.
-    """
-    out = []
-    slack = int(slack_h * 3600)
-    for f in flights or []:
-        try:
-            d0 = datetime.strptime(f["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except (KeyError, ValueError):
-            continue
-        ts0 = int(d0.timestamp())
-        out.append((ts0 - slack, ts0 + 86400 + slack))
-    out.sort()
-    return out
-
-
-def _in_flight_window(ts_a: int, ts_b: int, windows: list[tuple[int, int]]) -> bool:
-    for w0, w1 in windows:
-        if w0 > ts_b:
-            break
-        if ts_a <= w1 and ts_b >= w0:
-            return True
-    return False
 
 
 # ── Gaussian Naive Bayes (pure python, 2 features) ────────────────────────────
@@ -289,8 +256,6 @@ def _pedestrian(ck: dict) -> bool:
 def _sane(mode: str, d: float, v: float) -> bool:
     """Sanity-check an anchor against geometry (a metro check-in followed by
     a 900 km hop is not a metro ride)."""
-    if mode == "P":
-        return d >= FLIGHT_MIN_KM
     vmax, dmax = _PLAUSIBLE[mode]
     return v <= vmax and d <= dmax
 
@@ -299,8 +264,8 @@ def _band_mode(v: float, d: float, bike: bool) -> str:
     if d < NEAR_WALK_KM and v < DRIVE_SPEED:
         return "W"  # sub-few-hundred-metre hop between adjacent venues: the
         #             apparent speed is check-in-timestamp rounding, not a ride
-    if v >= FLIGHT_SPEED or d >= FLIGHT_DIST:
-        return "P"
+    if (v >= ROAD_SPEED and d >= FLIGHT_MIN_KM) or d >= ROAD_KM:
+        return "T"
     if v >= DRIVE_SPEED:
         return "C"
     if v >= WALK_SPEED:
@@ -310,7 +275,7 @@ def _band_mode(v: float, d: float, bike: bool) -> str:
     return "C"  # slow apparent speed but a real distance → dwell hid a ride
 
 
-def classify_segments(checkins: list[dict], windows: list[tuple[int, int]],
+def classify_segments(checkins: list[dict], landed: list[int],
                       bike: bool = False, model=None) -> list[str]:
     """One arrival-mode char per check-in (element 0 is always "").
 
@@ -336,7 +301,7 @@ def classify_segments(checkins: list[dict], windows: list[tuple[int, int]],
         d, dt, v = seg
         if d < SAME_PLACE_KM:
             continue
-        if d >= FLIGHT_MIN_KM and _in_flight_window(int(a["ts"]), int(b["ts"]), windows):
+        if d >= FLIGHT_MIN_KM and flew(landed, int(a["ts"]), int(b["ts"])):
             modes[i] = "P"
             continue
         anchor = _anchor_mode(a, b, d, v)
@@ -354,7 +319,7 @@ def classify_segments(checkins: list[dict], windows: list[tuple[int, int]],
         # generic "C" bucket: bike-trip "B" is already trip-tag evidence, and the
         # thin B class (~200 samples) would lose every segment to the far larger
         # T/C priors.
-        if model and band == "C" and WALK_SPEED <= v < FLIGHT_SPEED:
+        if model and band == "C" and WALK_SPEED <= v < ROAD_SPEED:
             allowed = _plausible(v, d)
             if not bike:
                 allowed.discard("B")
@@ -367,7 +332,7 @@ def classify_segments(checkins: list[dict], windows: list[tuple[int, int]],
 
 # ── Self-training: harvest weak labels from rule anchors, fit NB ──────────────
 
-def _harvest(checkins: list[dict], windows: list[tuple[int, int]],
+def _harvest(checkins: list[dict], landed: list[int],
              bike: bool, out: list[tuple[float, float, str]]) -> None:
     prev: dict | None = None  # same carry-forward pairing as classify_segments
     for b in checkins:
@@ -383,7 +348,7 @@ def _harvest(checkins: list[dict], windows: list[tuple[int, int]],
         if d < SAME_PLACE_KM or dt > GAP_HOURS:
             continue
         label = None
-        if d >= FLIGHT_MIN_KM and _in_flight_window(int(a["ts"]), int(b["ts"]), windows):
+        if d >= FLIGHT_MIN_KM and flew(landed, int(a["ts"]), int(b["ts"])):
             label = "P"
         else:
             label = _anchor_mode(a, b, d, v)
@@ -404,7 +369,7 @@ def _harvest(checkins: list[dict], windows: list[tuple[int, int]],
             out.append((*_features(v, d), label))
 
 
-def train_model(checkin_seqs: list[list[dict]], windows: list[tuple[int, int]],
+def train_model(checkin_seqs: list[list[dict]], landed: list[int],
                 bike_flags: list[bool] | None = None):
     """Fit the NB layer on weak labels harvested from every sequence.
 
@@ -415,5 +380,5 @@ def train_model(checkin_seqs: list[list[dict]], windows: list[tuple[int, int]],
     samples: list[tuple[float, float, str]] = []
     for k, seq in enumerate(checkin_seqs):
         bike = bool(bike_flags[k]) if bike_flags else False
-        _harvest(seq, windows, bike, samples)
+        _harvest(seq, landed, bike, samples)
     return _fit_nb(samples)

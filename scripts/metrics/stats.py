@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Any
 
+from flights import build_iata_coords, summarise
 from transform import build_categorize_fn, group_category, straddle_sides
 
 from .anniversaries import anniversaries
@@ -1053,100 +1054,50 @@ def process(
     cross_dim   = cross_dim_analysis(rows, categorize)
 
     # ── Tier 1.1 — Transport mode classification + walking + carbon ──────────
-    # Speeds inferred from consecutive (ts, lat, lng) pairs.  Each segment is
-    # classified into a mode; the chart shows km/year per mode + carbon est.
+    # Flights are the diary's (metrics.flown), with their own kilometres: its count and
+    # km per year are what flights.html shows. Every other stretch between consecutive
+    # check-ins gets a mode by its speed; the chart shows km/year per mode + carbon est.
     # Coefficients (g CO2e per km): flight 285, car/bus 75, train 41, walk 0.
-    # Boundaries below are conservative (drop 15-min gaps to avoid stop noise).
     _MODES = ["walking", "ground", "rail_likely", "flight"]
     _CO2 = {"walking": 0, "ground": 75, "rail_likely": 41, "flight": 285}
-    # Reconcile the speed classifier against the real FlightRadar24 diary: a fast
-    # hop only counts as a flight if it falls inside a real flight's day-window.
-    # Everything unmatched (airport farewells, overnight trains checked in the
-    # next morning, GPS jumps) is NOT a flight — demote it to ground.
-    _flight_windows: list[tuple[int, int]] = []
-    _real_flights_by_year: Counter = Counter()
-    for _f in (flights or []):
-        _fd = (_f.get("date") or "").strip()
-        if not _fd:
-            continue
-        try:
-            _fy = int(_fd[:4])
-            _fd0 = datetime.strptime(_fd, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except (ValueError, IndexError):
-            continue
-        _real_flights_by_year[_fy] += 1
-        _fts0 = int(_fd0.timestamp())
-        _slack = 3 * 3600
-        _flight_windows.append((_fts0 - _slack, _fts0 + 86400 + _slack))
-    _flight_windows.sort()
-
-    def _in_flight_window(ts_a: int, ts_b: int) -> bool:
-        for _w0, _w1 in _flight_windows:
-            if _w0 > ts_b:
-                break
-            if ts_a <= _w1 and ts_b >= _w0:
-                return True
-        return False
-
-    _seg_rows = []
-    for r in _km_rows:             # the same points as total_km
-        try:
-            t = int(r["date"]); la = float(r["lat"]); lo = float(r["lng"])
-            _seg_rows.append((t, la, lo, _lt(r).year))
-        except (ValueError, KeyError, TypeError):
-            pass
     _mode_km_by_year: dict[int, dict[str, float]] = defaultdict(lambda: {m: 0.0 for m in _MODES})
-    _co2_by_year: dict[int, float] = defaultdict(float)
-    _flight_legs = []   # [year, from_lat, from_lng, to_lat, to_lng, km]
-    _walk_km_total = 0.0
-    for i in range(1, len(_seg_rows)):
-        t0, la0, lo0, _ = _seg_rows[i - 1]
-        t1, la1, lo1, yr = _seg_rows[i]
-        dt = t1 - t0
-        if dt <= 0 or dt > 86400:           # cap to 24h between pts
+    _flights_by_year: Counter = Counter()
+    _iata = build_iata_coords(rows, flights) if flights else {}
+    for _fy, _fn, _fkm, _fh in summarise(flights or [], _iata).get("by_year", []):
+        _flights_by_year[int(_fy)] = _fn
+        _mode_km_by_year[int(_fy)]["flight"] = _fkm
+    for _a, _b in zip(_km_rows, _km_rows[1:]):     # the points of total_km
+        dt = int(_b["date"]) - int(_a["date"])
+        d_km = _haversine(float(_a["lat"]), float(_a["lng"]), float(_b["lat"]), float(_b["lng"]))
+        if _b.get("flown"):
+            if not flights:
+                yr = _lt(_a).year
+                _flights_by_year[yr] += 1
+                _mode_km_by_year[yr]["flight"] += d_km
             continue
-        try:
-            d_km = _haversine(la0, lo0, la1, lo1)
-        except Exception:
+        if dt <= 0 or dt > 86400 or d_km <= 0:           # cap to 24h between pts
             continue
-        if d_km <= 0 or d_km > 20000:
-            continue
-        # km/h
         speed = d_km / (dt / 3600.0)
         # mode buckets (defensive — middle band stays "ground")
-        if speed > 200:
-            mode = "flight"
-        elif 80 < speed <= 200 and d_km > 50:
+        if (80 < speed <= 200 and d_km > 50) or (speed > 200 and d_km > 200):
             mode = "rail_likely"
         elif speed <= 6 and d_km < 12:
             mode = "walking"
         else:
             mode = "ground"
-        # A "flight" that matches no real FR24 flight window is a false positive
-        # (GPS jump, transit hub farewell, overnight train). Only demote when we
-        # actually have a diary to reconcile against — otherwise keep legacy
-        # behaviour so a missing flights.csv doesn't erase the flight layer.
-        if mode == "flight" and _flight_windows and not _in_flight_window(t0, t1):
-            mode = "rail_likely" if d_km > 200 else "ground"
-        _mode_km_by_year[yr][mode] += d_km
-        _co2_by_year[yr] += d_km * _CO2[mode]
-        if mode == "flight":
-            _flight_legs.append([yr, round(la0, 3), round(lo0, 3),
-                                  round(la1, 3), round(lo1, 3), round(d_km)])
-        elif mode == "walking":
-            _walk_km_total += d_km
+        _mode_km_by_year[_lt(_b).year][mode] += d_km
+    _co2_by_year = {yr: sum(km * _CO2[m] for m, km in by_mode.items())
+                    for yr, by_mode in _mode_km_by_year.items()}
     transport_modes = sorted([
         [str(yr), {m: round(_mode_km_by_year[yr][m]) for m in _MODES}]
         for yr in _mode_km_by_year
     ])
     transport_co2 = sorted([[str(yr), round(_co2_by_year[yr] / 1000)] for yr in _co2_by_year])
     transport_kpis = {
-        "flight_legs":     len(_flight_legs),
-        "walk_km_total":   round(_walk_km_total),
+        "flights":         sum(_flights_by_year.values()),
+        "walk_km_total":   round(sum(m["walking"] for m in _mode_km_by_year.values())),
         "co2_tonnes":      round(sum(_co2_by_year.values()) / 1_000_000, 1),
     }
-    # Limit flight legs payload to the longest 100 for the map overlay
-    flight_legs = sorted(_flight_legs, key=lambda x: -x[5])[:100]
 
     # ── Tier 1.2 — Cohort venue retention ────────────────────────────────────
     # For each venue, get the year of FIRST visit (cohort) and every year visited.
@@ -1785,14 +1736,6 @@ def process(
                         sentence4, sentence5, sentence6] if s
         ).strip()
 
-    # Per-year flight counts for the narrative. Prefer the real FlightRadar24
-    # diary (authoritative); fall back to the reconciled classifier legs only
-    # when no flights.csv is present.
-    _flights_by_year: Counter = (
-        _real_flights_by_year if _flight_windows
-        else Counter(int(leg[0]) for leg in _flight_legs)
-    )
-
     # A short, evocative line I actually wrote that year — pulled from the real
     # shout archive, escaped for HTML, and picked deterministically so it stays
     # stable across rebuilds.  Prefer the shortest substantive one-liner.
@@ -2035,7 +1978,6 @@ def process(
         "transport_modes":    transport_modes,
         "transport_co2":      transport_co2,
         "transport_kpis":     transport_kpis,
-        "flight_legs":        flight_legs,
         "cohort_retention":   cohort_retention,
         "distance_from_home": distance_from_home,
         "daily_max_km":       daily_max_km,

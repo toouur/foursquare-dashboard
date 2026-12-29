@@ -51,7 +51,7 @@ Venue renames, monthly re-fetch and deletions: `ops/d1.md`.
 
 ### Run tests / lint
 ```bash
-# Offline suite (758 unit + parity tests, no network/secrets, seconds) — run before committing script changes
+# Offline suite (753 unit + parity tests, no network/secrets, seconds) — run before committing script changes
 python -m pytest tests/ -m "not live" -q
 
 # Live suite (22 API contract + 33 Playwright E2E + 8 axe-core a11y against the deployed site)
@@ -106,8 +106,8 @@ Full map: `ops/internals.md`. Most used:
 - `scripts/sweep_overlaps.py` — monthly `sweep-overlaps.yml`: every friend's shared check-ins via Swarm history search; missing overlaps → `companion_fixes.json` (committed + deploy), untagged-later → private Telegram chat only
 - `config/companion_aliases.json` — second Swarm accounts of one person (alias id → canonical id/name), applied in transform after companion_fixes; D1 reconciles the rewritten rows
 - `scripts/audit_report.py` — monthly `data-audit.yml`: city twins, unknown categories, category suspects (reviewed ids in `config/category_audit_ok.json`), cities missing from the blank-city review table (fix: `scripts/refresh_city_review.py --write`) → private Telegram chat
-- Tests: `tests/` — pytest suite (821 tests: 758 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
-- Type-check config: `setup.cfg` `[mypy]` — tree is CLEAN in CI (0 errors / 116 files) and must stay so.
+- Tests: `tests/` — pytest suite (816 tests: 753 offline, 22 live API contract, 41 live+e2e). Markers in `tests/conftest.py` (`make_row()` factory). CI `tests.yml`: ruff + mypy + offline on push/PR; live weekly.
+- Type-check config: `setup.cfg` `[mypy]` — tree is CLEAN in CI (0 errors / 117 files) and must stay so.
   NOTE: allow_redefinition does NOT cover names with an explicit annotation or cross-branch rebinds — rename instead.
 
 ## Invariants (details in ops/)
@@ -152,6 +152,8 @@ Full map: `ops/internals.md`. Most used:
   reads arrives on its own, a key read some other way (e.g. `S[name]`) does not.
 - **Cloudflare via the MCP plugin is read-only** (OAuth "Read only"); every call still asks first.
   Never write to Cloudflare without explicit confirmation; writes stay in CI with its own tokens.
+- **Flights = the FR24 diary, no others** (`metrics/flown.py` marks the check-ins; modes, CO₂, icons,
+  borders read the marks; no diary → "Plane" check-ins). → `ops/data-model.md`
 - **One number, one rule on every page**: dates/years are local to the place (`metrics.localtime`),
   days = "By Days" rules, farthest = single check-in. → `ops/data-model.md`
   Every build recounts them (`check_consistency.py` → `consistency.json`); the update run sends new

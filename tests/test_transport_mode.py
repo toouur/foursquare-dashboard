@@ -24,8 +24,8 @@ def pair(d_km, dt_h, cat_a="", cat_b=""):
             ci(t0 + int(dt_h * 3600), lat=50.0 + d_km / KM_PER_DEG, category=cat_b)]
 
 
-def classify(checkins, windows=(), bike=False, model=None):
-    return tm.classify_segments(checkins, list(windows), bike=bike, model=model)
+def classify(checkins, landed=(), bike=False, model=None):
+    return tm.classify_segments(checkins, list(landed), bike=bike, model=model)
 
 
 # ── Basics: element 0, same place, missing coords ─────────────────────────────
@@ -81,14 +81,13 @@ def test_band_drive():
     assert classify(pair(60, 1))[1] == "C"
 
 
-def test_band_flight_by_speed():
-    # 800 km in 2 h → 400 km/h
-    assert classify(pair(800, 2))[1] == "P"
-
-
-def test_band_flight_by_distance():
-    # 600 km in 10 h → only 60 km/h, but ≥500 km range → plane
-    assert classify(pair(600, 10))[1] == "P"
+def test_nothing_unmarked_is_a_flight():
+    # too fast or too far for a road is a train; two check-ins seconds apart in town
+    # (1 km at "240 km/h") are a ride, and an airport alone does not make a flight
+    assert classify(pair(800, 2))[1] == "T"
+    assert classify(pair(600, 10))[1] == "T"
+    assert classify(pair(1, 1 / 240))[1] == "C"
+    assert classify(pair(300, 1, cat_a="Airport", cat_b="International Airport"))[1] == "T"
 
 
 def test_band_bike_trip_midspeed():
@@ -113,40 +112,15 @@ def test_same_minute_double_checkin_does_not_crash():
     assert modes[1] != ""  # clamped dt → classified, not skipped
 
 
-# ── FR24 flight windows ───────────────────────────────────────────────────────
+# ── Flights (metrics.flown) ───────────────────────────────────────────────────
 
-def _windows_for(day="2020-06-01"):
-    return tm.flight_windows([{"date": day}])
-
-
-def test_flight_window_match():
-    # 300 km hop inside a diary-flight day → plane even at low apparent speed
-    modes = classify(pair(300, 8), windows=_windows_for("2020-06-01"))
-    assert modes[1] == "P"
+LANDED = 1591012800 + 8 * 3600      # the second check-in of pair(…, 8)
 
 
-def test_flight_window_wrong_day_no_match():
-    # same hop but the diary flight was weeks earlier → falls through to bands
-    modes = classify(pair(300, 8), windows=_windows_for("2020-05-01"))
-    assert modes[1] == "C"  # 37.5 km/h band
-
-
-def test_flight_window_short_hop_not_flight():
-    # diary day matches but only 20 km moved → not a flight
-    modes = classify(pair(20, 1), windows=_windows_for("2020-06-01"))
-    assert modes[1] == "C"
-
-
-def test_flight_windows_sorted_and_slack():
-    ws = tm.flight_windows([{"date": "2020-06-02"}, {"date": "2020-06-01"}])
-    assert ws == sorted(ws)
-    w0, w1 = ws[0]
-    assert w1 - w0 == 86400 + 2 * 3 * 3600  # day + slack both sides
-
-
-def test_flight_windows_bad_rows_skipped():
-    assert tm.flight_windows([{"date": "not-a-date"}, {}, {"date": "2020-06-01"}]) \
-        == tm.flight_windows([{"date": "2020-06-01"}])
+def test_marked_stretch_is_a_flight():
+    # 300 km flown → plane even at low apparent speed; another day's flight changes nothing
+    assert classify(pair(300, 8), landed=[LANDED])[1] == "P"
+    assert classify(pair(300, 8), landed=[LANDED - 30 * 86400])[1] == "C"
 
 
 # ── Category anchors ──────────────────────────────────────────────────────────
@@ -187,7 +161,7 @@ def test_airport_anchor_needs_real_distance():
 def test_metro_anchor_rejected_for_900km_hop():
     # Metro Station followed by a 900 km hop → _sane rejects T (dmax 1500 ok
     # but vmax 280 exceeded at 900 km/h)
-    assert classify(pair(900, 1, cat_a="Metro Station"))[1] == "P"
+    assert tm._anchor_mode(*pair(900, 1, cat_a="Metro Station"), 900, 900) is None
 
 
 def test_no_substring_false_positives():
@@ -309,14 +283,14 @@ def test_sub_400m_hop_is_walk():
 
 # ── Harvest labels ────────────────────────────────────────────────────────────
 
-def _harvest_labels(rows, windows=(), bike=False):
+def _harvest_labels(rows, landed=(), bike=False):
     out = []
-    tm._harvest(rows, list(windows), bike, out)
+    tm._harvest(rows, list(landed), bike, out)
     return [m for _, _, m in out]
 
 
 def test_harvest_flight_label():
-    assert _harvest_labels(pair(300, 8), windows=_windows_for("2020-06-01")) == ["P"]
+    assert _harvest_labels(pair(300, 8), landed=[LANDED]) == ["P"]
 
 
 def test_harvest_car_hint_label():

@@ -1466,7 +1466,7 @@ new Chart(document.getElementById('catChart'),{
   if(!tm.length)return;
   document.getElementById('transportCard').style.display='';
   document.getElementById('transportKpis').innerHTML=
-    '<div class="streak-stat"><div class="s-num">'+(k.flight_legs||0).toLocaleString()+'</div><div class="s-lbl">Flight legs</div></div>'
+    '<div class="streak-stat"><div class="s-num">'+(k.flights||0).toLocaleString()+'</div><div class="s-lbl">Flights</div></div>'
    +'<div class="streak-stat"><div class="s-num">'+(k.walk_km_total||0).toLocaleString()+' km</div><div class="s-lbl">Total walked</div></div>'
    +'<div class="streak-stat"><div class="s-num">'+(k.co2_tonnes||0)+' t</div><div class="s-lbl">CO₂ est.</div></div>';
   var labels=tm.map(function(x){return x[0];});
