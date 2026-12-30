@@ -62,6 +62,11 @@ def _parse_iata(cell: str) -> tuple[str, str, str]:
     return (iata, icao, name)
 
 
+def _cell_city(cell: str) -> str:
+    """'Chisinau / Chisinau Airport (RMO/LUKK)' -> 'Chisinau'."""
+    return _CODE_PAREN.sub("", cell.strip()).split("/")[0].strip()
+
+
 def _parse_duration_min(cell: str) -> int:
     """Parse 'HH:MM:SS' or 'HH:MM' → minutes."""
     if not cell:
@@ -134,12 +139,15 @@ def load_flights(path: Path | str) -> list[dict]:
             "to_iata":      to_iata,
             "to_icao":      to_icao,
             "to_name":      to_name,
+            "from_city":    _cell_city(row.get("From") or ""),
+            "to_city":      _cell_city(row.get("To") or ""),
             "airline":      airline_name,
             "airline_iata": airline_iata,
             "aircraft":     ac_name,
             "aircraft_code": ac_code,
             "reg":          (row.get("Registration") or "").strip(),
             "seat":         (row.get("Seat number") or "").strip(),
+            "seat_type":    (row.get("Seat type") or "").strip(),   # 1 window, 2 middle, 3 aisle, 0 not noted
             "note":         (row.get("Note") or "").strip(),
         })
     out.sort(key=lambda f: f["date"])

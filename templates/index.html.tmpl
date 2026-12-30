@@ -2501,7 +2501,7 @@ function buildCityMap(){
   const P=S.pulse; if(!P||!P.month) return;
   document.getElementById('s-pulse').style.display='';
   const M=P.month, a=M.prev, b=M.this;
-  document.getElementById('pulseMonthTitle').innerHTML=esc(M.label)+' <em>&middot; '+b.year+' vs the same days of '+a.year+'</em>';
+  document.getElementById('pulseMonthTitle').innerHTML=esc(M.label)+' <em>&middot; '+b.year+(M.whole?' vs ':' vs the same days of ')+a.year+'</em>';
   const rows=[['Check-ins','checkins'],['Places','venues'],['New places','new_venues'],['Cities','cities'],['Countries','countries']];
   const d=(x,y)=>{if(!x&&!y)return '<span></span>'; const v=y-x, p=x?Math.round(100*v/x):null;
     return '<span class="pm-d '+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'+':'')+v.toLocaleString()+(p!=null&&v?' ('+(p>0?'+':'')+p+'%)':'')+'</span>';};

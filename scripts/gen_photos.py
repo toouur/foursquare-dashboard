@@ -17,6 +17,7 @@ from pathlib import Path
 
 import light_theme
 from metrics.localtime import row_local, wall_ts
+from metrics.pages import month_sheet
 
 
 def _esc(s: str) -> str:
@@ -52,6 +53,32 @@ def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
             **{t: list(m) for t, m in tables.items()}}
 
 
+def _sheet_html(sheet: dict, pix_dir_uri: str) -> str:
+    """One photo for every month, years as rows. A tap shows that month's photos below."""
+    if not sheet:
+        return ""
+    base = pix_dir_uri.rstrip("/")
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    years, cells = sheet["years"], sheet["cells"]
+    out = "<span></span>" + "".join(f'<span class="ms-m">{m}</span>' for m in mon)
+    for y in years:
+        out += f'<span class="ms-y">{y}</span>'
+        for m in range(1, 13):
+            c = cells.get(f"{y}-{m:02d}")
+            if not c:
+                out += "<i></i>"
+                continue
+            f, venue, city, n = c
+            where = ", ".join(x for x in (venue, city) if x)
+            label = f"{mon[m - 1]} {y}: {n:,} photo{'' if n == 1 else 's'}" + (f". {where}" if where else "")
+            img = f'<img src="{base}/t/{_esc(f)}" loading="lazy" alt="">' if f else f"<em>{n}</em>"
+            out += (f'<button type="button" data-ym="{y}-{m:02d}" title="{_esc(label)}" aria-label="{_esc(label)}" '
+                    f'aria-pressed="false" onclick="setMonth(this.dataset.ym)">{img}</button>')
+    head = f"One photo for every month since {years[-1]}" if len(years) > 1 else f"One photo for every month of {years[0]}"
+    return (f'<section class="msheet"><h2 id="msT">{head}</h2>'
+            f'<p id="msN">Tap a month to see its photos.</p><div class="ms-g">{out}</div></section>')
+
+
 def build_page(
     photos_by_checkin: dict[str, list[str]],
     csv_path: str,
@@ -62,6 +89,7 @@ def build_page(
     city_merge: dict | None = None,
     ctry_norm: dict | None = None,
     country_count: int = 0,
+    private_ids: set[str] | None = None,
 ) -> None:
     city_merge = city_merge or {}
     ctry_norm = ctry_norm or {}
@@ -131,6 +159,11 @@ def build_page(
     photos_json = json.dumps(pack_photos(all_photos[:FIRST_PAGE], pix_dir_uri), ensure_ascii=False,
                              separators=(",", ":")).replace("</", "<\\/")
     photos_url_json = json.dumps(f"/photos_data.json?v={_ver}")
+
+    # The sheet on top; a month's frame can be chosen by hand in config/photo_sheet.json
+    pins_file = Path(__file__).resolve().parent.parent / "config" / "photo_sheet.json"
+    pins = json.loads(pins_file.read_text(encoding="utf-8")) if pins_file.exists() else {}
+    sheet_html = _sheet_html(month_sheet(rows, photos_by_checkin, pins, private_ids or ()), pix_dir_uri)
 
     # Build tip photos list
     tip_photos: list[dict] = []
@@ -231,6 +264,19 @@ a{{color:inherit;text-decoration:none;}}
 .page-hero h1{{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:900;background:linear-gradient(130deg,#f5d48a 0%,#e8b86d 45%,#b97c30 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}}
 .page-hero-sub{{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);}}
 
+/* one photo per month */
+.msheet{{padding:22px 24px 10px;}}
+@media(min-width:901px){{.msheet{{padding-right:84px;}}}}   /* clear of the side rail */
+.msheet h2{{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,2.6vw,1.8rem);font-weight:900;line-height:1.2;}}
+.msheet p{{color:var(--muted);font-size:.84rem;margin:4px 0 14px;min-height:1.5em;}}
+.ms-g{{display:grid;grid-template-columns:44px repeat(12,minmax(0,1fr));gap:3px;align-items:center;}}
+.ms-m,.ms-y{{font-family:'DM Mono',monospace;font-size:.66rem;color:var(--muted);}}.ms-m{{text-align:center;padding-bottom:4px;}}
+.ms-g button,.ms-g i{{display:block;aspect-ratio:4/3;width:100%;border:0;padding:0;border-radius:5px;overflow:hidden;background:var(--card2);}}
+.ms-g button{{cursor:pointer;}}.ms-g i{{opacity:.35;}}
+.ms-g img{{display:block;width:100%;height:100%;object-fit:cover;transition:filter .15s;}}.ms-g button:hover img{{filter:brightness(1.2);}}
+.ms-g em{{font-style:normal;font-family:'DM Mono',monospace;font-size:.66rem;color:var(--muted);}}
+.ms-g button[aria-pressed=true],.ms-g button:focus-visible{{outline:3px solid var(--gold);outline-offset:0;}}
+@media(max-width:600px){{.msheet{{padding:16px 8px 6px;}}.ms-g{{grid-template-columns:26px repeat(12,minmax(0,1fr));gap:2px;}}.ms-g button,.ms-g i{{aspect-ratio:3/4;border-radius:3px;}}.ms-m,.ms-y{{font-size:.5rem;}}}}
 .gallery-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px;padding:16px 24px 72px;}}
 .ph-item{{position:relative;overflow:hidden;border-radius:4px;cursor:pointer;aspect-ratio:4/3;background:var(--card2);}}
 .ph-item img{{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s,opacity .2s;}}
@@ -375,7 +421,8 @@ body.light .side-nav a:hover{{background:rgba(0,0,0,.08);}}
   <h1>{total + len(tip_photos):,} photos, <em id="phCountries">all countries</em></h1>
   <div class="ph-facts"><span class="ph-chip" id="phCities"></span><span class="ph-chip" id="phYears"></span>{f'<span class="ph-chip"><a href="#tipPhotosSection">+ {len(tip_photos)} tip photos ↓</a></span>' if tip_photos else ''}</div>
 </div>
-<div class="ph-bar">
+{sheet_html}
+<div class="ph-bar" id="phBar">
   <div class="sort-pills">
     <div class="sort-pill active" id="sAll" onclick="resetAll()">All Photos</div>
     <div class="sort-pill" id="sNewest" onclick="setSort('newest')">Newest first</div>
@@ -425,7 +472,7 @@ const COUNTRIES = COUNTRIES_PLACEHOLDER;
 const PAGE = 300;
 let sorted = PHOTOS_NEWEST, loaded = 0, galleryIdx = 0;
 let tipGalIdx = 0, galMode = 'photos'; // 'photos' or 'tips'
-let activeCity = null, sortOrder = 'newest';
+let activeMonth = null, activeCity = null, sortOrder = 'newest';
 
 const CTRY_CODE = {{{{CTRY_CODE_JSON}}}};
 function flag(c){{const code=(CTRY_CODE[c]||'').toLowerCase();return code?`<span class="fi fi-${{code}}" style="border-radius:2px;font-size:.9em;vertical-align:middle;flex-shrink:0"></span>`:''}}
@@ -499,6 +546,7 @@ function toggleCountry(ctr){{
 function applyFilter(){{
   const base = sortOrder==='oldest' ? PHOTOS_OLDEST : PHOTOS_NEWEST;
   sorted = activeCity ? base.filter(p => p.city === activeCity) : (openCountry ? base.filter(p => p.country === openCountry) : base);
+  if(activeMonth) sorted = sorted.filter(p => p.ts && new Date(p.ts * 1000).toISOString().slice(0, 7) === activeMonth);
   document.getElementById('galleryGrid').innerHTML='';
   loaded=0;
   loadMore();
@@ -510,8 +558,27 @@ function setSort(order){{
   document.getElementById('sOldest').classList.toggle('active', order==='oldest');
   applyFilter();
 }}
+// A month of the sheet: its photos fill the grid; the same month again, or All Photos, clears it.
+const MS_NOTE = (document.getElementById('msN') || {{}}).textContent;
+function markMonth(){{
+  document.querySelectorAll('.ms-g button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ym === activeMonth));
+  const n = document.getElementById('msN'), b = activeMonth && document.querySelector('.ms-g button[data-ym="' + activeMonth + '"]');
+  if(n) n.textContent = b ? b.title : MS_NOTE;
+}}
+function setMonth(ym){{
+  const on = ym !== activeMonth;
+  resetAll();
+  if(!on) return;
+  activeMonth = ym; markMonth();
+  document.getElementById('sAll').classList.remove('active');
+  history.replaceState(null, '', '#' + ym);
+  applyFilter();
+  document.getElementById('phBar').scrollIntoView({{behavior: 'smooth'}});
+}}
 function resetAll(){{
   activeCity=null;
+  activeMonth=null; markMonth();
+  if(/^#[0-9]{{4}}-[0-9]{{2}}$/.test(location.hash)) history.replaceState(null, '', location.pathname);
   if(openCountry){{
     const prev=document.getElementById('ctr-'+openCountry);
     if(prev) prev.classList.remove('open');
@@ -565,16 +632,17 @@ function loadMore(){{
   const end=Math.min(loaded+PAGE, sorted.length);
   renderBatch(loaded, end);
   loaded=end;
-  document.getElementById('phCount').textContent=sorted.length.toLocaleString('en-US')+' photos'+(activeCity?' · '+activeCity:(openCountry?' · '+openCountry:' · tap a country to filter'));
+  document.getElementById('phCount').textContent=sorted.length.toLocaleString('en-US')+' photos'+(activeMonth?' · '+_MON[+activeMonth.slice(5)-1]+' '+activeMonth.slice(0,4):'')+(activeCity?' · '+activeCity:(openCountry?' · '+openCountry:activeMonth?'':' · tap a country to filter'));
   document.getElementById('loadMore').style.display=loaded>=sorted.length?'none':'block';
 }}
 loadMore();
 fetch({photos_url_json}).then(r=>{{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}}).then(P=>{{
   PHOTOS_NEWEST=unpackPhotos(P); PHOTOS_OLDEST=[...PHOTOS_NEWEST].reverse();
-  if(activeCity||openCountry||sortOrder==='oldest') applyFilter();
+  if(activeMonth||activeCity||openCountry||sortOrder==='oldest') applyFilter();
   else {{ sorted=PHOTOS_NEWEST; loadMore(); }}
   photoStats();
 }}).catch(()=>{{}});
+if(/^#[0-9]{{4}}-[0-9]{{2}}$/.test(location.hash) && document.querySelector('.ms-g button[data-ym="' + location.hash.slice(1) + '"]')) setMonth(location.hash.slice(1));
 photoStats();
 function photoStats(){{
   // distinct cities of the photos themselves (COUNTRIES only lists each country's top cities)

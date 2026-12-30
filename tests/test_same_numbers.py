@@ -44,7 +44,7 @@ def test_new_year_night_belongs_to_the_local_year(tmp_path):
     gcp.build_page(config_dir=str(tmp_path), out_path=str(tmp_path), rows=rows, home_city="Minsk",
                    stats_data={"countries_by_days": [["Belarus", 7]]})
     html = (tmp_path / "country-by.html").read_text(encoding="utf-8")
-    assert re.findall(r'yr-n">(\d+)</span>.*?yr-lbl">(\d+)<', html) == [("1", "2025"), ("1", "2026")]
+    assert re.findall(r'yr-n">(\d+)</span>.*?yr-lbl" title="(\d+)"', html) == [("1", "2025"), ("1", "2026")]
     # the days tile is the index's own "by days" figure
     assert '<div class="kpi-num">7</div><div class="kpi-lbl">days</div>' in html
 

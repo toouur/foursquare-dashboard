@@ -3,7 +3,7 @@
   "diffs": {
     "scripts/build.py": {
       "why": "per-site passes: culture, visits counter, site_stats here; home_periods and dropping empty nav items there",
-      "sha": "c958956aeda2f1f9"
+      "sha": "d9d708b5e57d8dcd"
     },
     "scripts/d1_schema.sql": {
       "why": "the visits tables exist only here",

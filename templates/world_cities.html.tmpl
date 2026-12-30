@@ -70,6 +70,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
 .no-results{grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);font-size:.85rem;}
 /* ── overview: progress ring, continents, map, top cities, biggest not yet ── */
 .ov{max-width:1320px;margin:0 auto;padding:34px 36px 6px;}
+@media(min-width:901px) and (max-width:1460px){.ov{padding-right:84px;}}   /* clear of the side rail */
 .eyebrow{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);}
 h1.hero{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2.2rem,5.2vw,4rem);line-height:1;letter-spacing:-.02em;margin:10px 0 20px;}
 h1.hero em,h2.sec em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
@@ -107,6 +108,8 @@ h2.sec small{font-family:'DM Mono',monospace;font-weight:400;font-size:.58rem;co
 @media(max-width:520px){.ncs{grid-template-columns:repeat(2,minmax(0,1fr));}.ring{width:190px;height:190px;}.ring b{font-size:2.8rem;}}
 @media(max-width:600px){.grid{padding:12px;gap:6px;}.controls{padding:10px 12px;}.search-box{width:100%;margin-left:0;}}
 @media(max-width:480px){.controls{flex-wrap:wrap;}.pill{font-size:.65rem;padding:4px 10px;}.visited-tog{font-size:.65rem;padding:4px 10px;}.search-box{width:100%;order:10;min-width:0;margin-left:0;}.count-badge{order:11;}.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));padding:10px 10px 24px;}}
+.nc.close i{display:block;height:5px;border-radius:3px;background:var(--card2);margin:8px 0 6px;overflow:hidden;}
+.nc.close u{display:block;height:100%;background:linear-gradient(90deg,#4cb8ff,#9b7bff);}
 </style>
 </head>
 <body>
@@ -127,6 +130,8 @@ h2.sec small{font-family:'DM Mono',monospace;font-weight:400;font-size:.58rem;co
   <div class="vcs" id="wcTop"></div>
   <h2 class="sec"><span>The biggest <em>not yet</em></span><small>largest cities still unvisited</small></h2>
   <div class="ncs" id="wcNext"></div>
+  <div id="wcClose" hidden><h2 class="sec"><span>So <em>close</em></span><small>within 10 km of the centre, never checked in</small></h2>
+  <div class="ncs" id="wcCloseL"></div></div>
   <h2 class="sec"><span>All <em>985</em></span><small>filter, search, tap a continent above</small></h2>
 </div>
 <div class="controls" id="controls">
@@ -270,6 +275,13 @@ render();
     `<div class="vc"><div class="n">${fl(r.ctry)} ${r.name}</div><div class="k">${r.cnt.toLocaleString()}</div><div class="p">check-ins · ${r.pop.toFixed(1)}M people</div></div>`).join('');
   document.getElementById('wcNext').innerHTML=rows.filter(r=>!r.cnt).sort((a,b)=>b.pop-a.pop).slice(0,12).map(r=>
     `<div class="nc"><b>${r.name}</b><span>${r.pop.toFixed(1)}M · ${CONT_NAMES[r.cont]||r.cont}</span></div>`).join('');
+  // big cities passed close by: [name, km, nearest city, year] from metrics.pages.near_misses
+  const near=WC_NEAR_PLACEHOLDER.map(n=>({n,r:rows.find(r=>!r.cnt&&r.name===n[0])})).filter(x=>x.r).slice(0,12);
+  if(near.length){
+    document.getElementById('wcClose').hidden=false;
+    document.getElementById('wcCloseL').innerHTML=near.map(({n,r})=>
+      `<div class="nc close"><b>${r.name}</b><span>${n[1]} km${n[2]?' from a check-in in '+n[2]:' away'}, ${n[3]}</span><i><u style="width:${10*n[1]}%"></u></i><span>${r.pop.toFixed(1)}M people</span></div>`).join('');
+  }
   if(!window.L) return;
   const map=L.map('wcMap',{scrollWheelZoom:false,worldCopyJump:true,zoomSnap:.5}).setView([30,15],2);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png?key={{CARTO_KEY}}',{attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:'abcd',maxZoom:10}).addTo(map);

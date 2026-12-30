@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from metrics.localtime import local_dt
+from metrics.pages import tip_returns
 
 # Foursquare API returns country names in local language; CTRY_NORM maps the
 # raw forms to canonical English used everywhere else (flag dict, timezone
@@ -55,6 +56,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
     if not tips_file.exists():
         html = (TEMPLATE
                 .replace("TIPS_DATA_PLACEHOLDER", "[]")
+                .replace("TIPS_BACK_PLACEHOLDER", "{}")
                 .replace("TABS_DATA_PLACEHOLDER", "{}")
                 .replace("{{TIPS_TOTAL}}", "0")
                 .replace("{{COUNTRIES}}", str(country_count)))
@@ -76,6 +78,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
     tips = json.loads(tips_file.read_text(encoding="utf-8"))
     tips.sort(key=lambda t: -t.get("ts", 0))
     place_from_checkins(tips, rows)
+    back = tip_returns(tips, rows or [])
 
     for t in tips:
         ts = t.get("ts", 0)
@@ -119,6 +122,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_ur
     tips_json = json.dumps(tips, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (TEMPLATE
             .replace("TIPS_DATA_PLACEHOLDER", tips_json)
+            .replace("TIPS_BACK_PLACEHOLDER", json.dumps(back))
             .replace("TABS_DATA_PLACEHOLDER", tabs_json)
             .replace("{{TIPS_TOTAL}}", f"{len(tips):,}")
             .replace("{{COUNTRIES}}", str(len(country_counts) or country_count)))

@@ -977,9 +977,17 @@ if __name__ == "__main__":
                     "rate_idx":   i,
                     "created_at": created_at,
                 })
+            # The list is newest like first but carries no dates: the year is worked out
+            # from the order. "Okay" is not kept in order, so it has none.
+            if rating != "neutral":
+                from metrics.pages import like_years
+                _firsts = [(x["created_at"], _local_dt(x["created_at"], x["lat"], x["lng"], x["country"]).year
+                            if x["created_at"] else 0) for x in result]
+                for x, _ly in zip(result, like_years(_firsts), strict=True):
+                    x["like_year"] = _ly
             # Preserve the source list order (rate_idx = position in venueRatings.json).
             # For API-fetched items this IS the exact chronological like order
-            # (index 0 = most recently liked). created_at is kept for year-header display only.
+            # (index 0 = most recently liked). created_at = the first visit.
             result.sort(key=lambda x: x["rate_idx"])
             return result
 
@@ -1000,9 +1008,9 @@ if __name__ == "__main__":
 
     # ── Collections and habits: stats cards, "Who reigned" (life), next round number (index) ──
     _reign: dict = {}
+    _hidden = settings.get("hidden_cards") or []
     try:
         from metrics.portrait import compute_portrait, round_number
-        _hidden = settings.get("hidden_cards") or []
         _portrait = compute_portrait(rows, config_dir, _all_ratings, _scores, home_venue_ids, _hidden)
         _reign = _portrait.pop("reign", {})
         data.setdefault("explore", {}).update(_portrait)
@@ -1040,6 +1048,7 @@ if __name__ == "__main__":
     # ── Load lists.json for lists.html ───────────────────────────────────────
     lists_path = Path(args.lists) if args.lists else Path(args.input).resolve().parent / "lists.json"
     _lists_data_json = "[]"
+    _lists_extra: dict = {}
     _lists_countries: set[str] = set()
     if lists_path.exists():
         try:
@@ -1126,6 +1135,8 @@ if __name__ == "__main__":
             # page keeps only what the cover grid needs (visited, top country, last visit).
             import hashlib as _hl
             from collections import Counter as _LCounter
+            from metrics.pages import lists_left, saved_nearby
+            _lists_extra = {"left": lists_left(_lists_out), "near": saved_nearby(_lists_out, rows)}
             Path(args.output_dir).mkdir(parents=True, exist_ok=True)
             for _stale in Path(args.output_dir).glob("list_venues_*.json"):
                 _stale.unlink()
@@ -1297,15 +1308,17 @@ if __name__ == "__main__":
                                                                                       "pix_url": _pix_dir_uri, "trips": trips,
                                                                                       "likes_by_checkin": _checkin_likes, "rows": rows}),
         (_here / "gen_feed.py",       "feed.html",         "feed.html.tmpl",         {"swarm_user_id": fs_user_id}),
-        (_here / "gen_worldcities.py","world_cities.html", "world_cities.html.tmpl", {"cities_data": data.get("cities"), "country_count": len(data['countries'])}),
+        (_here / "gen_worldcities.py","world_cities.html", "world_cities.html.tmpl", {"cities_data": data.get("cities"), "country_count": len(data['countries']),
+                                                                                      "rows": [] if "so_close" in _hidden else rows,
+                                                                                      "city_merge": mappings.get("city_merge", {})}),
         (_here / "gen_venues.py",     "venues.html",       "venues.html.tmpl",       {"photos_by_checkin": _photos_by_checkin, "pix_url": _pix_dir_uri,
-                                                                                      "rows": rows}),
+                                                                                      "rows": rows, "homes": [*home_history, (0, home_city)]}),
         (_here / "gen_tips.py",       "tips.html",         "tips.html.tmpl",         {"tips_path": str(tips_path), "pix_url": _pix_dir_uri, "rows": rows, "country_count": len(data['countries'])}),
         (_here / "gen_stats.py",      "stats.html",        "stats.html.tmpl",        {"stats_data": data, "anomalies_html": _anomalies_html}),
         (_here / "gen_search.py",     "search.html",       "search.html.tmpl",       {"rows": rows, "all_tips": all_tips, "trips": trips, "metrics": data}),
         (_here / "gen_ratings.py",    "ratings.html",      "ratings.html.tmpl",      {"likes": _likes, "neutral": _neutral, "dislikes": _dislikes, "country_count": len(data['countries']),
                                                                                       "taste": bool((data.get("explore") or {}).get("taste"))}),
-        (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json, "country_count": len(_lists_countries)}),
+        (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json, "extra": _lists_extra, "country_count": len(_lists_countries)}),
         (_here / "gen_guide.py",      "guide.html",        "guide.html.tmpl",        {"rows": rows, "mappings": mappings, "closed": _closed_venues}),
         (_here / "gen_shouts.py",     "shouts.html",       "shouts.html.tmpl",       {"shouts": shouts_for_page, "country_count": len(data['countries']), "swarm_user_id": fs_user_id}),
     ]:
@@ -1460,6 +1473,7 @@ if __name__ == "__main__":
                 trips=trips,
                 home_city=home_city,
                 home_history=home_history,
+                closed=set(_closed_venues),
                 boundaries=(json.loads(_bnd.read_text(encoding="utf-8"))
                             if (_bnd := Path(args.boundaries) if args.boundaries
                                 else _beside_input(args, "boundaries.json")) and _bnd.exists() else None),
@@ -1618,6 +1632,7 @@ if __name__ == "__main__":
                     city_merge=mappings.get("city_merge", {}),
                     ctry_norm=_CTRY_NORM,
                     country_count=len(data['countries']),
+                    private_ids=home_venue_ids,
                 )
                 # Post-process the canonical placeholders.
                 _photos_html = Path(args.output_dir) / "photos.html"

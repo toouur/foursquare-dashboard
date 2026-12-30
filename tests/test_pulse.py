@@ -19,11 +19,11 @@ def ts(y, m, d):
 def test_month_to_date_compares_the_same_days_a_year_earlier():
     rows = [
         _row(ts(2025, 11, 3), "a"), _row(ts(2025, 11, 20), "b"),   # 20th: after today's day
-        _row(ts(2026, 11, 2), "a"), _row(ts(2026, 11, 5), "c", city="Vilnius", country="Lithuania"),
+        _row(ts(2026, 11, 2), "a"), _row(ts(2026, 11, 15), "c", city="Vilnius", country="Lithuania"),
     ]
     p = pulse(rows, _utc)
     m = p["month"]
-    assert m["label"] == "November 1–5"
+    assert m["label"] == "November 1–15"
     assert m["this"] == {"year": 2026, "checkins": 2, "venues": 2, "new_venues": 1, "cities": 2, "countries": 2}
     assert m["prev"]["checkins"] == 1 and m["prev"]["new_venues"] == 1
 

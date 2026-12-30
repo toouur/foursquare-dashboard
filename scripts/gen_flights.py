@@ -14,6 +14,7 @@ Page content:
     aircraft + reg, duration, distance, date
 """
 
+import html as _html
 import json
 import math
 from collections import Counter
@@ -166,6 +167,100 @@ def _summarise(flights: list[dict], iata_coords: dict) -> dict:
             for y, n in sorted(years.items())
         ],
     }
+
+
+HUB_YEARS, HUB_ROWS = 8, 8
+_SPELLING = {"Chisinau": "Chișinău"}      # FR24 name -> the spelling of the rest of the site
+_SEAT = {"1": "window", "2": "middle", "3": "aisle"}
+
+
+def airport_years(flights: list[dict]) -> dict:
+    """Arrivals + departures per airport and year (the last HUB_YEARS), and a line on which
+    airport was the busiest when: {"years", "rows": [[iata, city, n per year...]], "text"}."""
+    by: dict[str, Counter] = {}
+    city: dict[str, str] = {}
+    last: dict[str, str] = {}
+    for f in flights:
+        d = (f.get("date") or "")[:10]
+        for k in ("from", "to"):
+            code = f.get(k + "_iata") or ""
+            if code and d[:4].isdigit():
+                by.setdefault(code, Counter())[int(d[:4])] += 1
+                name = f.get(k + "_city") or code
+                city.setdefault(code, _SPELLING.get(name, name))
+                last[code] = max(last.get(code, ""), d)
+    if not by:
+        return {}
+    end = max(max(c) for c in by.values())
+    years = list(range(end - HUB_YEARS + 1, end + 1))
+    total = {a: sum(c[y] for y in years) for a, c in by.items()}
+    top = sorted((a for a in by if total[a] > 1), key=lambda a: (-total[a], a))[:HUB_ROWS]
+    if not top:
+        return {}
+    # who led each year; a tie stays with the airport that led the year before
+    runs: list[list] = []
+    for y in years:
+        n = max(by[a][y] for a in top)
+        if not n:
+            continue
+        lead = [a for a in top if by[a][y] == n]
+        a = runs[-1][0] if runs and runs[-1][0] in lead else lead[0]
+        if runs and runs[-1][0] == a:
+            runs[-1][2] = y
+        else:
+            runs.append([a, y, y])
+    bits = []
+    for i, (a, y0, y1) in enumerate(runs):
+        when = ("" if len(runs) == 1 else f" until {y1}" if i == 0 else f" since {y0}" if i == len(runs) - 1 else
+                f" in {y0}" if y0 == y1 else f" in {y0} and {y1}" if y1 == y0 + 1 else f" from {y0} to {y1}")
+        bits.append(city[a] + when)
+    text = "Busiest airport: " + ", ".join(bits) + "."
+    newest = max(last.values())
+    gone = [r[0] for r in runs if (datetime.fromisoformat(newest) - datetime.fromisoformat(last[r[0]])).days > 365]
+    if gone:
+        d = datetime.fromisoformat(last[gone[0]])
+        text += f" The last flight from or to {city[gone[0]]} was on {d.day} {d:%B %Y}."
+    return {"years": years, "rows": [[a, city[a], *(by[a][y] for y in years)] for a in top], "text": text}
+
+
+def seat_stats(flights: list[dict]) -> dict:
+    """Seat letters A-F and window / middle / aisle; what the diary leaves open is 'not noted'."""
+    letters: Counter = Counter()
+    kinds: Counter = Counter()
+    for f in flights:
+        letter = (f.get("seat") or "").strip()[-1:].upper()
+        if "A" <= letter <= "K":
+            letters[letter] += 1
+        kinds[_SEAT.get(str(f.get("seat_type") or ""), "not noted")] += 1
+    return {"letters": letters, "kinds": kinds}
+
+
+def _hub_html(h: dict) -> str:
+    if not h:
+        return ""
+    top = max(n for r in h["rows"] for n in r[2:]) or 1
+    cells = "<u></u>" + "".join(f"<u>’{y % 100:02d}</u>" for y in h["years"])
+    for code, name, *ns in h["rows"]:
+        cells += f'<p><b>{code}</b> <span>{_html.escape(name)}</span></p>' + "".join(
+            f'<div style="--q:{round(16 + 84 * n / top)}%" class="{"hi" if n / top > .45 else ""}" '
+            f'title="{_html.escape(name)}, {y}: {n}">{n}</div>' if n else '<div class="no"></div>'
+            for y, n in zip(h["years"], ns, strict=True))
+    return (f'<div class="box s4"><h3>Airports by year</h3><p class="hub-t">{_html.escape(h["text"])}</p>'
+            f'<div class="hub" style="--n:{len(h["years"])}">{cells}</div>'
+            '<p class="hub-n">Take-offs and landings.</p></div>')
+
+
+def _seat_html(s: dict) -> str:
+    letters, kinds = s["letters"], s["kinds"]
+    if not letters:
+        return ""
+    top = max(letters.values())
+    cells = "".join(
+        "<span></span>" if c == " " else
+        f'<div style="--q:{round(14 + 86 * letters[c] / top)}%" class="{"hi" if letters[c] / top > .45 else ""}">'
+        f"<b>{letters[c]}</b><small>{c}</small></div>" for c in "ABC DEF")
+    kv = "".join(f"<p><b>{kinds[k]}</b> {k}</p>" for k in ("window", "aisle", "middle", "not noted") if kinds[k])
+    return f'<div class="box s2"><h3>Where you sit</h3><div class="seat">{cells}</div><div class="seat-k">{kv}</div></div>'
 
 
 def build_page(csv_path, config_dir, out_path, tmpl_path=None,
@@ -394,6 +489,8 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None,
         busy_days_html=busy_days_html,
         yearly_html=yearly_html,
         dow_html=dow_html,
+        hub_html=_hub_html(airport_years(flights_data)),
+        seat_html=_seat_html(seat_stats(flights_data)),
     )
     out_path.write_text(html, encoding="utf-8")
     print(f"flights.html -> {out_path}  ({len(slim)} flights, {len(html)//1024} KB)")
@@ -467,6 +564,21 @@ body.light .crumb,body.light .side-nav{{background:rgba(220,215,208,.97);}}
 .al .bar{{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;}}
 .al .bar i{{display:block;height:100%;background:linear-gradient(90deg,#4cb8ff,#9b7bff);}}
 .al b{{font-family:'DM Mono',monospace;font-weight:400;font-size:.7rem;color:var(--gold);text-align:right;}}
+@media(min-width:901px) and (max-width:1440px){{.facts{{padding-right:84px;}}}}   /* clear of the side rail */
+/* airports by year, seats: the darker the cell, the more flights */
+.hub-t{{font-size:.95rem;font-weight:600;line-height:1.4;margin-bottom:14px;}}
+.hub{{display:grid;grid-template-columns:118px repeat(var(--n),minmax(0,1fr));gap:4px;font-size:.84rem;align-items:center;}}
+.hub u{{text-decoration:none;text-align:center;font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);}}
+.hub p{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}.hub p span{{color:var(--muted);font-size:.76rem;}}
+.hub div,.seat div{{display:grid;place-items:center;border-radius:7px;font-weight:600;background:color-mix(in srgb,var(--gold) var(--q),var(--card2));}}
+.hub div{{height:34px;}}.hub div.no{{background:var(--card2);opacity:.55;}}
+.hub .hi,.seat .hi{{color:var(--card);}}
+.hub-n{{font-size:.74rem;color:var(--muted);margin-top:10px;}}
+.seat{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 12px repeat(3,minmax(0,1fr));gap:5px;text-align:center;}}
+.seat div{{height:62px;border-radius:10px 10px 5px 5px;align-content:center;line-height:1.2;}}.seat small{{font-size:.7rem;}}
+.seat-k{{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:16px;font-size:.8rem;color:var(--muted);}}
+.seat-k b{{font-size:1.3rem;color:var(--text);}}
+@media(max-width:560px){{.hub{{grid-template-columns:40px repeat(var(--n),minmax(0,1fr));gap:2px;font-size:.74rem;}}.hub p span{{display:none;}}}}
 @media(max-width:900px){{.facts{{grid-template-columns:repeat(2,minmax(0,1fr));}}.s2,.s4,.s6{{grid-column:span 2;}}}}
 
 /* ── Records strip ── */
@@ -588,6 +700,7 @@ details[open] .ly-arrow{{transform:rotate(90deg);}}
   <div class="box s2"><h3>Reach</h3><div class="huge mint">{n_airports}</div><div class="fact-sub">airports · {n_airlines} airlines · {n_routes} routes · {n_regs} airframes</div></div>
   <div class="box s4 grow"><h3>Flights per year</h3><div class="fy" id="factYears"></div></div>
   <div class="box s2"><h3>Top routes</h3><div id="factRoutes"></div></div>
+  {hub_html}{seat_html}
   <div class="box s6"><h3>Airlines</h3><div class="al-grid" id="factAirlines"></div></div>
 </div>
 
@@ -734,8 +847,10 @@ const EARTH_KM = 40075;
 document.getElementById('factEarth').textContent = (HISTORY.total_km / EARTH_KM).toFixed(1) + '×';
 document.getElementById('factDays').textContent = (HISTORY.total_hours / 24).toFixed(1) + ' days';
 document.getElementById('factDaysSub').textContent = Math.round(HISTORY.total_hours).toLocaleString() + ' hours · average ' + Math.round(HISTORY.total_hours * 60 / Math.max(1, FLIGHTS.length)) + ' min a leg';
-const byYear = HISTORY.by_year || [], maxY = Math.max(1, ...byYear.map(r => r[1]));
-document.getElementById('factYears').innerHTML = byYear.map(r => `<div class="fy-col" title="${{r[0]}}: ${{r[1]}} flights · ${{r[2].toLocaleString()}} km · ${{r[3]}} h"><span class="v">${{r[1]}}</span><span class="t"><i style="height:${{Math.max(3, Math.round(100 * r[1] / maxY))}}%"></i></span><span class="l">${{r[0].slice(2)}}</span></div>`).join('');
+// years without a flight keep their place: 2012 and 2018 are not neighbours
+const byYear = (ys => ys.length ? Array.from({{length: ys[ys.length - 1][0] - ys[0][0] + 1}}, (_, i) => +ys[0][0] + i)
+  .map(y => ys.find(r => +r[0] === y) || [String(y), 0, 0, 0]) : [])((HISTORY.by_year || []).slice().sort((a, b) => a[0] - b[0])), maxY = Math.max(1, ...byYear.map(r => r[1]));
+document.getElementById('factYears').innerHTML = byYear.map(r => `<div class="fy-col" title="${{r[0]}}: ${{r[1]}} flights · ${{r[2].toLocaleString()}} km · ${{r[3]}} h"><span class="v">${{r[1]}}</span><span class="t"><i style="height:${{r[1] ? Math.max(3, Math.round(100 * r[1] / maxY)) : 0}}%"></i></span><span class="l">${{r[0].slice(2)}}</span></div>`).join('');
 document.getElementById('factRoutes').innerHTML = [...pairCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
   .map(([k, n]) => {{ const [a, b] = k.split('|'); return `<div class="rt">${{a}}<span>⇄</span>${{b}}<em>${{n}}×</em></div>`; }}).join('');
 const alCount = new Map(), alIata = {{}};

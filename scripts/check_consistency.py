@@ -87,7 +87,7 @@ def _kpis(page: str) -> dict[str, int]:
 
 
 def _bars(page: str) -> dict[int, int]:
-    return {int(y): int(n) for n, y in re.findall(r'yr-n">(\d+)</span>.*?yr-lbl">(\d+)<', page) if int(n)}
+    return {int(y): int(n) for n, y in re.findall(r'yr-n">(\d+)</span>.*?yr-lbl" title="(\d+)"', page) if int(n)}
 
 
 class Site:

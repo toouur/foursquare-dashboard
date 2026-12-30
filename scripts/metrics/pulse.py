@@ -1,5 +1,7 @@
 """Index "pulse" card: this month so far against the same days a year earlier,
 and the first-ever places, cities, countries and categories of the last 30 days.
+In the first days of a month there is nothing to compare yet, so until FULL_MONTH_FROM
+the card shows the month before, whole against whole.
 
 All dates are the check-in's LOCAL date (the caller passes the localiser), and
 "today" is the newest check-in's local day, so a rebuild without new check-ins
@@ -11,6 +13,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 WINDOW_DAYS = 30
+FULL_MONTH_FROM = 7   # the day of the month the running month takes over
 SAMPLE = 8
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July",
            "August", "September", "October", "November", "December")
@@ -66,9 +69,12 @@ def pulse(rows: list[dict], local_dt: Callable[[dict], datetime | None],
     latest = items[-1][0]
     today = latest.date()
 
+    whole = today.day < FULL_MONTH_FROM
+    until = today.replace(day=1) - timedelta(days=1) if whole else today
+
     def month_rows(year: int) -> list[dict]:
         return [r for d, r in items
-                if d.year == year and d.month == today.month and d.day <= today.day]
+                if d.year == year and d.month == until.month and (whole or d.day <= until.day)]
 
     cutoff = latest - timedelta(days=window_days)
     recent = {k: [(d, r) for d, r in v if d > cutoff] for k, v in firsts.items()}
@@ -77,9 +83,10 @@ def pulse(rows: list[dict], local_dt: Callable[[dict], datetime | None],
     return {
         "as_of": today.isoformat(),
         "month": {
-            "label": f"{_MONTHS[today.month - 1]} 1–{today.day}",
-            "this": {"year": today.year, **_facts(month_rows(today.year), first_venue_rows)},
-            "prev": {"year": today.year - 1, **_facts(month_rows(today.year - 1), first_venue_rows)},
+            "label": _MONTHS[until.month - 1] + ("" if whole else f" 1–{until.day}"),
+            "whole": whole,
+            "this": {"year": until.year, **_facts(month_rows(until.year), first_venue_rows)},
+            "prev": {"year": until.year - 1, **_facts(month_rows(until.year - 1), first_venue_rows)},
         },
         "firsts": {
             "window": window_days,

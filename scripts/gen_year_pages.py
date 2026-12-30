@@ -249,6 +249,17 @@ def _wedge_path(cx: float, cy: float, r_inner: float, r_outer: float,
             f"L{x3:.2f},{y3:.2f} A{r_inner},{r_inner} 0 {large},0 {x4:.2f},{y4:.2f} Z")
 
 
+def _months_ahead(ahead: list[str], months_full: list[str]) -> str:
+    """The rest of the running year in one line (eleven empty cards on 1 January).
+    The dial above still jumps to a month, so each one keeps its anchor here."""
+    if not ahead:
+        return ""
+    anchors = "".join(f'<span id="mo-{months_full.index(m) + 1:02d}"></span>' for m in ahead)
+    names = f"{ahead[0]} to {ahead[-1]}" if len(ahead) > 1 else ahead[0]
+    return (f'<p class="mo-ahead">{anchors}<b>{names}</b> {"are" if len(ahead) > 1 else "is"} still ahead. '
+            "The page fills in as check-ins land.</p>")
+
+
 def _render_year_clock(yr: int, mon_counter: Counter, months_short: list[str]) -> str:
     """Polar bar chart: 12 wedges of 30deg each, outer radius proportional
     to that month's check-in count.  Each wedge is clickable to scroll to
@@ -904,6 +915,8 @@ html.js .mo:not(.in){{opacity:0;transform:translateY(40px);}}
 .mo-shout{{margin-top:18px;padding:14px 0 14px 18px;border-left:2px solid var(--teal);font-family:'Playfair Display',serif;font-style:italic;font-size:.92rem;color:#e8e9ee;line-height:1.55;font-weight:400;position:relative;}}
 .mo-shout::before{{content:'"';font-family:'Playfair Display',serif;font-size:3rem;color:rgba(78,201,176,.35);position:absolute;top:-12px;left:6px;line-height:1;font-style:normal;font-weight:700;}}
 .mo-shout-meta{{font-family:'DM Mono',monospace;font-size:.55rem;color:var(--muted);margin-top:8px;font-style:normal;letter-spacing:.04em;}}
+.mo-ahead{{color:var(--muted);font-size:.9rem;margin-top:18px;padding:14px 18px;border:1px dashed var(--border);border-radius:14px;}}
+.mo-ahead b{{color:var(--text);font-weight:600;}}
 .mo.empty .mo-name{{color:var(--muted);}}
 .mo.empty .mo-narrative{{color:var(--muted);}}
 @media(max-width:700px){{.mo{{grid-template-columns:1fr;gap:16px;}}.mo:nth-child(even){{direction:ltr;}}.mo-num{{font-size:4rem;top:-18px;right:0;}}.mo-name{{font-size:1.45rem;}}}}
@@ -1600,6 +1613,7 @@ def build_page(
                 used_photos_this_year.add(ent["src"])
 
         mo_rows_html: list[str] = []
+        months_ahead: list[str] = []
         for mo in range(1, 13):
             n = mon_y_counter.get(mo, 0)
             mo_name = months_full[mo - 1]
@@ -1613,6 +1627,9 @@ def build_page(
                 # months an honest quiet card.
                 now_utc = datetime.now(timezone.utc)
                 is_future = (yr, mo) > (now_utc.year, now_utc.month)
+                if is_future and not month_cover_ov.get((yr, mo)) and not month_notes.get((yr, mo)):
+                    months_ahead.append(mo_name)      # one line for all of them, below
+                    continue
                 if is_future:
                     photo_html = '<div class="mo-photo-empty">To be updated</div>'
                     count_txt = "Not yet"
@@ -1725,11 +1742,11 @@ def build_page(
         months_section = (
             f'<section class="section" id="sec-months" data-bg-index="2" data-sec-title="Month by Month">'
             f'<div class="section-h">Month by month</div>'
-            f'<div class="section-title">Twelve panels of <em>{yr}</em></div>'
+            f'<div class="section-title">{"The months" if months_ahead else "Twelve panels"} of <em>{yr}</em></div>'
             f'<div class="section-intro">A pace check, month by month. The dial below sets the shape of the year at a glance — each wedge sized to that month\'s volume. Below, the photo on each row is from those weeks; the line beside it picks the city, the rhythm, and the landmark events that broke the routine.</div>'
             f'<div class="yearclock-wrap">{year_clock_html}<div class="yc-caption">{yr} · ring of months · tap a wedge to jump</div></div>'
             f'<div class="months">{"".join(mo_rows_html)}</div>'
-            f'</section>'
+            f'{_months_ahead(months_ahead, months_full)}</section>'
         )
 
         # ── Top venues / cities / categories ──

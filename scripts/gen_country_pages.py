@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +39,7 @@ import light_theme
 from closed_marks import marker, score_cell, score_tag
 from metrics.companions import collect_companions
 from metrics.localtime import row_local
+from metrics.pages import opening
 from metrics.venues import _f, _Localiser, clean_shout
 from transform import PIN_CATEGORIES
 
@@ -223,6 +224,16 @@ section{{margin-top:52px;}}
 .hero-sub a:hover{{color:#ff9a6b;}}
 .home-tag{{font-weight:400;color:#0b0d13;background:#4ec9b0;border-radius:999px;padding:2px 9px;white-space:nowrap;}}
 .yr-bar.home .bar{{background:linear-gradient(180deg,#7fe0cb,#3aa892);}}
+/* the opening story, the years beside it */
+.intro{{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 44px;align-items:end;margin:10px 0 30px;}}
+.story{{font-family:'Playfair Display',serif;font-size:clamp(1.12rem,2.1vw,1.42rem);font-weight:500;line-height:1.5;max-width:46ch;overflow-wrap:anywhere;}}
+.story b{{font-weight:700;color:var(--gold);}}
+.intro .sec-h{{margin-bottom:6px;}}
+.intro .yr-bar{{max-width:52px;}}
+.intro .yr-bar .yr-lbl{{font-size:.6rem;writing-mode:horizontal-tb;transform:none;}}
+.years.lived .yr-bar:not(.home):not(.zero) .bar{{background:#3b4360;}}
+.yr-bar.now .bar,.years.lived .yr-bar.now .bar{{background:linear-gradient(180deg,#ffe3a3,#e8b86d);}}
+@media(max-width:700px){{.intro{{grid-template-columns:minmax(0,1fr);}}.many .yr-bar:nth-last-child(even) .yr-lbl{{visibility:hidden;}}.many .yr-bar .yr-lbl{{white-space:nowrap;}}}}
 .legend{{float:right;color:var(--muted);letter-spacing:.12em;}}
 .legend i{{display:inline-block;width:9px;height:9px;border-radius:2px;background:#4ec9b0;margin-right:6px;vertical-align:-1px;}}
 .lmap{{height:440px;border-radius:20px;border:1px solid var(--border);overflow:hidden;background:#0d0f16;}}
@@ -261,7 +272,9 @@ body.light .kpi-num{{background-image:var(--sun);}}
 body.light .sec-h,body.light .rank-n,body.light .trip-name,body.light .yr-bar .yr-n,body.light a.chip:hover{{color:var(--accent);}}
 body.light .yr-bar .bar{{background:linear-gradient(180deg,#c4552d,#d9a04a);}}
 body.light .yr-bar.zero .bar{{background:var(--border);}}
+body.light .years.lived .yr-bar:not(.home):not(.zero) .bar{{background:#a9a497;}}
 body.light .yr-bar.home .bar{{background:linear-gradient(180deg,#3aa892,#1f7a6b);}}
+body.light .yr-bar.now .bar,body.light .years.lived .yr-bar.now .bar{{background:linear-gradient(180deg,#b06a12,#7a3e00);}}
 body.light .legend i{{background:#2a8c7c;}}
 body.light .cmap circle{{fill:#c4552d;}}
 body.light .cmap circle.hot{{fill:#a8661a;}}
@@ -285,9 +298,9 @@ body.light .lb{{--border:#3a4058;--text:#e0e2ec;}}
 <div class="hero-sub">{sub}</div>
 </div></header>
 <div class="wrap">
+{intro}
 <div class="kpis">{kpis}</div>
 {cmap}
-{years}
 {cities}
 {venues}
 {cats}
@@ -485,10 +498,11 @@ def _home_at(ts: int, home_city: str, home_history: list[tuple[int, str]]) -> st
     return home_city
 
 
-def _home_spans(city: str, home_city: str, home_history: list[tuple[int, str]],
+def _home_spans(city: str | set[str], home_city: str, home_history: list[tuple[int, str]],
                 now_year: int) -> list[tuple[int, int]]:
-    """(first_year, last_year) of every era the city was home, oldest first; 0 = since
-    the start of the data. Years are clamped to now (the open era ends far ahead)."""
+    """(first_year, last_year) of every era the city (or one of a set) was home, oldest
+    first; 0 = since the start of the data. Years are clamped to now (the open era ends far ahead)."""
+    cities = {city} if isinstance(city, str) else city
     eras, start = [], 0
     for until_ts, c in home_history:
         eras.append((start, until_ts, c))
@@ -496,7 +510,7 @@ def _home_spans(city: str, home_city: str, home_history: list[tuple[int, str]],
     eras.append((start, 0, home_city))
     spans: list[tuple[int, int]] = []
     for t0, t1, c in eras:
-        if c != city:
+        if c not in cities:
             continue
         y0 = datetime.fromtimestamp(t0, tz=timezone.utc).year if t0 else 0
         y1 = min(now_year, datetime.fromtimestamp(t1 - 1, tz=timezone.utc).year) if t1 else now_year
@@ -666,6 +680,17 @@ def _region_progress(country: str, reg_row: dict | None, iso: dict) -> str:
             + '<div class="chips">' + "".join(chips) + "</div></section>")
 
 
+def _story(lines: list[str]) -> str:
+    """The opening text: the fact it starts with stands out."""
+    if not lines:
+        return ""
+    head = lines[0]
+    cut = head.find(":") if head.startswith("Home") else head.find(",") if head.startswith("First seen") else -1
+    cut = cut if cut > 0 else len(head) - 1
+    return (f'<p class="story"><b>{_esc(head[:cut])}</b>{_esc(head[cut:])} '
+            + _esc(" ".join(lines[1:])) + "</p>")
+
+
 def _render(
     *,
     kind: str,
@@ -688,6 +713,9 @@ def _render(
     regions_by_country: dict | None = None,
     iso: dict | None = None,
     n_days: int = 0,
+    home_now: bool = False,
+    today: date | None = None,
+    closed: set[str] | None = None,
 ) -> None:
     """One country-<slug>.html or city-<slug>.html page plus its log JSON."""
     is_city = kind == "city"
@@ -729,7 +757,7 @@ def _render(
         sub.append(f'<a href="/country-{country_slug(country)}.html">{_esc(country)}</a>')
     if dated:
         sub.append(_esc(f"first visit {_fmt_date(row_local(dated[0]))} · last {_fmt_date(row_local(dated[-1]))}"))
-    for y0, y1 in home_spans or []:
+    for y0, y1 in [(a or min(by_year, default=0), b) for a, b in home_spans or []]:
         sub.append(f'<b class="home-tag">home {y0}–{y1}</b>' if y1 != y0 else f'<b class="home-tag">home {y0}</b>')
 
     kpis = (
@@ -740,7 +768,7 @@ def _render(
         + _kpi(f"{n_days or len(days):,}", "days" if n_days else "days in transit")
     )
 
-    # Year bars (home years tinted on a city page)
+    # Year bars (home years tinted)
     years_html = ""
     if by_year:
         ymax = max(by_year.values())
@@ -748,15 +776,22 @@ def _render(
         for yr in year_span or sorted(by_year):
             n = by_year.get(yr, 0)
             h = max(3, round(84 * n / ymax))
-            cls = ("" if n else " zero") + (" home" if home_years and yr in home_years and n else "")
+            cls = (("" if n else " zero") + (" home" if home_years and yr in home_years and n else "")
+                   + (" now" if today and yr == today.year and n else ""))
             bars.append(
                 f'<div class="yr-bar{cls}"><span class="yr-n">{n}</span>'
                 f'<div class="bar" style="height:{h}px"></div>'
-                f'<span class="yr-lbl">{yr}</span></div>')
-        legend = ('<span class="legend"><i></i>lived here</span>'
-                  if home_years and any(by_year.get(y) for y in home_years) else "")
-        years_html = (f'<section><div class="sec-h">By year{legend}</div>'
-                      '<div class="years">' + "".join(bars) + "</div></section>")
+                f'<span class="yr-lbl" title="{yr}">’{yr % 100:02d}</span></div>')
+        lived = bool(home_years and any(by_year.get(y) for y in home_years))
+        legend = '<span class="legend"><i></i>lived here</span>' if lived else ""
+        years_html = (f'<div><div class="sec-h">By year{legend}</div>'
+                      f'<div class="years{" lived" if lived else ""}{" many" if len(bars) > 10 else ""}">' + "".join(bars) + "</div></div>")
+    reg_row = None if is_city else (regions_by_country or {}).get(name)
+    story_html = _story(opening(
+        crows, today=today or datetime.now(timezone.utc).date(), n_days=n_days, home_spans=home_spans,
+        home_now=home_now, closed=closed or (),
+        regions=(len(reg_row["regions"]), reg_row["of"]) if reg_row and reg_row.get("of") else None))
+    intro_html = f'<div class="intro">{story_html}{years_html}</div>' if story_html or years_html else ""
 
     # Cities (or neighbourhoods) / venues / categories columns
     top_places = places.most_common(10)
@@ -911,7 +946,7 @@ def _render(
         title=_esc(title), description=_esc(desc), site=SITE_URL, page=f"{kind}-{slug}.html",
         crumb_href=crumb[0], crumb_label=_esc(crumb[1]),
         flag_big=_flag(country), name=_esc(name), sub=" · ".join(sub),
-        kpis=kpis, years=years_html, cmap=cmap_html, hero_style=hero_style, hero_cls=hero_cls,
+        kpis=kpis, intro=intro_html, cmap=cmap_html, hero_style=hero_style, hero_cls=hero_cls,
         cities=cols_html, venues=all_places_html, cats=extra_html,
         trips=trips_html, photos=photos_html, shouts=shouts_html, log=log_html,
         log_url=json.dumps(f"/{log_file}"), pix_json=json.dumps(pix_base))
@@ -933,6 +968,7 @@ def build_page(
     home_city: str = "",
     home_history: list[tuple[int, str]] | None = None,
     boundaries: dict | None = None,
+    closed: set[str] | None = None,
     **_extra,
 ) -> int:
     """Write country-<slug>.html for every country and city-<slug>.html for every
@@ -985,7 +1021,12 @@ def build_page(
                               "pix_base": pix_base, "local": local, "city_links": slugs,
                               "boundaries": boundaries or {},
                               "cat_cfg": cat_cfg, "global_eg": global_eg,
-                              "regions_by_country": regions_by_country, "iso": iso}
+                              "regions_by_country": regions_by_country, "iso": iso, "closed": closed or set()}
+    newest = max((r for r in rows if _ts(r)), key=_ts, default=None)
+    common["today"] = row_local(newest).date() if newest else None
+    now_year = year_span[-1] if year_span else datetime.now(timezone.utc).year
+    home_today = _home_at(_ts(newest), home_city, home_history) if newest else home_city
+    home_country = {c: city_country.get(c, "") for c in {home_city, *(c for _, c in home_history)}}
     # The same day counts as "By days" on the index: transit points and flyovers do
     # not make a day (Russia said 336 here and 298 there).
     days_country = {c[0]: c[1] for c in (stats_data or {}).get("countries_by_days") or []}
@@ -994,20 +1035,23 @@ def build_page(
     for country, crows in by_country.items():
         if len(crows) < min_checkins:
             continue
+        homes = {c for c, k in home_country.items() if k == country}
         _render(kind="country", name=country, slug=country_slug(country), crows=crows, country=country,
+                home_spans=_home_spans(homes, home_city, home_history, now_year),
+                home_years={row_local(r).year for r in crows
+                            if _ts(r) and _home_at(_ts(r), home_city, home_history) in homes} if homes else set(),
+                home_now=home_today in homes,
                 trips_here=trips_by_country.get(country, []), n_days=days_country.get(country, 0), **common)
         n_pages += 1
 
-    now_year = year_span[-1] if year_span else datetime.now(timezone.utc).year
     for cy in big:
         crows = by_city[cy]
-        first_year = min((row_local(r).year for r in crows if _ts(r)),
-                         default=now_year)
-        spans = [(y0 or first_year, y1) for y0, y1 in _home_spans(cy, home_city, home_history, now_year)]
+        spans = _home_spans(cy, home_city, home_history, now_year)
         home_years = {row_local(r).year for r in crows
                       if _ts(r) and _home_at(_ts(r), home_city, home_history) == cy}
         _render(kind="city", name=cy, slug=slugs[cy], crows=crows, country=city_country[cy],
                 trips_here=trips_by_city.get(cy, []), home_spans=spans, home_years=home_years,
+                home_now=home_today == cy,
                 n_days=days_city.get(cy, 0), **common)
         n_pages += 1
 

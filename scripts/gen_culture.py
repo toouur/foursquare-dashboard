@@ -97,6 +97,17 @@ section{{margin-top:50px;}}
 .yr b{{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#4cb8ff,#9b7bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}}
 .yr .cnt{{display:flex;gap:10px;font-family:'DM Mono',monospace;font-size:.62rem;color:var(--text);margin:4px 0 10px;}}
 .yr .a{{font-weight:700;font-size:.95rem;}}
+.cr{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;}}
+.cr-b{{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 22px;min-width:0;}}
+.cr h3{{font-size:1.05rem;font-weight:600;margin-bottom:8px;}}.cr h4{{font-family:'DM Mono',monospace;font-weight:400;font-size:.68rem;color:var(--muted);margin:16px 0 4px;}}
+.cr-k{{display:flex;gap:16px;font-size:.78rem;color:var(--muted);}}.cr-k i{{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--gold);margin-right:6px;}}.cr i.c{{background:var(--teal);}}
+.cr-f{{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:14px;align-items:center;padding:6px 0;font-size:.88rem;}}.cr-f p span{{color:var(--muted);font-size:.76rem;}}
+.cr-t{{position:relative;height:20px;margin:0 7px;}}.cr-t::before{{content:"";position:absolute;inset:9px 0 auto;height:2px;background:var(--border);}}
+.cr-t s{{position:absolute;top:9px;height:2px;background:var(--muted);}}.cr-t i{{position:absolute;top:4px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--gold);}}
+.cr-y{{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:150px;}}
+.cr-y div{{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:.78rem;min-height:0;}}.cr-y b{{font-weight:600;}}
+.cr-y i{{display:block;width:100%;max-width:44px;border-radius:6px 6px 2px 2px;background:var(--gold);flex:0 1 auto;}}.cr-y span{{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);}}
+.cr-w{{display:flex;justify-content:space-between;gap:12px;font-size:.86rem;padding:5px 0;}}.cr-w a{{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}.cr-w span{{color:var(--muted);white-space:nowrap;}}.cr-w em{{font-style:normal;}}@media(max-width:700px){{.cr-w em{{display:none;}}}}
 @media(max-width:900px){{.wall{{grid-template-columns:repeat(3,minmax(0,1fr));}}.films{{grid-template-columns:repeat(2,minmax(0,1fr));}}}}
 @media(max-width:600px){{.wall{{grid-template-columns:repeat(2,minmax(0,1fr));}}.ft{{min-height:120px;}}.fr{{font-size:2rem;}}.wrap{{padding:78px 14px 90px;}}.item{{grid-template-columns:70px 1fr auto;gap:8px;}}#wmap{{height:340px;}}}}
 {light_css}body.light .kpi-num,body.light .big-h em{{background-image:var(--sun);}}
@@ -119,6 +130,7 @@ body.light .fr,body.light .fw{{color:var(--ink);}}
 <div class="hero-sub">Last.fm, Vivino, IMDb and nights at the theatre on the check-in timeline</div>
 <div class="profiles">{profiles}</div>
 <div class="kpis" id="kpis"></div>
+<section id="crowd" hidden><div class="big-h"><span>You and the <em>crowd</em></span><small>your rating against IMDb and Vivino</small></div><div class="cr" id="crowdB"></div></section>
 <section><div class="big-h"><span>The wine <em>wall</em></span><small>latest 18 · tap for Vivino</small></div><div class="wall" id="wall"></div></section>
 <section><div class="big-h"><span>Recently <em>watched</em></span><small>colour = first genre · number = your rating</small></div><div class="films" id="ftiles"></div></section>
 <section id="stage" hidden><div class="big-h"><span>On <em>stage</em></span><small>theatre · opera · concerts · circus · readings · each at its check-in</small></div><div class="tabs" id="stabs" style="margin-bottom:8px"></div><div class="list" id="slist"></div><button class="more" id="smore" hidden>Show more</button></section>
@@ -191,6 +203,29 @@ function render(D) {{
     return '<a class="ft" style="--c:' + c + '" href="' + esc(f.url) + '" target="_blank" rel="noopener"><div class="fr">' + f.rating + '<small>/10</small></div>' +
       '<div class="fn">' + esc(f.title) + '</div><div class="fm">' + esc([f.year, (f.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ')) + '</div><div class="fw">' + esc(f.where) + '</div></a>';
   }}).join('');
+
+  // you and the crowd: average gap, the films furthest apart both ways, wine by year
+  (function() {{
+    const F = films.filter(f => f.rating && f.imdb_rating), W = wines.filter(w => w.rating && w.avg);
+    if (F.length < 20) return;
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+    const gap = (d, who) => Math.abs(d) < .05 ? 'the same as ' + who : Math.abs(d).toFixed(1) + (d < 0 ? ' stricter than ' : ' kinder than ') + who;
+    const df = mean(F.map(f => f.rating - f.imdb_rating)), S = F.slice().sort((a, b) => (b.rating - b.imdb_rating) - (a.rating - a.imdb_rating));
+    const row = f => {{ const a = (f.rating - 1) / 9 * 100, b = (f.imdb_rating - 1) / 9 * 100;
+      return '<div class="cr-f"><p><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.title) + '</a> <span>' + esc(f.year || '') + ' · ' + f.rating + ' vs ' + f.imdb_rating + '</span></p><div class="cr-t"><s style="left:' + Math.min(a, b) + '%;width:' + Math.abs(a - b) + '%"></s><i class="c" style="left:' + b + '%"></i><i style="left:' + a + '%"></i></div></div>'; }};
+    let h = '<div class="cr-b"><h3>Films: ' + gap(df, 'IMDb') + ' on average</h3><div class="cr-k"><span><i></i>You</span><span><i class="c"></i>IMDb</span></div><h4>You liked them more</h4>' + S.slice(0, 4).map(row).join('') + '<h4>The crowd liked them more</h4>' + S.slice(-4).reverse().map(row).join('') + '</div>';
+    if (W.length >= 20) {{
+      const by = {{}}; W.forEach(w => {{ const y = (w.date || '').slice(0, 4); if (y) (by[y] = by[y] || []).push(w); }});
+      const ys = Object.keys(by).filter(y => by[y].length >= 5).sort();
+      const seenW = new Set(), V = W.slice().sort((a, b) => Math.abs(b.rating - b.avg) - Math.abs(a.rating - a.avg))
+        .filter(w => !seenW.has(w.url) && seenW.add(w.url)).sort((a, b) => (b.rating - b.avg) - (a.rating - a.avg));
+      const wl = w => '<div class="cr-w"><a href="' + esc(w.url) + '" target="_blank" rel="noopener">' + esc(w.wine) + '</a><span>' + (w.winery ? '<em>' + esc(w.winery) + ' · </em>' : '') + w.rating + ' vs ' + w.avg + '</span></div>';
+      h += '<div class="cr-b"><h3>Wine: ' + gap(mean(W.map(w => w.rating - w.avg)), 'Vivino') + ' on average</h3><h4>Your average rating by year</h4><div class="cr-y">' +
+        ys.map(y => {{ const m = mean(by[y].map(w => w.rating)); return '<div title="' + y + ': ' + by[y].length + ' wines"><b>' + m.toFixed(1) + '</b><i style="height:' + (m * 14).toFixed(1) + '%"></i><span>’' + y.slice(2) + '</span></div>'; }}).join('') +
+        '</div><h4>You liked them more</h4>' + V.slice(0, 3).map(wl).join('') + '<h4>The crowd liked them more</h4>' + V.slice(-3).reverse().map(wl).join('') + '</div>';
+    }}
+    document.getElementById('crowdB').innerHTML = h; document.getElementById('crowd').hidden = false;
+  }})();
 
   // films
   const frow = f => '<div class="item"><span class="d">' + esc(f.date) + '</span><span class="t"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.title) + '</a> <span style="color:var(--muted)">' + esc(f.year || '') + '</span>' +

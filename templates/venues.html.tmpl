@@ -134,6 +134,18 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
   .vk{gap:6px;justify-content:flex-end;}
   .vk b{min-width:30px;}
 }
+/* now / all time */
+.when{display:inline-flex;gap:6px;margin-bottom:20px;}
+.when[hidden]{display:none;}
+.when button{font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;color:var(--text);background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;}
+.when button[aria-pressed=true]{background:linear-gradient(135deg,#f6d38b,#ff9a6b);border-color:transparent;color:#1a1206;}
+.now-lead{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.2rem,2.4vw,1.6rem);line-height:1.3;margin-bottom:14px;}
+.now-lead small{display:block;font-family:'DM Sans',sans-serif;font-weight:400;font-size:.84rem;color:var(--muted);margin-top:6px;}
+.vr.now{grid-template-columns:34px 44px minmax(0,1fr) 150px 40px 104px;}
+.nk{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--gold);text-align:right;font-weight:400;}
+.ch{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);text-align:right;white-space:nowrap;}
+.ch .up{color:var(--teal);}.ch .nw{color:var(--teal);border:1px solid;border-radius:4px;padding:1px 5px;font-size:.6rem;}
+@media(max-width:900px){.vr.now{grid-template-columns:24px 40px minmax(0,1fr) 34px 76px;}}
 </style>
 
 </head>
@@ -154,6 +166,9 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
   <h1 class="hero" id="hero">Places</h1>
   <div class="page-insight" id="page-insight"></div>
   <div class="kpis" id="kpis"></div>
+  <div class="when" id="when" role="group" aria-label="Period"><button id="wNow" onclick="setWhen(1)">Now</button><button id="wAll" onclick="setWhen(0)">All time</button></div>
+  <div id="nowBox" hidden><p class="now-lead" id="nowLead"></p><div id="nowRows"></div></div>
+  <div id="allBox">
   <div class="controls">
     <input class="search-box" id="srch" type="text" placeholder="Search venues, cities, categories…" oninput="doSearch(this.value)">
     <div class="pill active" id="sort-count" onclick="setSort('count')">Most visited</div>
@@ -165,6 +180,7 @@ h1.hero em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 5
   <div class="podium" id="podium"></div>
   <div id="rows"></div>
   <button class="more" id="more" hidden onclick="more()"></button>
+  </div>
 </div>
 
 <script>
@@ -243,6 +259,26 @@ async function more(){
   b.hidden=left<=0; b.textContent='SHOW MORE · '+fmt(left)+' LEFT';
 }
 refresh();
+// ── Now: the last 12 months against the 12 before (metrics.pages.venues_now) ──
+// rows: [name, city, country, category, now, before, vid, first time?, photo]
+const NOW=VENUES_NOW_PLACEHOLDER;
+function setWhen(now){
+  document.getElementById('nowBox').hidden=!now; document.getElementById('allBox').hidden=!!now;
+  document.getElementById('wNow').setAttribute('aria-pressed',!!now); document.getElementById('wAll').setAttribute('aria-pressed',!now);
+}
+(function(){
+  if(!NOW.rows||!NOW.rows.length){document.getElementById('when').hidden=true;return;}
+  const yr=NOW.days>=365, per=yr?'the last 12 months':'the last '+NOW.days+' days', bef=yr?'the 12 months before':'the '+NOW.days+' days before';
+  document.getElementById('nowLead').innerHTML=(NOW.move.length?`The move in one list: ${esc(NOW.move[0])} came in, ${esc(NOW.move[1])} went out.`:`Where ${per} went.`)
+    +`<small>${fmt(NOW.checkins)} check-ins at ${fmt(NOW.places)} places in ${per}, ${fmt(NOW.new)} of them for the first time. Arrows compare with ${bef}.</small>`;
+  const top=NOW.rows[0][4];
+  document.getElementById('nowRows').innerHTML=NOW.rows.map((v,i)=>{
+    const d=v[4]-v[5], ch=v[7]?'<span class="nw">NEW</span>':d>0?`<span class="up">▲ from ${v[5]}</span>`:d<0?`<span>▼ from ${v[5]}</span>`:'<span>no change</span>';
+    return `<a class="vr now" href="/venue.html#${esc(v[6])}"><span class="rk">${i+1}</span>${v[8]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[8])}" alt="">`:'<span class="ph0"></span>'}
+    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/top))}%"></i></span><b class="nk">${fmt(v[4])}</b><div class="ch">${ch}</div></a>`;}).join('');
+  const s=new URLSearchParams(location.search); setWhen(!s.get('q')&&s.get('when')!=='all');
+})();
 (function(){const _q=new URLSearchParams(location.search).get('q');if(_q){const _inp=document.getElementById('srch');if(_inp){_inp.value=_q;doSearch(_q);}}})();
 </script>
 

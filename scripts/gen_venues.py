@@ -18,7 +18,7 @@ PRIVATE_CATS = ("Home (private)",)   # never shown with a photo
 
 
 def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin=None, pix_url="",
-               rows=None):
+               rows=None, homes=None):
     """`rows`: build.py's transformed rows, which include the reconstructed backfill
     (rf*) check-ins. Re-reading csv_path alone dropped them, so this page showed
     one venue at 769 while stats/index/venue pages said 773."""
@@ -30,6 +30,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
         rows = apply_transforms(rows, load_mappings(config_dir))
     from metrics.localtime import row_local
     from metrics.milestones import _f
+    from metrics.pages import venues_now
     photos_by_checkin = photos_by_checkin or {}
     vm = defaultdict(lambda: {'count':0,'name':'','city':'','country':'','category':'','vid':'','years':set(),'photo':('', 0)})
     for r in rows:
@@ -66,7 +67,14 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
             "categories": len({v[3] for v in vout if v[3]}),
             "max_years": max((len(v[5]) for v in vout), default=0),
             "cats": sorted(((c, n) for c, n in Counter(v[3] for v in vout).items() if c), key=lambda x: -x[1])[:14]}
-    html = (TEMPLATE.replace('VENUES_DATA_PLACEHOLDER', json.dumps(top, ensure_ascii=False, separators=(',',':')))
+    privacy = Path(config_dir or "config") / "privacy.json"
+    hide_home = privacy.exists() and json.loads(privacy.read_text(encoding="utf-8")).get("hide_home")
+    now = venues_now([r for r in rows if r.get("category") not in PRIVATE_CATS] if hide_home else rows,
+                     homes=homes)
+    for v in now.get("rows") or []:
+        v.append(vm[v[6]]['photo'][0] if v[3] not in PRIVATE_CATS else '')
+    html = (TEMPLATE.replace('VENUES_NOW_PLACEHOLDER', json.dumps(now, ensure_ascii=False, separators=(',',':')).replace('</', '<\\/'))
+            .replace('VENUES_DATA_PLACEHOLDER', json.dumps(top, ensure_ascii=False, separators=(',',':')))
             .replace('VENUES_META_PLACEHOLDER', json.dumps(meta, ensure_ascii=False, separators=(',',':')))
             .replace('VENUES_VER_PLACEHOLDER', json.dumps(ver))
             .replace('PIX_URL_PLACEHOLDER', json.dumps(pix_url or "")))

@@ -131,6 +131,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .vcard.sel{border-color:#ff9a6b;box-shadow:0 0 0 3px rgba(255,154,107,.12);}
 .vc-cat-icon{width:32px;height:32px;border-radius:11px;font-size:15px;}
 .vc-rating{width:34px;height:34px;border-radius:50%;display:inline-flex!important;align-items:center;justify-content:center;font-size:1rem;background:rgba(255,111,174,.15);flex-shrink:0;}.vc-head .sc{align-self:center;}
+.yr-hdr{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;padding:12px 4px 4px;color:var(--gold);}
+.yr-hdr small{font-family:'DM Mono',monospace;font-size:.62rem;font-weight:400;color:var(--muted);margin-left:6px;}
 </style>
 </head>
 <body>
@@ -233,10 +235,12 @@ ALL.forEach((v,i)=>{
 // ── Filter state ─────────────────────────────────────────────────────────────
 let filterRating='like', query='', showClosed=false, yearFilter=0;
 
-// Populate year select (by first-visit year)
+// The year a place is filed under: the year it was liked (worked out from the order of the
+// list, metrics.pages.like_years); "okay" keeps no order, so there it is the first visit.
+function yearOf(v){return v.rating==='neutral'?(v.created_at?new Date(v.created_at*1000).getFullYear():0):(v.like_year||0);}
 (function(){
   const yearsSet=new Set();
-  ALL.forEach(v=>{if(v.created_at)yearsSet.add(new Date(v.created_at*1000).getFullYear());});
+  ALL.forEach(v=>{const y=yearOf(v);if(y)yearsSet.add(y);});
   const sel=document.getElementById('fYear');
   const defOpt=document.createElement('option');
   defOpt.value='0';defOpt.textContent='All years';sel.appendChild(defOpt);
@@ -257,7 +261,7 @@ function getFiltered(){
     const v=ALL[i];
     if(v.rating!==filterRating)return false;
     if(showClosed&&!v.closed)return false;
-    if(yearFilter&&(!v.created_at||new Date(v.created_at*1000).getFullYear()!==yearFilter))return false;
+    if(yearFilter&&yearOf(v)!==yearFilter)return false;
     if(!q)return true;
     return (v.name||'').toLowerCase().includes(q)||(v.city||'').toLowerCase().includes(q)||(v.country||'').toLowerCase().includes(q)||(v.category||'').toLowerCase().includes(q);
   });
@@ -293,8 +297,12 @@ const FEED=(()=>{
 function render(){
   const idx=getFiltered();
   // rate_idx = exact web list position (scraped from foursquare.com/list/venuelikes), latest like
-  // first. The card's date is the first visit, so year headings over this order would jump about.
-  idx.sort((a,b)=>ALL[a].rate_idx-ALL[b].rate_idx);
+  // first; "okay" has no order of its own and goes by first visit.
+  const okay=filterRating==='neutral';
+  idx.sort((a,b)=>(okay?ALL[b].created_at-ALL[a].created_at:0)||ALL[a].rate_idx-ALL[b].rate_idx);
+  const perYear={}; idx.forEach(i=>{const y=yearOf(ALL[i]);perYear[y]=(perYear[y]||0)+1;});
+  const verb={like:'liked',dislike:'disliked',neutral:'first visited'}[filterRating];
+  let prevYear=null;
   document.getElementById('badge').textContent=idx.length+' / '+ALL.filter(v=>v.rating===filterRating).length+' venues';
   FEED.show(idx.map(i=>{
     const v=ALL[i];
@@ -303,7 +311,9 @@ function render(){
     const f=(v.nc||v.country)?flagHtml(v.nc||v.country):'';
     const closedBadge=v.closed?'<span class="vc-closed">CLOSED</span>':'';
     const venueLabel=venueA(v);
-    return `<div class="vcard" id="vc_${i}" onclick="selectVenue(${i})">
+    const yr=yearOf(v), hdr=yr&&yr!==prevYear?`<div class="yr-hdr">${yr} <small>${perYear[yr].toLocaleString('en-US')} ${verb}</small></div>`:'';
+    prevYear=yr;
+    return hdr+`<div class="vcard" id="vc_${i}" onclick="selectVenue(${i})">
       <div class="vc-head">
         <div class="vc-cat-icon" style="background:${bg}22;border:1px solid ${bg}55">${em}</div>
         <div class="vc-name">${venueLabel}${closedBadge}</div>
