@@ -1975,7 +1975,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     put('exChainList',bars(K,function(c){return esc(c.brand);},function(c){return c.countries;},function(c){
       return '<span title="'+esc(c.country_list.join(', '))+'">'+c.countries+(c.countries===1?' country · ':' countries · ')+n(c.visits)+(c.visits===1?' visit</span>':' visits</span>');
     },'var(--gold)')+'<div class="ex-sub">First and latest</div>'+K.slice(0,8).map(function(c){
-      return row(esc(c.brand),esc(c.first.city)+' '+esc(c.first.date)+' → '+esc(c.last.city)+' '+esc(c.last.date),c.cities+' cities');
+      return row(esc(c.brand),esc(c.first.city)+' '+esc(c.first.date)+' → '+esc(c.last.city)+' '+esc(c.last.date),c.cities+(c.cities===1?' city':' cities'));
     }).join(''));
   }
 
@@ -2148,7 +2148,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
       +tile('Never at the source',FP.never_at_source.length,FP.never_at_source.slice(0,3).map(esc).join(', ')+(FP.never_at_source.length>3?' …':'')));
     put('exFoodList',FP.cuisines.map(function(c){
       var w=c.where.slice(0,5).map(function(x){return esc(x[0])+' '+x[1];}).join(' · ')+(c.where.length>5?' · +'+(c.where.length-5):'');
-      return row('<b>'+flagOf(c.flag)+esc(c.cuisine)+'</b> · '+c.places+' places'+(c.at_source?' · <span style="color:var(--teal)">at the source ×'+c.at_source+'</span>':''),
+      return row('<b>'+flagOf(c.flag)+esc(c.cuisine)+'</b> · '+c.places+(c.places===1?' place':' places')+(c.at_source?' · <span style="color:var(--teal)">at the source ×'+c.at_source+'</span>':''),
         'eaten in '+w+' · favourite '+vl(c)+(c.city?', '+esc(c.city):'')+' ×'+c.visits,n(c.n));}).join(''));
   }
 

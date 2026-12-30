@@ -114,7 +114,7 @@ def load_flights(path: Path | str) -> list[dict]:
             airline_iata = m_air.group(1)
             airline_name = airline_cell[: m_air.start()].rstrip(" /").strip()
         # Aircraft: "Airbus A320 (A320)" — capture the ICAO type at the end
-        ac_cell = (row.get("Aircraft") or "").strip()
+        ac_cell = re.sub(r"\(\s*\)", "", row.get("Aircraft") or "").strip()     # FR24 writes " ()" for an unknown one
         ac_name = ac_cell
         ac_code = ""
         m_ac = re.search(r"\(([A-Z0-9]{3,4})\)\s*$", ac_cell)
