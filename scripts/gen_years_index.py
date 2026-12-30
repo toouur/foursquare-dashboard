@@ -73,6 +73,9 @@ def life_narrative(year_summaries: list[dict], total_km: int = 0) -> str:
     for y in ys:
         if y.get("farthest_km", 0) > far_km:
             far_km, far_city = y["farthest_km"], (y.get("farthest_city") or "").strip()
+            far_country = (y.get("farthest_country") or "").strip()
+            if far_city and far_country and far_country != far_city:
+                far_city += f", {far_country}"   # Casablanca is in Chile here, not in Morocco
 
     def g(text: str) -> str:
         return f'<strong>{text}</strong>'
@@ -157,9 +160,9 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None,
             real_years.add(row_local(r).year)
     peak = max((ys.get("total", 0) for ys in year_summaries), default=0) or 1
     strip_html = "".join(
-        f'<a class="ybar{"" if ys["year"] in real_years or not rows else " recon"}" href="#y{ys["year"]}">'
+        f'<a class="ybar{"" if ys["year"] in real_years or not rows else " recon"}" href="#y{ys["year"]}" style="--p:{ys.get("total", 0) / peak * 100:.1f}">'
         f'<span>{ys.get("total", 0):,}</span>'
-        f'<i style="height:{max(2.0, ys.get("total", 0) / peak * 100):.1f}%"></i>'
+        f'<i></i>'
         f'<b>{ys["year"]}</b></a>'
         for ys in sorted(year_summaries, key=lambda y: y["year"])
     )
@@ -284,7 +287,9 @@ body.light .life-lede strong,body.light .life-lede::first-letter{{color:var(--go
 .ystrip-h{{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center;}}
 .ybars{{display:flex;align-items:flex-end;gap:6px;height:130px;}}
 .ybar{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;text-decoration:none;color:var(--muted);gap:6px;}}
-.ybar i{{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#ff9a6b,#f6d38b);opacity:.75;transition:opacity .2s,transform .2s;}}
+/* bar and the space above it share what the labels leave, so heights stay in proportion */
+.ybar::before{{content:"";flex:calc(100 - var(--p)) 1 0;}}
+.ybar i{{display:block;width:100%;flex:var(--p) 1 0;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#ff9a6b,#f6d38b);opacity:.75;transition:opacity .2s,transform .2s;}}
 .ybar.recon i{{background:repeating-linear-gradient(135deg,rgba(246,211,139,.55) 0 4px,rgba(246,211,139,.2) 4px 8px);}}
 .ybar:hover i{{opacity:1;transform:scaleY(1.04);transform-origin:bottom;}}
 .ybar b{{font-family:'DM Mono',monospace;font-size:.55rem;font-weight:400;}}

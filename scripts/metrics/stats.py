@@ -1703,7 +1703,7 @@ def process(
                 last=tl[-1].get("name") or "a trip", lm=_trip_mon(tl[-1])))
         if n_flights >= 3:
             s2_bits.append(_pick(_FLIGHT_PHRASES, yr, 12).format(n=n_flights))
-        if farthest_city and farthest_km >= 500 and farthest_city != top_city:
+        if farthest_city and farthest_km >= 500 and farthest_city.split(", ")[0] != top_city:
             s2_bits.append(_pick(_FAR_PHRASES, yr, 7).format(
                 city=farthest_city, km=f"{farthest_km:,}"))
         elif not s2_bits and distance_km >= 2000:
@@ -1822,7 +1822,7 @@ def process(
         new_city_sample = [c for c, _ in cty_y.most_common()
                            if c in new_cities_set and c != top_city[0]][:2]
         # Farthest reach from home + the year's opening/closing check-ins
-        far_city, far_km = "", 0.0
+        far_city, far_country, far_km = "", "", 0.0
         for r in rows_y:
             try:
                 la, ln = float(r["lat"]), float(r["lng"])
@@ -1835,6 +1835,7 @@ def process(
             if d_km > far_km:
                 far_km = d_km
                 far_city = r.get("city", "").strip() or r.get("country", "").strip()
+                far_country = r.get("country", "").strip()
 
         def _stop(r: dict) -> tuple[str, str, str]:
             try:
@@ -1876,7 +1877,8 @@ def process(
             new_city_sample=new_city_sample,
             first_stop=_stop(rows_y_sorted[0]) if rows_y_sorted else ("", "", ""),
             last_stop=_stop(rows_y_sorted[-1]) if rows_y_sorted else ("", "", ""),
-            farthest_city=far_city, farthest_km=round(far_km),
+            farthest_city=f"{far_city}, {far_country}" if far_country and far_country != far_city else far_city,
+            farthest_km=round(far_km),
             n_flights=flights_y, mode_km=mode_km_y, bicycle=bicycle_y,
             shout_quote=_shout_by_year.get(yr, ""),
         )
@@ -1903,6 +1905,7 @@ def process(
             "top_companion":     comp_y.most_common(1)[0][0] if comp_y else "",
             "new_cities":        len(new_cities_set),
             "farthest_city":     far_city,
+            "farthest_country":  far_country,
             "farthest_km":       round(far_km),
         })
 

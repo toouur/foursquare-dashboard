@@ -2412,7 +2412,7 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
   const nk=S.nomad_kpis||{};
   const tiles=[
     ['Peak year',peak[0],n(peak[1])+' check-ins'],
-    ['Longest streak',n(S.longest_streak)+' days','current: '+n(S.current_streak)+' days'],
+    ['Longest streak',n(S.longest_streak)+' days','current: '+n(S.current_streak)+(S.current_streak===1?' day':' days')],
     ['Weekend share',(dow.length?Math.round(100*(dow[5]+dow[6])/sum(dow)):0)+'%','of all check-ins fall on Sat–Sun'],
     ['Busiest hour',ph+':00',n(hr[ph])+' check-ins in that hour'],
     ['One-time places',Math.round(100*once/up)+'%',n(once)+' of '+n(up)+' visited once'],
