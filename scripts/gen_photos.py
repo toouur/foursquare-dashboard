@@ -33,10 +33,10 @@ def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
     """The photo list as string tables + rows — 24k objects with a full URL and
     a repeated venue/city/country each were ~6 MB inline. unpackPhotos() in the
     page rebuilds the same {src, venue, city, country, date, ts} objects.
-    A row is [file, venue#, city#, country#, ts], ts being the wall-clock time at the
+    A row is [file, venue#, city#, country#, ts, venue id#], ts being the wall-clock time at the
     place (the page only formats it as a date); file drops PIX_PREFIX, or
     starts with '!' when it does not have it."""
-    tables: dict[str, dict[str, int]] = {"V": {}, "C": {}, "K": {}}
+    tables: dict[str, dict[str, int]] = {"V": {}, "C": {}, "K": {}, "I": {}}
 
     def ix(t: str, s: str) -> int:
         return tables[t].setdefault(s, len(tables[t]))
@@ -46,7 +46,8 @@ def pack_photos(photos: list[dict], pix_dir_uri: str) -> dict:
     for p in photos:
         f = p["src"][len(base):] if p["src"].startswith(base) else p["src"]
         f = f[len(PIX_PREFIX):] if f.startswith(PIX_PREFIX) else "!" + f
-        rows.append([f, ix("V", p["venue"]), ix("C", p["city"]), ix("K", p["country"]), p.get("wall") or p["ts"]])
+        rows.append([f, ix("V", p["venue"]), ix("C", p["city"]), ix("K", p["country"]), p.get("wall") or p["ts"],
+                     ix("I", p.get("venue_id", ""))])
     return {"base": base, "pfx": PIX_PREFIX, "r": rows,
             **{t: list(m) for t, m in tables.items()}}
 
@@ -85,6 +86,7 @@ def build_page(
         raw_country = r.get("country", "")
         ci_meta[cid] = {
             "venue":   r.get("venue", ""),
+            "venue_id": r.get("venue_id", ""),
             "city":    city_merge.get(raw_city, raw_city),
             "country": ctry_norm.get(raw_country, raw_country),
             "date":    date_str,
@@ -108,6 +110,7 @@ def build_page(
             all_photos.append({
                 "src":     pix_dir_uri + "/" + fname,
                 "venue":   meta.get("venue", ""),
+                "venue_id": meta.get("venue_id", ""),
                 "city":    meta.get("city", ""),
                 "country": meta.get("country", ""),
                 "date":    meta.get("date", ""),
@@ -143,6 +146,7 @@ def build_page(
         tip_photos.append({
             "src":     pix_dir_uri.rstrip("/") + "/" + t["photo"],
             "venue":   t.get("venue", ""),
+            "venue_id": t.get("venue_id", ""),
             "city":    city_merge.get(raw_city, raw_city),
             "country": ctry_norm.get(raw_country, raw_country),
             "date":    date_str,
@@ -245,6 +249,7 @@ a{{color:inherit;text-decoration:none;}}
 .gal-close{{position:absolute;top:18px;right:24px;font-size:1.5rem;color:#fff;cursor:pointer;opacity:.5;background:none;border:none;}}.gal-close:hover{{opacity:1;}}
 .gal-counter{{position:absolute;bottom:18px;font-family:'DM Mono',monospace;font-size:.70rem;color:rgba(255,255,255,.55);}}
 .gal-caption{{position:absolute;bottom:40px;font-family:'DM Sans',sans-serif;font-size:.76rem;color:rgba(255,255,255,.65);max-width:80vw;text-align:center;pointer-events:none;}}
+.gal-caption a{{pointer-events:auto;color:#fff;text-decoration:underline;text-underline-offset:3px;}}
 
 .load-more{{display:block;margin:0 auto 48px;padding:11px 32px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-family:'DM Mono',monospace;font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);cursor:pointer;transition:all .2s;}}
 .load-more:hover{{border-color:var(--gold);color:var(--gold);}}
@@ -407,7 +412,7 @@ function unpackPhotos(P) {{
     const d = a[4] ? new Date(a[4] * 1000) : null;
     return {{
       src: P.base + (a[0][0] === '!' ? a[0].slice(1) : P.pfx + a[0]),
-      venue: P.V[a[1]], city: P.C[a[2]], country: P.K[a[3]], ts: a[4],
+      venue: P.V[a[1]], venue_id: P.I[a[5]], city: P.C[a[2]], country: P.K[a[3]], ts: a[4],
       date: d ? String(d.getUTCDate()).padStart(2, '0') + ' ' + _MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : '',
     }};
   }});
@@ -581,9 +586,13 @@ function photoStats(){{
 }}
 
 function openGallery(idx){{galMode='photos';galleryIdx=idx;showGalItem();document.getElementById('gallery').classList.add('open');}}
+function galCaption(p){{
+  // the place opens its own page, like everywhere else on the site
+  document.getElementById('gal-caption').innerHTML=(p.venue_id?`<a href="/venue.html#${{esc(p.venue_id)}}">${{esc(p.venue)}}</a>`:esc(p.venue))+(p.date?' · '+esc(p.date):'');
+}}
 function showGalItem(){{
-  if(galMode==='tips'){{const p=TIP_PHOTOS[tipGalIdx];document.getElementById('gallery-img').src=p.src;document.getElementById('gal-counter').textContent=(tipGalIdx+1)+' / '+TIP_PHOTOS.length;document.getElementById('gal-caption').textContent=p.venue+(p.date?' · '+p.date:'');return;}}
-  const p=sorted[galleryIdx];document.getElementById('gallery-img').src=p.src;document.getElementById('gal-counter').textContent=(galleryIdx+1)+' / '+sorted.length;document.getElementById('gal-caption').textContent=p.venue+(p.date?' · '+p.date:'');
+  if(galMode==='tips'){{const p=TIP_PHOTOS[tipGalIdx];document.getElementById('gallery-img').src=p.src;document.getElementById('gal-counter').textContent=(tipGalIdx+1)+' / '+TIP_PHOTOS.length;galCaption(p);return;}}
+  const p=sorted[galleryIdx];document.getElementById('gallery-img').src=p.src;document.getElementById('gal-counter').textContent=(galleryIdx+1)+' / '+sorted.length;galCaption(p);
 }}
 function closeGallery(){{document.getElementById('gallery').classList.remove('open');document.getElementById('gallery-img').src='';}}
 function galPrev(){{if(galMode==='tips'){{tipGalIdx=(tipGalIdx-1+TIP_PHOTOS.length)%TIP_PHOTOS.length;}}else{{galleryIdx=(galleryIdx-1+sorted.length)%sorted.length;}}showGalItem();}}

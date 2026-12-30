@@ -700,13 +700,13 @@ function _renderTrip(t){
     const uPts=[];
     t.checkins.forEach(c=>{
       const key=c.venue_id||(c.lat+'_'+c.lng);
-      if(c.lat&&c.lng&&!_seen.has(key)){_seen.add(key);uPts.push([c.lat,c.lng,c.venue||'']);}
+      if(c.lat&&c.lng&&!_seen.has(key)){_seen.add(key);uPts.push([c.lat,c.lng,c.venue||'',c.venue_id||'']);}
     });
     if(uPts.length){
       const uGroup=L.layerGroup();
       uPts.forEach(p=>{
         L.circleMarker([p[0],p[1]],{radius:3,color:'#4ec9b0',fillColor:'#4ec9b0',fillOpacity:0.75,weight:0,interactive:true})
-          .bindPopup('<div style="font-size:.82rem;font-weight:600;font-family:\'DM Sans\',sans-serif;max-width:160px">'+p[2]+'</div>',
+          .bindPopup('<div style="font-size:.82rem;font-weight:600;font-family:\'DM Sans\',sans-serif;max-width:160px">'+(p[3]?'<a href="/venue.html#'+p[3]+'" style="color:inherit">'+p[2]+'</a>':p[2])+'</div>',
             {maxWidth:180,className:'map-dot-popup'})
           .addTo(uGroup);
       });
@@ -947,6 +947,7 @@ const S={{STATS}};
     const sz=size||'1em';
     return `<span class="fi fi-${code}" style="font-size:${sz};border-radius:2px;vertical-align:middle;flex-shrink:0"></span>`;
   }
+  function venA(id,name){return id?`<a href="/venue.html#${esc2(id)}" style="color:inherit">${esc2(name)}</a>`:esc2(name);}
   function esc2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
   Chart.defaults.color='#7a85a8';Chart.defaults.borderColor='#1e2335';
@@ -972,7 +973,7 @@ const S={{STATS}};
     const fb=document.getElementById('furthestBox');
     if(fb&&kpis.furthest_km){
       fb.innerHTML=`<div class="fb-km">✈ ${kpis.furthest_km.toLocaleString()} km from home</div>`+
-        `<div class="fb-venue">${esc2(kpis.furthest_venue)}</div>`+
+        `<div class="fb-venue">${venA(kpis.furthest_venue_id,kpis.furthest_venue)}</div>`+
         `<div class="fb-loc">${esc2(kpis.furthest_city)}${kpis.furthest_city&&kpis.furthest_country?' · ':''}${esc2(kpis.furthest_country)}</div>`;
     }
 
@@ -1008,7 +1009,7 @@ const S={{STATS}};
       const days=e.days>=365?(e.days/365.25).toFixed(1)+' yrs':e.days+' days';
       const refurb=e.reconstructed_pct>=50?'<span class="era-refurb" title="Pre-2012 travel is reconstructed from diaries and memory at day granularity">↺ reconstructed</span>':'';
       const dest=e.top_dest?`<div class="era-fav"><b>Top abroad</b>${flagHtml(e.top_dest[0],'.95em')}<span class="t">${esc2(e.top_dest[0])} · ${e.top_dest[1]} trip${e.top_dest[1]===1?'':'s'}</span></div>`:'';
-      const gw=e.top_gateway?`<div class="era-fav"><b>Gateway</b>${e.top_gateway.mode}<span class="t" title="${esc2(e.top_gateway.venue)}">${esc2(e.top_gateway.venue)}</span></div>`:'';
+      const gw=e.top_gateway?`<div class="era-fav"><b>Gateway</b>${e.top_gateway.mode}<span class="t" title="${esc2(e.top_gateway.venue)}">${venA(e.top_gateway.venue_id,e.top_gateway.venue)}</span></div>`:'';
       return `<div class="era-col">
         <div class="era-head">${flagHtml(e.country,'1.1em')}<span class="era-city">${esc2(e.city)}</span>${refurb}<div class="era-span">${span} · ${days}</div></div>
         <div class="era-away"><div class="era-away-num">${e.away_pct}%</div><div class="era-away-lbl">of days away · ${e.days_away.toLocaleString()} days</div><div class="era-bar"><i style="width:${Math.min(100,e.away_pct)}%"></i></div></div>
@@ -1034,7 +1035,7 @@ const S={{STATS}};
       const yrs=g.first===g.last?g.first:g.first+'–'+g.last;
       return `<div class="gw-row">
         <div class="gw-mode">${g.mode}</div>
-        <div style="min-width:0"><div class="gw-name" title="${esc2(g.venue)}">${esc2(g.venue)}</div>
+        <div style="min-width:0"><div class="gw-name" title="${esc2(g.venue)}">${venA(g.venue_id,g.venue)}</div>
           <div class="gw-sub">${flagHtml(g.country,'.9em')}<span>${esc2(g.city)} · ${yrs}</span></div></div>
         <div class="gw-bars">
           <div class="gw-bar o" title="${g.opened} trips started here"><div class="gw-track"><i style="width:${100*g.opened/mx}%"></i></div><div class="gw-n">${g.opened}</div></div>

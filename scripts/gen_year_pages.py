@@ -31,8 +31,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from html import unescape
 from pathlib import Path
 
 from closed_marks import marker, score_cell
@@ -350,6 +352,29 @@ def _cap_html(body: str) -> str:
 
 def _strong(s: str) -> str:
     return f"<strong>{_esc(s)}</strong>"
+
+
+def _link_venues(html_txt: str, rows_m: list[dict], skip: set[str]) -> str:
+    """Bold venue names of a month's story -> links to their pages. `skip` holds names
+    that are bold for another reason (a trip called like a place)."""
+    ids: dict[str, Counter] = defaultdict(Counter)
+    for r in rows_m:
+        name, vid = (r.get("venue") or "").strip(), (r.get("venue_id") or "").strip()
+        if name and vid:
+            ids[name][vid] += 1
+        skip = skip | {(r.get("city") or "").strip(), (r.get("country") or "").strip()}
+
+    def repl(m: re.Match) -> str:
+        name = unescape(m.group(1))
+        if name in skip or name not in ids:
+            return m.group(0)
+        return f'<strong>{_venue_a(ids[name].most_common(1)[0][0], name)}</strong>'
+
+    return re.sub(r"<strong>([^<]+)</strong>", repl, html_txt)
+
+
+def _venue_a(vid: str, name: str) -> str:
+    return f'<a class="vlk" href="/venue.html#{_esc(vid)}">{_esc(name)}</a>' if vid else _esc(name)
 
 
 def _compose_month_narrative(
@@ -874,6 +899,8 @@ html.js .mo:not(.in){{opacity:0;transform:translateY(40px);}}
 .mo-count{{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.12em;margin-bottom:14px;font-weight:400;text-transform:uppercase;}}
 .mo-narrative{{font-family:'Playfair Display',serif;font-size:1.05rem;line-height:1.7;color:var(--text);font-style:italic;font-weight:400;}}
 .mo-narrative strong{{color:var(--gold);font-weight:500;font-style:normal;}}
+.vlk{{color:inherit;text-decoration:none;}}
+.vlk:hover{{text-decoration:underline;text-underline-offset:3px;}}
 .mo-shout{{margin-top:18px;padding:14px 0 14px 18px;border-left:2px solid var(--teal);font-family:'Playfair Display',serif;font-style:italic;font-size:.92rem;color:#e8e9ee;line-height:1.55;font-weight:400;position:relative;}}
 .mo-shout::before{{content:'"';font-family:'Playfair Display',serif;font-size:3rem;color:rgba(78,201,176,.35);position:absolute;top:-12px;left:6px;line-height:1;font-style:normal;font-weight:700;}}
 .mo-shout-meta{{font-family:'DM Mono',monospace;font-size:.55rem;color:var(--muted);margin-top:8px;font-style:normal;letter-spacing:.04em;}}
@@ -1309,7 +1336,7 @@ def build_page(
         if not ts:
             continue
         d = row_local(r)
-        rec = {"text": clean, "venue": r.get("venue", ""), "city": r.get("city", ""),
+        rec = {"text": clean, "venue": r.get("venue", ""), "venue_id": r.get("venue_id", ""), "city": r.get("city", ""),
                "country": r.get("country", ""), "ts": ts}
         shouts_by_year[d.year].append(rec)
         shouts_by_yr_mo[(d.year, d.month)].append(rec)
@@ -1653,6 +1680,9 @@ def build_page(
                     new_countries_m=mon_new_countries[mo],
                     country_ordinals=country_ordinal,
                 )
+                mo_narr = _link_venues(mo_narr, rows_by_mo[mo], {
+                    str(t.get("name") or "") for t in trip_starts_by_mo.get(mo, []) + trip_ends_by_mo.get(mo, [])
+                } | set(mon_comp[mo]))
 
             # Mood badge
             mood = _mood_score(mo_shouts)
@@ -1669,8 +1699,9 @@ def build_page(
             if mo_shouts:
                 top_shout = max(mo_shouts, key=lambda s: len(s["text"]))
                 if len(top_shout["text"]) >= 14:
-                    meta_parts = [p for p in [top_shout["venue"], top_shout["city"]] if p]
-                    meta_str = " · ".join(_esc(p) for p in meta_parts)
+                    meta_parts = [_venue_a(top_shout["venue_id"], top_shout["venue"]) if top_shout["venue"] else "",
+                                  _esc(top_shout["city"])]
+                    meta_str = " · ".join(p for p in meta_parts if p)
                     shout_html = (
                         f'<div class="mo-shout">'
                         f'{_esc(top_shout["text"])}'
@@ -1846,7 +1877,7 @@ def build_page(
         if memorable:
             s_cards_parts: list[str] = []
             for s in memorable:
-                meta_str = f'<strong>{_esc(s["venue"])}</strong>' if s["venue"] else ""
+                meta_str = f'<strong>{_venue_a(s["venue_id"], s["venue"])}</strong>' if s["venue"] else ""
                 if s["city"]:
                     meta_str += (" · " if meta_str else "") + _esc(s["city"])
                 if s["country"]:

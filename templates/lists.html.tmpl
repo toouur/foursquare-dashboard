@@ -572,6 +572,12 @@ const CTRY_CODE = {{CTRY_CODE_JSON}};
 function flagHtml(c){const code=(CTRY_CODE[c]||'').toLowerCase();return code?`<span class="fi fi-${code}"></span>`:''}
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+// A visited place links to its own page here, a saved one - to Foursquare
+function venueA(v){
+  const n=esc(v.n||'Unknown venue');
+  if(v.visited) return `<a href="/venue.html#${v.id}" onclick="event.stopPropagation()">${n}</a>`;
+  return v.u?`<a href="${esc(v.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${n}</a>`:n;
+}
 const CAT_ICON = {{CAT_ICON_JSON}};
 // Sorted longest-key-first so substring fallback prefers most-specific match
 const _CAT_IC_NORM=Object.entries(CAT_ICON).map(([k,v])=>[k.toLowerCase().trim(),v]).sort((a,b)=>b[0].length-a[0].length);
@@ -771,7 +777,7 @@ function selectList(idx){
       const m = L.circleMarker([parseFloat(v.lat),parseFloat(v.lng)],{radius:5,fillColor:col,fillOpacity:.75,color:col,weight:1,_baseCol:col}).addTo(map);
       const loc = [v.nci||v.city,v.nc||v.country].filter(Boolean).join(', ');
       const fsqLink = v.u ? `<br><a href="${esc(v.u)}" target="_blank" rel="noopener" style="font-size:.72rem;color:#4ec9b0;">Foursquare ↗</a>` : '';
-      m.bindPopup(`<b>${esc(v.n||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(loc)}</span>${fsqLink}`,{maxWidth:220});
+      m.bindPopup(`<b>${venueA(v)}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(loc)}</span>${fsqLink}`,{maxWidth:220});
       venueMarkerMap[vi] = m;
       mapMarkers.push(m);
       bounds.push([parseFloat(v.lat),parseFloat(v.lng)]);
@@ -797,7 +803,7 @@ function selectList(idx){
     const closedBadge = v.cl ? '<span class="vc-closed">CLOSED</span>' : '';
     const visitBadge = v.visited ? '<span class="vc-visited">✓ visited</span>' : '<span class="vc-saved">saved</span>';
     const ratingBadge = v.r ? `<span class="vc-rating">${RATING_EMOJI[v.r]||''}</span>` : '';
-    const nameLabel = v.u ? `<a href="${esc(v.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(v.n||'Unknown venue')}</a>` : esc(v.n||'Unknown venue');
+    const nameLabel = venueA(v);
     const flag = (v.nc||v.country) ? flagHtml(v.nc||v.country) : '';
     const locParts = [v.nci||v.city, v.nc||v.country].filter(Boolean);
     const locStr = esc(locParts.join(', '));

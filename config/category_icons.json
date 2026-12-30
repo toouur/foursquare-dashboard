@@ -2250,5 +2250,349 @@
   "Waffle Shop": [
     "🧇",
     "#F06292"
+  ],
+  "Theme Restaurant": [
+    "🎪",
+    "#8E44AD"
+  ],
+  "Mediterranean Restaurant": [
+    "🫒",
+    "#2980B9"
+  ],
+  "Street Food Gathering": [
+    "🌮",
+    "#E67E22"
+  ],
+  "Persian Restaurant": [
+    "🍢",
+    "#C0392B"
+  ],
+  "Cupcake Shop": [
+    "🧁",
+    "#F06292"
+  ],
+  "Jewish Restaurant": [
+    "✡️",
+    "#2980B9"
+  ],
+  "Turkish Home Cooking Restaurant": [
+    "🍲",
+    "#C0392B"
+  ],
+  "Dining and Drinking": [
+    "🍽️",
+    "#C0392B"
+  ],
+  "Armenian Restaurant": [
+    "🍖",
+    "#C0392B"
+  ],
+  "Hong Kong Restaurant": [
+    "🍜",
+    "#C0392B"
+  ],
+  "Pilavcı": [
+    "🍚",
+    "#C8860A"
+  ],
+  "Cigkofte Place": [
+    "🌯",
+    "#C0392B"
+  ],
+  "Café, Coffee, and Tea House": [
+    "☕",
+    "#6F4E37"
+  ],
+  "Roof Deck": [
+    "🌇",
+    "#E67E22"
+  ],
+  "Ferry": [
+    "⛴️",
+    "#117A65"
+  ],
+  "Funicular": [
+    "🚞",
+    "#8E44AD"
+  ],
+  "Cathedral": [
+    "⛪",
+    "#7D3C98"
+  ],
+  "Ruins": [
+    "🏛️",
+    "#784212"
+  ],
+  "Ruin": [
+    "🏛️",
+    "#784212"
+  ],
+  "Landmark": [
+    "📸",
+    "#D4A017"
+  ],
+  "Landmark Building": [
+    "🏛️",
+    "#D4A017"
+  ],
+  "Tower": [
+    "🗼",
+    "#626567"
+  ],
+  "Fort": [
+    "🏰",
+    "#784212"
+  ],
+  "Archaeological Site": [
+    "🏺",
+    "#784212"
+  ],
+  "Historic Site": [
+    "📜",
+    "#784212"
+  ],
+  "Fair": [
+    "🎡",
+    "#E91E8C"
+  ],
+  "Windmill": [
+    "🌬️",
+    "#5D6D7E"
+  ],
+  "Indie Theater": [
+    "🎭",
+    "#922B21"
+  ],
+  "Pond": [
+    "🦆",
+    "#2471A3"
+  ],
+  "Cape": [
+    "🌊",
+    "#154360"
+  ],
+  "Nudist Beach": [
+    "🏖️",
+    "#F39C12"
+  ],
+  "Pass": [
+    "⛰️",
+    "#7F8C8D"
+  ],
+  "Fishing Area": [
+    "🎣",
+    "#2471A3"
+  ],
+  "Boardwalk": [
+    "🚶",
+    "#2471A3"
+  ],
+  "Sea": [
+    "🌊",
+    "#2471A3"
+  ],
+  "Women's Store": [
+    "👗",
+    "#F06292"
+  ],
+  "Men's Store": [
+    "👔",
+    "#2C3E50"
+  ],
+  "Fashion Accessories Store": [
+    "👜",
+    "#E91E8C"
+  ],
+  "Lingerie Store": [
+    "👙",
+    "#F06292"
+  ],
+  "Kitchen Supply Store": [
+    "🍳",
+    "#D35400"
+  ],
+  "Housewares Store": [
+    "🏺",
+    "#784212"
+  ],
+  "Retail": [
+    "🛍️",
+    "#E91E63"
+  ],
+  "Marijuana Dispensary": [
+    "🌿",
+    "#27AE60"
+  ],
+  "Construction Supplies Store": [
+    "🧱",
+    "#D35400"
+  ],
+  "Carpet Store": [
+    "🧶",
+    "#784212"
+  ],
+  "Record Store": [
+    "💿",
+    "#8E44AD"
+  ],
+  "Corporate Office": [
+    "🏢",
+    "#2C3E50"
+  ],
+  "Warehouse": [
+    "📦",
+    "#7F8C8D"
+  ],
+  "Publisher": [
+    "📰",
+    "#5D6D7E"
+  ],
+  "Motel": [
+    "🛏️",
+    "#34495E"
+  ],
+  "Vacation Rental": [
+    "🏠",
+    "#2E4053"
+  ],
+  "Stadium": [
+    "🏟️",
+    "#E74C3C"
+  ],
+  "Arena": [
+    "🏟️",
+    "#E74C3C"
+  ],
+  "Golf Course": [
+    "⛳",
+    "#27AE60"
+  ],
+  "Track": [
+    "🏃",
+    "#E67E22"
+  ],
+  "College Soccer Field": [
+    "⚽",
+    "#27AE60"
+  ],
+  "Athletics & Sports": [
+    "🏅",
+    "#27AE60"
+  ],
+  "Elevator": [
+    "🛗",
+    "#5D6D7E"
+  ],
+  "Doors and Windows Contractor": [
+    "🚪",
+    "#784212"
+  ],
+  "Insurance Agency": [
+    "📄",
+    "#1A5276"
+  ],
+  "Funeral Home": [
+    "⚰️",
+    "#5D6D7E"
+  ],
+  "Electrical Equipment Supplier": [
+    "🔌",
+    "#D4A017"
+  ],
+  "Military": [
+    "🪖",
+    "#27AE60"
+  ],
+  "Security and Safety": [
+    "🛡️",
+    "#2C3E50"
+  ],
+  "Parcel Locker": [
+    "📦",
+    "#E67E22"
+  ],
+  "Health and Beauty Service": [
+    "💆",
+    "#F06292"
+  ],
+  "Print, TV, Radio and Outdoor Advertising Service": [
+    "🖨️",
+    "#5D6D7E"
+  ],
+  "Radio Station": [
+    "📻",
+    "#2C3E50"
+  ],
+  "Healthcare Clinic": [
+    "🏥",
+    "#E74C3C"
+  ],
+  "Nail Salon": [
+    "💅",
+    "#F06292"
+  ],
+  "Brow Bar": [
+    "💄",
+    "#F06292"
+  ],
+  "Photography Studio": [
+    "📸",
+    "#616A6B"
+  ],
+  "Photography Service": [
+    "📸",
+    "#616A6B"
+  ],
+  "Barbershop": [
+    "💈",
+    "#2980B9"
+  ],
+  "Beauty Salon": [
+    "💇",
+    "#F06292"
+  ],
+  "Art School": [
+    "🎨",
+    "#E91E8C"
+  ],
+  "Elementary School": [
+    "🏫",
+    "#2980B9"
+  ],
+  "Middle School": [
+    "🏫",
+    "#2C3E50"
+  ],
+  "Private School": [
+    "🏫",
+    "#1A5276"
+  ],
+  "Trade School": [
+    "🎓",
+    "#5D6D7E"
+  ],
+  "School": [
+    "🏫",
+    "#2C3E50"
+  ],
+  "Nursery School": [
+    "🧸",
+    "#F39C12"
+  ],
+  "Preschool": [
+    "🧸",
+    "#F39C12"
+  ],
+  "Research Station": [
+    "🔬",
+    "#2471A3"
+  ],
+  "Adult Education": [
+    "📖",
+    "#1A5276"
+  ],
+  "College Lab": [
+    "🔬",
+    "#154360"
   ]
 }

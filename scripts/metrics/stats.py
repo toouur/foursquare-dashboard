@@ -642,7 +642,7 @@ def process(
     for vid, yrs in _vy.items():
         if len(yrs) >= 3:
             nm, cy = _vi[vid]
-            loyal.append([nm, cy, sorted(yrs), _vc[vid]])
+            loyal.append([nm, cy, sorted(yrs), _vc[vid], vid])
     loyal.sort(key=lambda x: (-len(x[2]), -x[3]))
     venue_loyalty = loyal[:100]
 
@@ -864,6 +864,7 @@ def process(
                         _furthest = {
                             'km':      round(_d),
                             'venue':   _ck['venue'],
+                            'venue_id': _ck.get('venue_id', ''),
                             'city':    _ck['city'],
                             'country': _ck['country'],
                         }
@@ -878,6 +879,7 @@ def process(
             'max_countries_name': _most_cos_t['name'],
             'furthest_km':        _furthest['km'],
             'furthest_venue':     _furthest['venue'],
+            'furthest_venue_id':  _furthest.get('venue_id', ''),
             'furthest_city':      _furthest['city'],
             'furthest_country':   _furthest['country'],
         }

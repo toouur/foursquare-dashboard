@@ -428,3 +428,14 @@ def test_companion_aliases_merge_accounts():
     assert (row["created_by_name"], row["created_by_id"]) == ("Max", "1")
     untouched = {"with_name": "Ann", "with_id": "3"}
     assert not transform.merge_companion_aliases(untouched, aliases)
+
+
+def test_every_known_category_has_its_own_icon():
+    """A category added to a group without an icon shows a bare pin (or nothing) next to the venue."""
+    import json
+    from pathlib import Path
+    cfg = Path(__file__).resolve().parents[1] / "config"
+    groups = json.loads((cfg / "categories.json").read_text(encoding="utf-8"))["category_groups"]
+    icons = json.loads((cfg / "category_icons.json").read_text(encoding="utf-8"))
+    missing = [c for k, cats in groups.items() if not k.startswith("_") for c in cats if c not in icons]
+    assert missing == []

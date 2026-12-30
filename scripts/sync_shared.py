@@ -40,6 +40,7 @@ SHARED_CONFIG = (
     "config/regions_iso.json",
     "config/region_fixes.json",
     "config/categories.json",
+    "config/category_icons.json",
     "config/venue_category_fixes.json",
     "config/continents.json",
     "config/chains.json",

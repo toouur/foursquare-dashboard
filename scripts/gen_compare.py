@@ -167,13 +167,13 @@ function delta(a, b) {{
   const p = a ? Math.round(100 * d / a) : 0, pct = a ? ' (' + (d > 0 ? '+' : '') + (p === -100 && b ? -99 : p) + '%)' : '';
   return '<span class="' + cls + '">' + (d > 0 ? '+' : '') + fmt(Math.round(d * 100) / 100) + pct + '</span>';
 }}
-function ranks(list, other, closed) {{
+function ranks(list, other, closed, ids) {{
   const o = new Set((other || []).map(([k]) => k));
-  return list.length ? list.map(([k, n]) => '<div class="rank-row' + (o.has(k) ? ' both' : '') + '"><span title="' + esc(k) + '">' + esc(k) + ((closed || []).includes(k) ? closedTag(true) : '') + '</span><span>' + fmt(n) + '</span></div>').join('') : '<p class="note">—</p>';
+  return list.length ? list.map(([k, n]) => '<div class="rank-row' + (o.has(k) ? ' both' : '') + '"><span title="' + esc(k) + '">' + ((ids || {{}})[k] ? '<a href="/venue.html#' + esc(ids[k]) + '" style="color:inherit">' + esc(k) + '</a>' : esc(k)) + ((closed || []).includes(k) ? closedTag(true) : '') + '</span><span>' + fmt(n) + '</span></div>').join('') : '<p class="note">—</p>';
 }}
 function sideBySide(title, key, A, B) {{
   return '<section><div class="sec-h">' + title + '</div><div class="card"><div class="cols"><div><div class="col-h a">' + esc(A.label) + '</div>' +
-    ranks(A.f[key], B.f[key], key === 'top_venues' && A.f.closed_venues) + '</div><div><div class="col-h b">' + esc(B.label) + '</div>' + ranks(B.f[key], A.f[key], key === 'top_venues' && B.f.closed_venues) + '</div></div></div></section>';
+    ranks(A.f[key], B.f[key], key === 'top_venues' && A.f.closed_venues, key === 'top_venues' && A.f.venue_ids) + '</div><div><div class="col-h b">' + esc(B.label) + '</div>' + ranks(B.f[key], A.f[key], key === 'top_venues' && B.f.closed_venues, key === 'top_venues' && B.f.venue_ids) + '</div></div></div></section>';
 }}
 function mrow(l, a, b) {{
   const tot = (+a || 0) + (+b || 0), pa = tot ? 100 * (+a || 0) / tot : 0;

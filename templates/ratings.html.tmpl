@@ -192,6 +192,12 @@ const CTRY_CODE = {{CTRY_CODE_JSON}};
 function flagHtml(c){const code=(CTRY_CODE[c]||'').toLowerCase();return code?`<span class="fi fi-${code}" style="border-radius:2px;font-size:.85em;vertical-align:middle;"></span> `:''}
 const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+// A visited place links to its own page here, one never checked in to - to Foursquare
+function venueA(v){
+  const n=esc(v.name||'Unknown venue');
+  if(v.last_ts) return `<a href="/venue.html#${v.id}" onclick="event.stopPropagation()">${n}</a>`;
+  return v.id?`<a href="${esc(v.url||'https://foursquare.com/v/'+v.id)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${n}</a>`:n;
+}
 const CAT_ICON = {{CAT_ICON_JSON}};
 function catIcon(cat){const e=CAT_ICON[cat||''];return e?{em:e[0],bg:e[1]}:{em:'📍',bg:'#4a5270'};}
 
@@ -219,7 +225,7 @@ ALL.forEach((v,i)=>{
   if(!v.lat||!v.lng)return;
   const m=L.circleMarker([parseFloat(v.lat),parseFloat(v.lng)],ratingStyle(v.rating,false)).addTo(map);
   const loc=[v.nci||v.city,v.nc||v.country].filter(Boolean).join(', ');
-  m.bindPopup(`<b>${esc(v.name||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(loc)}</span><br><span style="font-size:.78rem;">${RATING_EMOJI[v.rating]||''} ${esc(v.category||'')}</span>`,{maxWidth:220});
+  m.bindPopup(`<b>${venueA(v)}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(loc)}</span><br><span style="font-size:.78rem;">${RATING_EMOJI[v.rating]||''} ${esc(v.category||'')}</span>`,{maxWidth:220});
   markers[i]=m;
 });
 
@@ -292,11 +298,10 @@ function render(){
   FEED.show(idx.map(i=>{
     const v=ALL[i];
     const{em,bg}=catIcon(v.category||'');
-    const vUrl=v.url||'';
     const loc=[v.nci||v.city,v.nc||v.country].filter(Boolean).join(', ');
     const f=(v.nc||v.country)?flagHtml(v.nc||v.country):'';
     const closedBadge=v.closed?'<span class="vc-closed">CLOSED</span>':'';
-    const venueLabel=vUrl?`<a href="${vUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(v.name||'Unknown venue')}</a>`:esc(v.name||'Unknown venue');
+    const venueLabel=venueA(v);
     const yr=v.created_at?new Date(v.created_at*1000).getFullYear():null;
     let hdr='';
     if(yr&&yr!==prevYear){hdr=`<div class="yr-hdr">${yr}</div>`;prevYear=yr;}

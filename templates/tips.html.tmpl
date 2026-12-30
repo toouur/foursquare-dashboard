@@ -259,7 +259,7 @@ ALL.forEach((t,i)=>{
   const{em,bg}=catIcon(t.category||'');
   const m=L.circleMarker([t.lat,t.lng],{radius:6,fillColor:bg,fillOpacity:.75,color:bg,weight:1}).addTo(map);
   const tipPreview=esc((t.text||'').slice(0,90))+(t.text&&t.text.length>90?'…':'');
-  m.bindPopup(`<b>${esc(t.venue||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(t.city||'')}${t.country?', '+esc(t.nc||t.country):''}</span><br><br><i style="font-size:.78rem;">"${tipPreview}"</i>`,{maxWidth:220});
+  m.bindPopup(`<b>${t.venue_id?`<a href="/venue.html#${t.venue_id}">${esc(t.venue||'')}</a>`:esc(t.venue||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(t.city||'')}${t.country?', '+esc(t.nc||t.country):''}</span><br><br><i style="font-size:.78rem;">"${tipPreview}"</i>`,{maxWidth:220});
   markers[i]=m;
 });
 

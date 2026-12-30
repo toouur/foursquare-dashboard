@@ -1106,12 +1106,12 @@ new Chart(document.getElementById('discoveryChart'),{
 // ── 10. Venue Loyalty ───────────────────────────────────────────────────────
 (function(){
   const data=S.venue_loyalty;
-  document.getElementById('loyaltyGrid').innerHTML=data.map(([name,city,years,total],i)=>
+  document.getElementById('loyaltyGrid').innerHTML=data.map(([name,city,years,total,vid],i)=>
     `<div class="loyalty-row">
       <span class="lr-rank">#${i+1}</span>
       <div class="lr-info">
-        <div class="lr-venue" title="${esc(name)}">${esc(name)}</div>
-        <div class="lr-city">${esc(city||'')}</div>
+        <div class="lr-venue" title="${esc(name)}">${vid?`<a href="/venue.html#${esc(vid)}" style="color:inherit">${esc(name)}</a>`:esc(name)}</div>
+        <div class="lr-city">${esc(city||'')}${closedTag(vid)}</div>
       </div>
       <div class="lr-years">${years.map(y=>`<span class="lr-yr">${y}</span>`).join('')}</div>
       <span class="lr-count">${total}</span>
@@ -1127,7 +1127,7 @@ new Chart(document.getElementById('discoveryChart'),{
     const row=document.createElement('div'); row.className='reg-row';
     row.innerHTML=`
       <div class="reg-rank">${i+1}</div>
-      <div><div class="reg-name">${esc(name)}</div><div class="reg-city">${esc(city||'')}</div></div>
+      <div><div class="reg-name">${vid?`<a href="/venue.html#${esc(vid)}" style="color:inherit">${esc(name)}</a>`:esc(name)}</div><div class="reg-city">${esc(city||'')}${closedTag(vid)}</div></div>
       <div class="reg-months">${months}<span style="font-size:.52rem;color:var(--muted)"> mo</span></div>
       <div class="reg-cnt">${count}×</div>`;
     list.appendChild(row);
@@ -2279,10 +2279,10 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
     ['One-time places',Math.round(100*once/up)+'%',n(once)+' of '+n(up)+' visited once'],
     ['Around the Earth',((S.total_km||0)/40075).toFixed(1)+'×',n(S.total_km)+' km between check-ins'],
     ['Days away',(nk.nomad_pct||0)+'%',n(nk.nomad_days)+' days spent over 50 km from home'],
-    ['Most loyal',loyal?loyal[0]:'—',loyal?(loyal[2]||[]).length+' different years · '+(loyal[1]||''):''],
+    ['Most loyal',loyal?loyal[0]:'—',loyal?(loyal[2]||[]).length+' different years · '+(loyal[1]||''):'',loyal&&loyal[4]],
   ];
   const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  document.getElementById('insGrid').innerHTML=tiles.map(([a,b,c])=>'<div class="ins"><span>'+a+'</span><b'+(String(b).length>12?' class="long"':'')+' title="'+esc2(b)+'">'+esc2(b)+'</b><small>'+esc2(c)+'</small></div>').join('');
+  document.getElementById('insGrid').innerHTML=tiles.map(([a,b,c,vid])=>'<div class="ins"><span>'+a+'</span><b'+(String(b).length>12?' class="long"':'')+' title="'+esc2(b)+'">'+(vid?'<a href="/venue.html#'+esc2(vid)+'" style="color:inherit">'+esc2(b)+'</a>':esc2(b))+'</b><small>'+esc2(c)+'</small></div>').join('');
   document.getElementById('phEyebrow').textContent='Statistics · '+(S.date_min||'').slice(0,4)+' – '+(S.date_max||'').slice(0,4);
   document.getElementById('phTitle').innerHTML=n(S.total)+' check-ins, <em>the patterns</em>';
   const grid=document.getElementById('statGrid'), tabs=[...document.querySelectorAll('#stTabs button')];

@@ -39,7 +39,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
     countries: Counter[str] = Counter()
     cats: Counter[str] = Counter()
     vnames: Counter[str] = Counter()
-    vids: dict[str, set[str]] = defaultdict(set)
+    vids: dict[str, Counter] = defaultdict(Counter)
     comp: Counter[str] = Counter()
     hours = [0] * 24
     wdays = [0] * 7
@@ -71,7 +71,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
             cats[cat] += 1
         if vid and cat != HOME_CATEGORY and r.get("venue"):
             vnames[r["venue"]] += 1
-            vids[r["venue"]].add(vid)
+            vids[r["venue"]][vid] += 1
         comp.update(collect_companions(r))
         if shout_text(r.get("shout"), names):      # not Swarm's own "with A, B"
             shouts += 1
@@ -92,7 +92,8 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
         "companions": len(comp), "shouts": shouts, "photos": photos,
         "top_categories": _top(cats), "top_cities": _top(cities), "top_venues": top_venues,
         # venues are counted by name here: closed only when every place of that name is
-        "closed_venues": [v for v, _ in top_venues if vids[v] <= closed],
+        "closed_venues": [v for v, _ in top_venues if set(vids[v]) <= closed],
+        "venue_ids": {v: vids[v].most_common(1)[0][0] for v, _ in top_venues},   # the most visited of that name
         "top_companions": _top(comp, 5), "top_countries": _top(countries),
         "hours": hours, "weekdays": wdays,
     }

@@ -82,7 +82,7 @@ def trip_gateways(trips: list[dict], top: int = 12) -> list[dict]:
             if not g:
                 continue
             e = acc.setdefault(_gw_key(g), {
-                "venue": g.get("venue", ""), "city": g.get("city", ""),
+                "venue": g.get("venue", ""), "venue_id": g.get("venue_id", ""), "city": g.get("city", ""),
                 "country": g.get("country", ""), "mode": g["mode"],
                 "opened": 0, "closed": 0, "first": t["start_year"], "last": t["start_year"],
             })
@@ -201,7 +201,7 @@ def era_comparison(
             "median_days":    median(durs) if durs else 0,
             "countries":      len(dest),
             "top_dest":       list(dest.most_common(1)[0]) if dest else None,
-            "top_gateway":    ({"venue": gw[0]["venue"], "mode": gw[0]["mode"],
+            "top_gateway":    ({"venue": gw[0]["venue"], "venue_id": gw[0]["venue_id"], "mode": gw[0]["mode"],
                                 "n": gw[0]["opened"] + gw[0]["closed"]} if gw else None),
             "reconstructed_pct": round(100 * n_ref / n_rows) if n_rows else 0,
         })
