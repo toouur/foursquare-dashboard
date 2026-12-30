@@ -251,6 +251,17 @@ a.hm-chip:hover{border-color:var(--coral);}
 .rc-links a:hover{border-color:var(--coral);}
 @media(max-width:700px){.hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.hm-t.big{grid-column:auto;padding:14px 16px;}.hm-t.big b{font-size:2.1rem;}.hm-t b{font-size:1.55rem;}.hm-cols{grid-template-columns:1fr;}.hm-bar{grid-template-columns:112px minmax(0,1fr) 44px;gap:10px;}}
 
+/* ── NEXT ROUND NUMBER ── */
+.nr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px 40px;align-items:center;}
+.nr-big{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,3.4rem);font-weight:700;color:var(--gold);line-height:1;}
+.nr-when{font-size:.92rem;color:var(--text2);margin-top:8px;}.nr-when b{color:var(--text);font-weight:600;}
+.nr-bar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;}
+.nr-bar i{display:block;height:100%;border-radius:5px;background:var(--sun);}
+.nr-ends{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:var(--text2);margin:7px 0 16px;font-variant-numeric:tabular-nums;}
+.nr-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.nr-more b{display:block;font-size:1rem;font-weight:600;color:var(--text);}.nr-more span{font-size:.78rem;color:var(--text2);}
+@media(max-width:700px){.nr-grid{grid-template-columns:minmax(0,1fr);}}
+
 /* ── PULSE: this month vs a year ago + first times of the last 30 days ── */
 .pulse-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;}
 @media(max-width:900px){.pulse-grid{grid-template-columns:1fr;gap:22px;}}
@@ -788,6 +799,10 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
       <div><div class="card-title" id="pulseMonthTitle">This month</div><div id="pulseMonth"></div></div>
       <div><div class="card-title" id="pulseFirstTitle">First times</div><div id="pulseFirsts"></div></div>
     </div>
+  </div>
+  <div class="card full" id="s-next" style="display:none;">
+    <div class="card-title">Next Round Number <em>&middot; at the pace of the last 365 days</em></div>
+    <div class="nr-grid" id="nrGrid"></div>
   </div>
   <div class="card full" id="s-hunter" style="display:none;">
     <div class="card-title">Temperature Hunter <em>&middot; the hottest day and the coldest night you checked in on &middot; <a href="stats.html#weather" style="color:inherit">all weather ↗</a></em></div>
@@ -2507,6 +2522,18 @@ function buildCityMap(){
     return v?'<a class="hm-chip" href="/venue.html#'+esc(v)+'">'+x+'</a>':chip(x);}));
   if(!F.venues) h+='<div class="pf-sec hm-kept">Nothing new in the last '+F.window+' days.</div>';
   document.getElementById('pulseFirsts').innerHTML=h;
+})();
+
+// ── Next round number of check-ins, at the last year's pace (metrics.portrait) ──
+(function(){
+  const N=S.next_round;if(!N||!N.due||!N.due.length)return;
+  document.getElementById('s-next').style.display='';
+  const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const n=x=>x.toLocaleString('en-US'),[g,day]=N.due[0],p=day.split('-');
+  const mon=d=>M[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4);
+  document.getElementById('nrGrid').innerHTML='<div><div class="nr-big">'+n(g)+'</div><div class="nr-when">check-ins, expected around <b>'+(+p[2])+' '+M[+p[1]-1]+' '+p[0]+'</b></div></div>'
+    +'<div><div class="nr-bar"><i style="width:'+(100*N.total/g).toFixed(1)+'%"></i></div><div class="nr-ends"><span>'+n(N.total)+' now</span><span>'+n(g-N.total)+' to go</span></div>'
+    +'<div class="nr-more"><div><b>'+n(N.pace)+'</b><span>in the last 365 days</span></div>'+N.due.slice(1).map(d=>'<div><b>'+mon(d[1])+'</b><span>'+n(d[0])+'</span></div>').join('')+'</div></div>';
 })();
 
 // ── Temperature Hunter: hottest day max / coldest night min, badges, streaks ──

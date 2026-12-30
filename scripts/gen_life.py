@@ -88,8 +88,26 @@ a{{color:var(--teal);}}
 .legend button.on{{border-color:var(--gold);}}
 .legend button b{{font-weight:400;color:var(--muted);}}
 .note{{color:var(--muted);font-size:.85rem;margin-top:18px;max-width:780px;}}
+.reign{{margin-top:44px;}}
+.reign h2{{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;line-height:1.15;}}
+.reign>p{{color:var(--muted);font-size:.9rem;margin:6px 0 18px;max-width:780px;}}
+.rg-box{{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 22px;}}
+.rg-row{{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 34px;gap:4px 14px;align-items:center;padding:6px 0;font-size:.86rem;line-height:1.3;}}
+.rg-row a{{color:var(--text);text-decoration:none;}}.rg-row a:hover{{color:var(--gold);}}
+.rg-row small,.rg-one small{{font-size:.92em;color:var(--muted);}}
+.rg-row .bar{{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));height:20px;border-radius:5px;background:rgba(255,255,255,.045);overflow:hidden;}}
+.rg-row .bar i{{background:var(--gold);margin-right:1px;cursor:pointer;}}
+.rg-row .bar i.on{{background:var(--teal);}}
+.rg-row .num{{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);text-align:right;}}
+.rg-row .yrs{{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted);white-space:nowrap;}}
+.rg-say{{min-height:1.5em;font-size:.86rem;margin-top:10px;}}.rg-say b{{color:var(--gold);font-weight:600;}}
+.rg-one{{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}}
+.rg-one a{{font-size:.8rem;padding:5px 12px;border-radius:999px;background:var(--card2);color:var(--text);text-decoration:none;}}
+.rg-one a:hover{{color:var(--gold);}}
+@media(max-width:700px){{.rg-row{{grid-template-columns:minmax(0,1fr) 28px;}}.rg-row .who{{grid-column:1/-1;}}.rg-box{{padding:14px;}}}}
 @media(max-width:700px){{.wrap{{padding:78px 12px 90px;}}.chart{{grid-template-columns:92px minmax(0,1fr);}}.labels div{{padding:0 8px;font-size:.5rem;}}.labels div.sub{{font-size:.66rem;}}.tools .key{{margin-left:0;width:100%;}}.kpi b{{font-size:1.4rem;}}}}
-{light_css}body.light .kpi b{{background-image:var(--sun);}}
+{light_css}body.light .rg-row .bar{{background:rgba(0,0,0,.06);}}
+body.light .kpi b{{background-image:var(--sun);}}
 body.light .kpi:nth-child(2) b{{background-image:var(--cool);}}
 body.light .kpi:nth-child(3) b{{background-image:var(--sea);}}
 body.light .key{{--teal:#1a9c84;--coral:#d4523f;}}
@@ -114,6 +132,7 @@ body.light .tip{{background:rgba(240,236,227,.97);box-shadow:0 14px 40px rgba(0,
 <div class="legend" id="legend"></div>
 <p class="note">Hover anywhere for that day; click a trip to open it; click a country below to light up only its days. Country: the day's most-checked-in country — a day without check-ins keeps the previous one and is drawn faded; the most-lived countries get quiet colours so travel stands out. Density is check-ins per week; people rows show check-ins together per month.</p>
 </div>
+<div class="wrap reign" id="reign" style="padding-top:0;display:none"><h2>Who Reigned</h2><p id="rgLead"></p><div class="rg-box"><div id="rgRows"></div><div class="rg-say" id="rgSay"></div><div class="rg-one" id="rgOne"></div></div></div>
 <div class="tip" id="tip"></div>
 <script>
 const VER = {ver_json};
@@ -229,6 +248,34 @@ function tipHtml(i) {{
     row('with', ppl.join(' · ')) +
     row('music', mu ? esc(mu[1]) + ' <span style="color:var(--muted)">top of ' + mu[0] + '</span>' : '');
 }}
+// ── Who reigned: the most visited place of every quarter (or month) ──
+function reign() {{
+  const R = L.reign; if (!R || !R.cells || !R.cells.length) return;
+  document.getElementById('reign').style.display = '';
+  const C = R.cells, by = new Map(), per = R.unit === 'month' ? 12 : 4;
+  const when = c => (per === 12 ? MON[c[1] - 1] : 'Q' + c[1]) + ' ' + c[0];
+  C.forEach((c, i) => {{ if (!c[2]) return; if (!by.has(c[2])) by.set(c[2], []); by.get(c[2]).push(i); }});
+  const link = v => '<a href="/venue.html#' + esc(v) + '">' + esc(R.venues[v][0]) + ' <small>' + esc(R.venues[v][1]) + '</small></a>' + closedTag(v);
+  const all = [...by], many = all.filter(x => x[1].length > 1), one = all.filter(x => x[1].length === 1);
+  const row = (name, idx) => '<div class="rg-row"><div class="who">' + name + '</div><div class="bar" style="--n:' + C.length + '">' + idx.map(i => '<i data-i="' + i + '" style="grid-area:1/' + (i + 1) + '"></i>').join('') + '</div><div class="num">' + idx.length + '</div></div>';
+  // a year label sits on its first period; labels that would touch are thinned out
+  const firsts = C.map((c, i) => [c[0], i]).filter((x, k) => !k || C[k - 1][0] !== x[0]);
+  if (C[0][1] !== 1 && firsts[1] && firsts[1][1] < C.length / 8) firsts.shift();   // a short first year has no room for its label
+  const step = Math.max(1, Math.ceil(firsts.length / 6));
+  document.getElementById('rgRows').innerHTML = many.map(x => row(link(x[0]), x[1])).join('')
+    + (one.length ? row('One ' + R.unit + ' only <small>' + one.length + (one.length === 1 ? ' place' : ' places') + '</small>', one.map(x => x[1][0])) : '')
+    + '<div class="rg-row"><div class="who"></div><div class="yrs" style="--n:' + C.length + '">' + firsts.filter((x, k) => k % step === 0).map(x => '<span style="grid-area:1/' + (x[1] + 1) + '">' + x[0] + '</span>').join('') + '</div><div></div></div>';
+  document.getElementById('rgLead').textContent = 'The most visited place of every ' + R.unit + '. Home, streets and bus lines are left out. Tap a cell to see who came second.';
+  document.getElementById('rgOne').innerHTML = one.map(x => {{ const c = C[x[1][0]]; return '<a href="/venue.html#' + esc(x[0]) + '">' + esc(R.venues[x[0]][0]) + ' <small>' + esc(R.venues[x[0]][1]) + ' · ' + when(c) + ' · ' + c[3] + '×</small>' + closedTag(x[0]) + '</a>'; }}).join('');
+  const box = document.getElementById('rgRows');
+  const say = i => {{
+    const c = C[i]; box.querySelectorAll('i.on').forEach(e => e.classList.remove('on')); box.querySelector('i[data-i="' + i + '"]').classList.add('on');
+    document.getElementById('rgSay').innerHTML = '<b>' + when(c) + '</b> ' + esc(R.venues[c[2]][0]) + ', ' + c[3] + (c[3] === 1 ? ' visit' : ' visits') + (c[4] ? (c[5] === c[3] ? ', level with ' + esc(c[4]) : ' · second: ' + esc(c[4]) + ', ' + c[5]) : '');
+  }};
+  const on = ev => {{ const e = ev.target.closest('i[data-i]'); if (e) say(+e.dataset.i); }};
+  box.addEventListener('mouseover', on); box.addEventListener('click', on);
+  let k = C.length - 1; while (k > 0 && !C[k][2]) k--; say(k);
+}}
 const inner = document.getElementById('inner'), tip = document.getElementById('tip');
 inner.addEventListener('mousemove', ev => {{
   const box = inner.getBoundingClientRect(), i = Math.max(0, Math.min(DAYS - 1, Math.floor((ev.clientX - box.left) / box.width * DAYS)));
@@ -252,7 +299,7 @@ fetch('life_data.json?v=' + VER).then(r => {{ if (!r.ok) throw new Error('HTTP '
   .then(j => {{
     L = j; if (!L.days) throw new Error('no data');
     // phones start zoomed in at the latest years: 1× squeezes 19 years into ~270px
-    build(); setZoom(innerWidth < 700 ? 4 : 1);
+    build(); reign(); setZoom(innerWidth < 700 ? 4 : 1);
     requestAnimationFrame(() => {{ const sc = document.getElementById('scroll'); sc.scrollLeft = sc.scrollWidth; }});
   }})
   .catch(e => {{ document.getElementById('legend').innerHTML = '<p class="note">Could not load life_data.json (' + esc(e.message) + ').</p>'; }});
@@ -269,6 +316,7 @@ def build_page(
     home_history: list | None = None,
     music_by_year: dict | None = None,
     country_total: int = 0,
+    reign: dict | None = None,
     **_extra,
 ) -> int:
     """Write life.html + life_data.json. Returns the number of days on the axis."""
@@ -278,6 +326,8 @@ def build_page(
     # the stripes only know countries that were some day's majority country (a transit
     # stop never is), so the headline count comes from the site-wide figure
     life["countries_total"] = country_total or len(life.get("countries", []))
+    if reign:
+        life["reign"] = reign        # metrics.portrait.reign: the #1 place of every quarter
     body = json.dumps(life, ensure_ascii=False, separators=(",", ":"))
     (out_dir / "life_data.json").write_text(body, encoding="utf-8")
     ver = hashlib.sha1(body.encode("utf-8")).hexdigest()[:8]

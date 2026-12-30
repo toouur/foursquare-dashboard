@@ -167,6 +167,39 @@ a{color:inherit;}
 .ex-row .m{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--muted);white-space:nowrap;text-align:right;}
 .ex-row .p{font-size:0.68rem;color:var(--text2);}
 .ex-sub{font-family:'DM Mono',monospace;font-size:0.58rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);margin:18px 0 8px;}
+/* cards 60-64 (metrics.portrait): full sets, dates, paths, seasons, taste */
+.pt-lead{font-size:1.05rem;font-weight:600;line-height:1.35;color:var(--text);margin-bottom:16px;text-wrap:balance;}
+.pt-sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin-bottom:20px;}
+.pt-sets b{display:block;font-family:'Playfair Display',serif;font-size:1.6rem;line-height:1.1;color:var(--gold);}
+.pt-sets b small{font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:400;color:var(--text2);}
+.pt-sets span{display:block;font-size:.8rem;color:var(--text2);margin-top:3px;}
+.pt-bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:7px;}.pt-bar i{display:block;height:100%;border-radius:3px;background:var(--gold);}
+.pt-mg{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 6px;}
+.pt-mh{display:grid;grid-template-rows:repeat(24,1fr);}.pt-mh span{align-self:center;line-height:1;font-family:'DM Mono',monospace;font-size:.7rem;color:var(--text2);}
+.pt-min{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:1px;}
+.pt-min i{display:block;aspect-ratio:1;max-height:17px;width:100%;border-radius:2px;cursor:pointer;}
+.pt-min i.z{box-shadow:inset 0 0 0 1px var(--border);}
+.pt-min i.last{outline:2px solid var(--teal);outline-offset:1px;position:relative;z-index:1;}
+.pt-ax{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.7rem;color:var(--text2);margin-top:6px;}
+.pt-say{font-size:.84rem;color:var(--text2);margin-top:10px;min-height:1.5em;}.pt-say b{color:var(--gold);}
+.pt-cal{display:grid;gap:3px;}
+.pt-cal>div{display:grid;grid-template-columns:32px repeat(31,minmax(0,1fr));gap:2px;align-items:center;}
+.pt-cal span{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--text2);}
+.pt-cal i{display:block;height:22px;border-radius:3px;cursor:pointer;}.pt-cal i.on{outline:2px solid var(--teal);outline-offset:1px;position:relative;z-index:1;}
+.pt-pick{display:grid;grid-template-columns:44px 170px 44px;align-items:center;gap:8px;text-align:center;margin:18px 0 12px;}
+.pt-pick button{height:44px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);font-size:1.1rem;cursor:pointer;}.pt-pick button:hover{border-color:var(--gold);}
+.pt-pick b{font-size:1.05rem;color:var(--text);}
+.pt-path{padding:8px 0;font-size:.86rem;}.pt-path>div:first-child{display:flex;justify-content:space-between;gap:14px;}.pt-path b{font-weight:600;color:var(--text);}
+.pt-ss{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 20px;}
+.pt-ss b{display:block;font-size:.9rem;font-weight:600;color:var(--text);}.pt-ss span{display:block;font-size:.76rem;color:var(--text2);margin-top:2px;}
+.pt-c{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:96px;align-items:end;border-bottom:1px solid var(--border);margin-top:8px;}
+.pt-c i{display:block;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--muted) 45%,var(--card));}.pt-c i.p{background:var(--gold);}
+.pt-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.8rem;color:var(--text2);margin:16px 0 10px;}.pt-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;}
+.pt-h,.pt-hx{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;}
+.pt-h div{height:92px;display:flex;align-items:flex-end;}.pt-h i{display:block;width:100%;background:var(--gold);border-radius:4px 4px 0 0;}
+.pt-h.dn div{align-items:flex-start;}.pt-h.dn i{background:var(--teal);border-radius:0 0 4px 4px;}
+.pt-hx span{text-align:center;font-family:'DM Mono',monospace;font-size:.7rem;line-height:1.6;min-height:1.6em;color:var(--text2);}
+@media(max-width:700px){.pt-sets{grid-template-columns:repeat(2,minmax(0,1fr));}.pt-min{gap:0;}.pt-min i{height:11px;aspect-ratio:auto;border-radius:0;border:.5px solid var(--card);}.pt-min i.last{border:0;}.pt-cal>div{grid-template-columns:28px repeat(31,minmax(0,1fr));gap:1px;}}
 .ex-chips{display:flex;gap:6px;flex-wrap:wrap;}
 .ex-chip{font-size:0.7rem;padding:3px 8px;border-radius:12px;background:rgba(78,205,196,0.1);color:var(--text);border:1px solid rgba(78,205,196,0.25);}
 .ex-chip.off{background:transparent;color:var(--muted);border-style:dashed;border-color:var(--border);}
@@ -325,7 +358,7 @@ a{color:inherit;}
 {{ANOMALIES}}
 
 <div class="grid" id="statGrid" data-active="overview">
-<script>document.getElementById('statGrid').dataset.active=(function(){const h=({weather:'movement',heights:'movement'})[(location.hash||'').slice(1)]||(location.hash||'').slice(1);return ['overview','time','places','movement','people','words','data'].includes(h)?h:'overview';})();</script>
+<script>document.getElementById('statGrid').dataset.active=(function(){const h=({weather:'movement',heights:'movement',taste:'places'})[(location.hash||'').slice(1)]||(location.hash||'').slice(1);return ['overview','time','places','movement','people','words','data'].includes(h)?h:'overview';})();</script>
 
   <!-- 1. Check-ins by Year -->
   <div data-tab="overview time" class="card tall2">
@@ -790,6 +823,48 @@ a{color:inherit;}
     <div class="ex-cols">
       <div><div class="ex-sub">Trips started · by month (the last 3 years count double)</div><div id="exNextMonths"></div></div>
       <div><div class="ex-sub">Nearest countries not visited yet · from home</div><div id="exNextNew"></div></div>
+    </div>
+  </div>
+
+  <!-- 60. Full sets -->
+  <div data-tab="overview time" class="card full" id="exSetsCard" style="display:none;">
+    <div class="card-title">Full Sets <em>&middot; one check-in in every minute, hour, date and city letter</em></div>
+    <div class="pt-lead" id="exSetsLead"></div>
+    <div class="pt-sets" id="exSetsKpi"></div>
+    <div class="pt-mg"><div class="pt-mh" id="exSetsHours"></div><div class="pt-min" id="exSetsMin"></div><div></div><div class="pt-ax"><span>:00</span><span>:15</span><span>:30</span><span>:45</span><span>:59</span></div></div>
+    <div class="pt-say" id="exSetsSay"></div>
+    <div id="exSetsMiss"></div>
+  </div>
+
+  <!-- 61. One date, many countries -->
+  <div data-tab="time" class="card full" id="exDatesCard" style="display:none;">
+    <div class="card-title">One Date, Many Countries <em>&middot; where each day of the calendar found you over the years</em></div>
+    <div class="pt-lead" id="exDatesLead"></div>
+    <div class="pt-cal" id="exDatesCal"></div>
+    <div class="pt-pick"><button type="button" id="exDatesPrev" aria-label="Previous day">‹</button><b id="exDatesDay" aria-live="polite"></b><button type="button" id="exDatesNext" aria-label="Next day">›</button></div>
+    <div class="ex-chips" id="exDatesList"></div>
+  </div>
+
+  <!-- 62. Beaten paths -->
+  <div data-tab="places movement" class="card" id="exPathsCard" style="display:none;">
+    <div class="card-title">Beaten Paths <em>&middot; one place straight after the other, within three hours</em></div>
+    <div id="exPathsList"></div>
+  </div>
+
+  <!-- 63. Seasons -->
+  <div data-tab="time places" class="card" id="exSeasonCard" style="display:none;">
+    <div class="card-title">Seasons <em>&middot; share of each month's check-ins, against the average month</em></div>
+    <div class="pt-ss" id="exSeasonList"></div>
+  </div>
+
+  <!-- 64. Your taste and the crowd -->
+  <div data-tab="places" class="card full" id="exTasteCard" style="display:none;">
+    <div class="card-title">Your Taste &amp; the Crowd <em>&middot; Foursquare's own ratings of the places you rated</em></div>
+    <div class="pt-lead" id="exTasteLead"></div>
+    <div class="ex-cols">
+      <div><div class="pt-key" id="exTasteKey"></div><div class="pt-h" id="exTasteUp"></div><div class="pt-hx" id="exTasteAx"></div><div class="pt-h dn" id="exTasteDn"></div></div>
+      <div><div class="ex-sub">You like it, the crowd does not · 10+ visits</div><div id="exTasteUnder"></div></div>
+      <div><div class="ex-sub">The crowd loves it, you are neutral</div><div id="exTasteOver"></div></div>
     </div>
   </div>
 
@@ -2251,6 +2326,70 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     if(NX.months)put('exNextMonths',bars(NX.months.map(function(v,i){return [MON[i],v,i+1];}),function(r){return r[2]===NX.month?'<b>'+r[0]+'</b>':r[0];},function(r){return r[1];},function(r){return r[1];},'#4ecdc4'));
     put('exNextNew',(NX.nearest_new||[]).map(function(c){return row(flagOf(c.iso)+esc(c.country),'from home, as the crow flies',n(c.km)+' km');}).join(''));
   }
+
+  // ── 60–64. Full sets, dates, paths, seasons, taste (metrics.portrait) ──
+  var MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function p2(x){return (x<10?'0':'')+x;}
+  function heat(q){return 'background:color-mix(in srgb,var(--gold) '+Math.round(q)+'%,var(--card2))';}
+  function dmy(s){return (+s.slice(8,10))+' '+MF[+s.slice(5,7)-1]+' '+s.slice(0,4);}
+  function vis(x){return n(x)+(x===1?' visit':' visits');}
+  var FS=X.full_sets;
+  if(FS&&FS.mins){
+    show('exSetsCard');
+    var LB={minutes:'Minutes of the day',hours:'Hours of the week',dates:'Dates of the year',letters:'City letters A–Z'},ms=FS.sets[0],mm=Math.max.apply(null,FS.mins),full=ms.n===ms.of;
+    put('exSetsLead',full?'Every minute of the day has a check-in. The last gap, '+ms.last+', closed on '+dmy(ms.last_date)+'.'
+      :n(ms.of-ms.n)+' minute'+(ms.of-ms.n===1?'':'s')+' of the day '+(ms.of-ms.n===1?'is':'are')+' still waiting for a check-in.');
+    put('exSetsKpi',FS.sets.map(function(s){var left=s.of-s.n;return '<div><b>'+n(s.n)+' <small>/ '+n(s.of)+'</small></b><span>'+LB[s.kind]+'</span><div class="pt-bar"><i style="width:'+(100*s.n/s.of)+'%"></i></div><span>'
+      +(left?n(left)+' to go':'full since '+dmy(s.last_date).replace(/^\d+ /,'')+(s.kind==='letters'&&s.last_city?', '+esc(s.last_city):''))+'</span></div>';}).join(''));
+    put('exSetsHours',Array.from({length:24},function(_,h){return '<span>'+(h%3?'':p2(h))+'</span>';}).join(''));
+    put('exSetsMin',FS.mins.map(function(v,i){return '<i data-i="'+i+'"'+(v?(full&&i===FS.last_min?' class="last"':'')+' style="'+heat(14+86*Math.sqrt(v/mm))+'"':' class="z"')+'></i>';}).join(''));
+    var bz2=FS.mins.indexOf(mm),clock=function(i){return p2(Math.floor(i/60))+':'+p2(i%60);};
+    var rest='Busiest minute: '+clock(bz2)+', '+n(mm)+' check-ins.'+(full?' The outlined cell was the last to fill.':' Empty cells have no check-in yet.');
+    put('exSetsSay',rest);
+    var mg=document.getElementById('exSetsMin'),sayM=function(e){var x=e.target.closest('i[data-i]');if(x){var v=FS.mins[+x.dataset.i];put('exSetsSay','<b>'+clock(+x.dataset.i)+'</b> · '+(v?n(v)+' check-in'+(v===1?'':'s'):'no check-in yet'));}};
+    mg.addEventListener('mouseover',sayM);mg.addEventListener('click',sayM);mg.addEventListener('mouseleave',function(){put('exSetsSay',rest);});
+    put('exSetsMiss',FS.sets.filter(function(s){return s.missing.length;}).map(function(s){return '<div class="ex-sub">'+LB[s.kind]+' · still missing</div><div class="ex-chips">'+s.missing.map(function(m){return '<span class="ex-chip off">'+esc(m)+'</span>';}).join('')+'</div>';}).join(''));
+  }
+  var DM=X.date_map;
+  if(DM&&DM.days&&DM.days.length){
+    show('exDatesCard');
+    var DD=DM.days,top=0,cur=0;
+    DD.forEach(function(d,i){if(d[2].length>DD[top][2].length)top=i;});
+    var tn=DD[top][2].length,ctr=function(k){return k+(k===1?' country':' countries');};
+    put('exDatesLead',DD[top][1]+' '+MF[DD[top][0]-1]+' has been spent in '+ctr(tn)+'. An average date has '+DM.avg.toFixed(1)+'.');
+    put('exDatesCal',MF.map(function(m,k){return '<div><span>'+m.slice(0,3)+'</span>'+DD.map(function(d,i){return d[0]===k+1?'<i data-i="'+i+'" title="'+d[1]+' '+m+': '+ctr(d[2].length)+'" style="grid-column:'+(d[1]+1)+';'+heat(tn>1?4+96*(d[2].length-1)/(tn-1):50)+'"></i>':'';}).join('')+'</div>';}).join(''));
+    var cal=document.getElementById('exDatesCal'),pickD=function(i){
+      cur=(i+DD.length)%DD.length;var d=DD[cur],o=cal.querySelector('i.on');if(o)o.classList.remove('on');cal.querySelector('i[data-i="'+cur+'"]').classList.add('on');
+      put('exDatesDay',d[1]+' '+MF[d[0]-1]);
+      put('exDatesList',d[2].map(function(c){var y=c[1];return '<span class="ex-chip">'+cn(DM.names[c[0]])+' <span style="opacity:.75">'+(y.length>3?y[0]+'–'+y[y.length-1]+', '+y.length+' years':y.join(', '))+'</span></span>';}).join(''));};
+    cal.addEventListener('click',function(e){var x=e.target.closest('i[data-i]');if(x)pickD(+x.dataset.i);});
+    document.getElementById('exDatesPrev').onclick=function(){pickD(cur-1);};
+    document.getElementById('exDatesNext').onclick=function(){pickD(cur+1);};
+    pickD(top);
+  }
+  var PA=X.paths;
+  if(PA&&PA.length){
+    show('exPathsCard');
+    var pl=function(e){return vl({venue:e[0],venue_id:e[1]});};
+    put('exPathsList',PA.map(function(p){return '<div class="pt-path"><div><span>'+pl(p.a)+' → '+pl(p.b)+'</span><b>'+n(p.n)+'×</b></div><div class="pt-bar"><i style="width:'+(100*p.n/PA[0].n)+'%"></i></div></div>';}).join(''));
+  }
+  var SE=X.seasons;
+  if(SE&&SE.length){
+    show('exSeasonCard');
+    put('exSeasonList',SE.map(function(s){var mx=Math.max.apply(null,s.rel);return '<div><b>'+esc(s.kind)+'</b><span>'+MF[s.peak-1]+', ×'+mx.toFixed(1)+'</span><div class="pt-c">'+s.rel.map(function(v,i){return '<i'+(i+1===s.peak?' class="p"':'')+' title="'+MF[i]+': ×'+v.toFixed(1)+'" style="height:'+Math.max(2,100*v/mx)+'%"></i>';}).join('')+'</div><span>'+n(s.n)+' check-ins, '+s.years+' different '+MF[s.peak-1]+(s.years===1?'':'s')+'</span></div>';}).join(''));
+  }
+  var TA=X.taste;
+  if(TA&&TA.liked&&TA.neutral){
+    show('exTasteCard');
+    var A=TA.liked,B=TA.neutral,sh=function(o){return o.bins.map(function(v){return v/o.n;});},mt=Math.max.apply(null,sh(A).concat(sh(B)));
+    put('exTasteLead','The places you like average '+A.avg.toFixed(1)+' on Foursquare, the neutral ones '+B.avg.toFixed(1)+'.');
+    put('exTasteKey','<span><i style="background:var(--gold)"></i>Liked, '+n(A.n)+' of '+n(A.all)+' have a rating</span><span><i style="background:var(--teal)"></i>Neutral, '+n(B.n)+' of '+n(B.all)+'</span>');
+    var hb=function(o,l){return o.bins.map(function(v,i){return '<div title="'+l+', '+(4+i/2).toFixed(1)+(i<10?'–'+(4.4+i/2).toFixed(1):'+')+': '+n(v)+' ('+Math.round(100*v/o.n)+'%)"><i style="height:'+(100*v/o.n/mt)+'%"></i></div>';}).join('');};
+    put('exTasteUp',hb(A,'Liked'));put('exTasteDn',hb(B,'Neutral'));
+    put('exTasteAx',A.bins.map(function(_,i){return '<span>'+(i%2?'':(4+i/2).toFixed(0))+'</span>';}).join(''));
+    var tl=function(l){return l.map(function(v){return row(vl({venue:v[0],venue_id:v[4]?v[1]:''}),(v[2]?esc(v[2])+' · ':'')+vis(v[4]),v[3].toFixed(1));}).join('');};
+    put('exTasteUnder',tl(A.list));put('exTasteOver',tl(B.list));
+  }
 })();
 </script>
 
@@ -2287,10 +2426,10 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
   document.getElementById('phTitle').innerHTML=n(S.total)+' check-ins, <em>the patterns</em>';
   const grid=document.getElementById('statGrid'), tabs=[...document.querySelectorAll('#stTabs button')];
   tabs.forEach(b=>{const k=b.dataset.t;const c=[...grid.querySelectorAll('.card')].filter(x=>(x.dataset.tab||'').split(' ').includes(k)).length;if(k!=='overview')b.insertAdjacentHTML('beforeend','<b>'+c+'</b>');});
-  // #weather / #heights: open Movement and scroll to that card (links from the index).
-  const JUMP={weather:'exWxCard',heights:'exEdgesCard'};
+  // #weather / #heights / #taste: open the tab and scroll to that card (links from other pages).
+  const JUMP={weather:'exWxCard',heights:'exEdgesCard',taste:'exTasteCard'};
   function show(k){
-    const jump=JUMP[k];if(jump)k='movement';
+    const jump=JUMP[k];if(jump)k=k==='taste'?'places':'movement';
     if(!tabs.some(b=>b.dataset.t===k)) k='overview';
     grid.dataset.active=k;
     tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===k));

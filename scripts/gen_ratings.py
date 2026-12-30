@@ -15,8 +15,10 @@ def build_page(
     neutral: list,
     dislikes: list,
     country_count: int = 0,
+    taste: bool = False,
 ) -> None:
-    tmpl = Path(tmpl_path).read_text(encoding="utf-8")
+    # stats.html may have the "Your Taste & the Crowd" card (metrics.portrait.taste)
+    tmpl = Path(tmpl_path).read_text(encoding="utf-8").replace("{{HAS_TASTE}}", "true" if taste else "false")
 
     if not likes and not neutral and not dislikes:
         html = tmpl.replace("RATINGS_DATA_PLACEHOLDER", "[]").replace("RATINGS_COUNTS_PLACEHOLDER", "{}").replace("{{RATINGS_TOTAL}}", "0").replace("{{COUNTRIES}}", str(country_count))

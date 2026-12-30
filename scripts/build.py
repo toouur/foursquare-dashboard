@@ -998,6 +998,18 @@ if __name__ == "__main__":
     else:
         _likes = _neutral = _dislikes = []
 
+    # ── Collections and habits: stats cards, "Who reigned" (life), next round number (index) ──
+    _reign: dict = {}
+    try:
+        from metrics.portrait import compute_portrait, round_number
+        _hidden = settings.get("hidden_cards") or []
+        _portrait = compute_portrait(rows, config_dir, _all_ratings, _scores, home_venue_ids, _hidden)
+        _reign = _portrait.pop("reign", {})
+        data.setdefault("explore", {}).update(_portrait)
+        data["next_round"] = {} if "next_round" in _hidden else round_number(rows)
+    except Exception as _pte:
+        _pass_failed("portrait", _pte, critical=True)
+
     # ── Compute total photo count and recent 30 photos for index.html ─────────
     tip_photo_count = sum(1 for t in all_tips if t.get("photo")) if _pix_dir_uri else 0
     total_photos = (sum(len(v) for v in _photos_by_checkin.values()) if _photos_by_checkin else 0) + tip_photo_count
@@ -1291,7 +1303,8 @@ if __name__ == "__main__":
         (_here / "gen_tips.py",       "tips.html",         "tips.html.tmpl",         {"tips_path": str(tips_path), "pix_url": _pix_dir_uri, "rows": rows, "country_count": len(data['countries'])}),
         (_here / "gen_stats.py",      "stats.html",        "stats.html.tmpl",        {"stats_data": data, "anomalies_html": _anomalies_html}),
         (_here / "gen_search.py",     "search.html",       "search.html.tmpl",       {"rows": rows, "all_tips": all_tips, "trips": trips, "metrics": data}),
-        (_here / "gen_ratings.py",    "ratings.html",      "ratings.html.tmpl",      {"likes": _likes, "neutral": _neutral, "dislikes": _dislikes, "country_count": len(data['countries'])}),
+        (_here / "gen_ratings.py",    "ratings.html",      "ratings.html.tmpl",      {"likes": _likes, "neutral": _neutral, "dislikes": _dislikes, "country_count": len(data['countries']),
+                                                                                      "taste": bool((data.get("explore") or {}).get("taste"))}),
         (_here / "gen_lists.py",      "lists.html",        "lists.html.tmpl",        {"lists_data_json": _lists_data_json, "country_count": len(_lists_countries)}),
         (_here / "gen_guide.py",      "guide.html",        "guide.html.tmpl",        {"rows": rows, "mappings": mappings, "closed": _closed_venues}),
         (_here / "gen_shouts.py",     "shouts.html",       "shouts.html.tmpl",       {"shouts": shouts_for_page, "country_count": len(data['countries']), "swarm_user_id": fs_user_id}),
@@ -1518,6 +1531,7 @@ if __name__ == "__main__":
                 home_city=home_city,
                 home_history=home_history,
                 music_by_year=_life_music,
+                reign=_reign,
                 country_total=len(data['countries']),
             )
         except Exception as _le:

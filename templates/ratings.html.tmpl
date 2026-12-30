@@ -185,7 +185,10 @@ const COUNTS = RATINGS_COUNTS_PLACEHOLDER;
        ? 'Apparently the bar for dislike is set very high.'
        : likePct + '% approval rate.');
   var el = document.getElementById('page-insight');
-  if (el) el.textContent = txt;
+  if (el) {
+    el.textContent = txt;
+    if ({{HAS_TASTE}}) el.insertAdjacentHTML('beforeend', ' <a href="stats.html#taste" style="color:var(--gold)">Your taste and the crowd ↗</a>');
+  }
 })();
 
 const CTRY_CODE = {{CTRY_CODE_JSON}};
