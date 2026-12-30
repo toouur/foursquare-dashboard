@@ -160,7 +160,7 @@ CLOSED_SEEN: dict[str, bool] = {}
 # Venues Foursquare answers "deleted": true for (probe_venue_deleted). Stored in the same
 # file with the value "deleted": the pages mark them, and their check-ins never leave the CSV.
 DELETED_SEEN: set[str] = set()
-# Venues that came back with a category: a deleted one never has any.
+# Venues that came back with a category: most deleted ones lose theirs, some keep it.
 CATEGORY_SEEN: set[str] = set()
 
 
@@ -541,7 +541,7 @@ def confirm_deleted(token: str, rows: list[dict], getter=None) -> list[dict]:
 def probe_venue_deleted(token: str, vid: str, getter=None) -> bool | None:
     """Was the VENUE deleted on Foursquare? None = no clear answer.
 
-    A deleted venue still answers 200, with "deleted": true and no categories."""
+    A deleted venue still answers 200, with "deleted": true and mostly no categories."""
     get = getter or requests.get
     try:
         resp = get(f"https://api.foursquare.com/v2/venues/{vid}",
@@ -766,8 +766,12 @@ def main() -> None:
         for vid in sorted(no_category - known_deleted)[:MAX_AUTO_DELETE]:
             if probe_venue_deleted(token, vid):
                 DELETED_SEEN.add(vid)
+        # Some deleted places keep their category: the mark goes only on a clear "not deleted".
+        for vid in sorted(known_deleted & CATEGORY_SEEN):
+            if probe_venue_deleted(token, vid) is not False:
+                DELETED_SEEN.add(vid)
         restored = restore_venue_fields(fetched_rows, existing_rows)
-        log.info("Venues deleted on Foursquare: %d known, %d new; %d row(s) keep their old venue fields.",
+        log.info("Venues deleted on Foursquare: %d known, %d asked and confirmed; %d row(s) keep their old venue fields.",
                  len(known_deleted), len(DELETED_SEEN), restored)
 
         # Merge: preserve existing rows (including any duplicates); update venue info

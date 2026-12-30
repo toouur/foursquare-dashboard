@@ -201,6 +201,27 @@ class TestDeletedVenues:
         assert (rows["bare"]["venue"], rows["bare"]["venue_id"], rows["bare"]["category"]) == ("Arch", "d2", "Café")
         assert json.loads((tmp_path / "venue_closed.json").read_text(encoding="utf-8")) == {"d1": "deleted"}
 
+    def test_full_refetch_asks_again_before_the_mark_goes(self, tmp_path, monkeypatch):
+        """Some deleted places keep their category: only a clear "not deleted" removes the mark."""
+        csv_path, ids = tmp_path / "checkins.csv", ("dead", "live", "err")
+        rows = [_row(v, i, vid=v) for i, v in enumerate(ids)]
+        _write_csv(csv_path, rows)
+
+        def fetch(token):
+            fc.CLOSED_SEEN.update(dict.fromkeys(ids, False))
+            fc.CATEGORY_SEEN.update(ids)
+            return [dict(r) for r in rows], True
+
+        answers = {"dead": _Venue(True), "live": _Venue(False), "err": _Resp(500)}
+        monkeypatch.setattr(fc, "IS_CI", True)
+        monkeypatch.setattr(fc, "fetch_full_timestamp", fetch)
+        monkeypatch.setattr(fc.requests, "get", lambda url, **_: answers[url.rsplit("/", 1)[-1]])
+        marks = tmp_path / "venue_closed.json"
+        marks.write_text(json.dumps(dict.fromkeys(ids, "deleted")), encoding="utf-8")
+        monkeypatch.setattr(sys, "argv", ["fetch_checkins.py", "--token", "t", "--csv", str(csv_path), "--full"])
+        fc.main()
+        assert json.loads(marks.read_text(encoding="utf-8")) == {"dead": "deleted", "err": "deleted"}
+
     def test_mark_stays_until_the_venue_has_a_category_again(self, tmp_path, monkeypatch):
         f = tmp_path / "venue_closed.json"
         f.write_text(json.dumps({"gone": "deleted", "back": "deleted"}), encoding="utf-8")
