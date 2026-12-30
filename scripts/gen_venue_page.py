@@ -260,7 +260,7 @@ function render(id, rec, f) {{
   const yrs = Object.entries(rec.years);
   const span = yrs.length ? (+yrs[yrs.length - 1][0] - +yrs[0][0] + 1) : 0;
   let h = '<div class="hero-cat">' + esc(rec.cat || 'Venue') + scoreTag(rec.fr, true) + closedTag(id) + '</div><h1 class="hero-name">' + esc(rec.name) + '</h1>' +
-    '<div class="hero-sub">' + placeHtml + (deletedTag(id) ? '' : ' · <a class="ext" href="https://foursquare.com/v/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open on Foursquare ↗</a>') + '</div><div class="kpis">' +
+    '<div class="hero-sub">' + placeHtml + ' · <a class="ext" href="https://foursquare.com/v/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open on Foursquare ↗</a></div><div class="kpis">' +
     [[fmt(rec.n), rec.n === 1 ? 'visit' : 'visits'], [rec.first, 'first visit'], [rec.last, 'last visit'],
      [span, span === 1 ? 'year' : 'years span'], [fmt(rec.companions.length), rec.companions.length === 1 ? 'companion' : 'companions'], [fmt(rec.photos), rec.photos === 1 ? 'photo' : 'photos']]
       .map(([a, b]) => '<div class="kpi"><div class="kpi-num' + (/^\d{{4}}-/.test(a) ? ' sm' : '') + '">' + esc(a) + '</div><div class="kpi-lbl">' + esc(b) + '</div></div>').join('') + '</div>';
