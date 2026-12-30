@@ -321,6 +321,8 @@ a{color:inherit;}
 .st-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
 .st-cards>.card{scroll-margin-top:calc(var(--barh,110px) + 14px);}
 .st-cards>.solo{grid-column:1/-1;}
+/* off-screen cards are not laid out while a tab opens (26k elements); settle() lays them out in idle time */
+.st-cards>.card:not(.vis){content-visibility:auto;contain-intrinsic-size:auto 520px;}
 @media(max-width:900px){.st-cards{grid-template-columns:minmax(0,1fr);gap:14px;}.st-cards>.card{grid-column:1;}.st-sec{padding-top:32px;}}
 @media(max-width:600px){.st-sec>header{grid-template-columns:minmax(0,1fr);}.st-sec>header span{grid-row:auto;grid-column:1;}}
 /* charts keep their box before they are drawn: nothing jumps while scrolling */
@@ -2590,7 +2592,19 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
   const spy=()=>{const L=secs[cur];if(!L||strip.hidden)return;const y=bar.getBoundingClientRect().bottom+60;let a=0;L.forEach((x,i)=>{if(x.s.getBoundingClientRect().top<y)a=i;});
     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)a=L.length-1;
     [...strip.children].forEach((b,i)=>{if(i===a&&!b.classList.contains('on'))strip.scrollTo({left:b.offsetLeft-20,behavior:NOMOVE?'auto':'smooth'});b.classList.toggle('on',i===a);});};
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,60));
+  // real heights one card at a time, or all at once before a jump that has to land exactly
+  function settle(k,now){
+    const L=secs[k].flatMap(x=>x.cards).filter(c=>!c.classList.contains('vis'));
+    if(now){L.forEach(c=>c.classList.add('vis'));return;}
+    const step=()=>{if(cur!==k)return;const c=L.shift();if(c){c.classList.add('vis');idle(step);}};
+    setTimeout(()=>idle(step),600);
+  }
+  // the heights stay known after leaving a tab: coming back lands on the same line
+  function keep(k){secs[k].flatMap(x=>x.cards).filter(c=>c.classList.contains('vis')).map(c=>{const q=getComputedStyle(c);return [c,c.clientHeight-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)];})
+    .forEach(([c,h])=>{c.style.containIntrinsicSize='auto '+h+'px';});}
   function open(k){
+    all.forEach(c=>c.classList.remove('vis'));settle(k);
     cur=k;grid.dataset.active=k;place(k);
     el('insGrid').hidden=k!=='overview';
     strip.hidden=secs[k].length<2;strip.innerHTML=strip.hidden?'':secs[k].map(x=>'<button type="button" data-go="'+x.s.id+'">'+x.t+'</button>').join('');strip.scrollLeft=0;
@@ -2599,10 +2613,10 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
   function show(h,click){
     const j=JUMP[h],k=j?j[0]:KEYS.includes(h)?h:'overview',from=cur;
     tabs.forEach(b=>{const on=b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
-    const land=()=>{if(j){const c=el(j[1]);if(c&&c.style.display!=='none')c.scrollIntoView({block:'start'});}};
+    const land=()=>{if(j){const c=el(j[1]);if(c&&c.style.display!=='none'){settle(k,true);c.scrollIntoView({block:'start'});}}};
     if(k===from){land();return;}
     const first=from===null,top=bar.offsetParent?el('phTitle').parentElement.offsetTop+el('phTitle').parentElement.offsetHeight:0,stuck=scrollY>=top;
-    if(!first)pos[from]=scrollY;
+    if(!first){pos[from]=scrollY;keep(from);}
     const swap=()=>{open(k);if(j)land();else if(!first&&stuck)scrollTo(0,Math.max(click&&pos[k]||0,top));};
     cur=k;pill();const b=tabs.find(x=>x.dataset.t===k);tabBar.scrollTo({left:b.offsetLeft-(tabBar.clientWidth-b.offsetWidth)/2,behavior:first||NOMOVE?'auto':'smooth'});
     if(first||NOMOVE){swap();return;}
@@ -2610,7 +2624,7 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
     busy=setTimeout(()=>{swap();grid.style.setProperty('--dx',(KEYS.indexOf(k)>KEYS.indexOf(from)?18:-18)+'px');grid.classList.remove('out');grid.classList.add('in');},100);
   }
   grid.addEventListener('animationend',e=>{if(e.target===grid)grid.classList.remove('in');});
-  strip.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)el(b.dataset.go).scrollIntoView({block:'start',behavior:NOMOVE?'auto':'smooth'});});
+  strip.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;settle(cur,true);el(b.dataset.go).scrollIntoView({block:'start',behavior:NOMOVE?'auto':'smooth'});});
   tabs.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t,true);});
   tabBar.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const b=tabs[(tabs.findIndex(x=>x.dataset.t===cur)+d+tabs.length)%tabs.length];b.click();b.focus({preventScroll:true});});
   addEventListener('scroll',spy,{passive:true});
