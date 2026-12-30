@@ -20,9 +20,10 @@ BASE = "https://4sq.pages.dev"
 # card id → the element inside it that must have content when the card shows
 CARDS = {
     "places": {"exRegCard": "exRegList", "exBordCard": "exBordPairs", "exSoundCard": "exSoundCtry",
-               "exLeftCard": "exRetLoyal"},
+               "exLeftCard": "exRetLoyal", "exCityYrCard": "exCityYrKey"},
     "time": {"exZoneCard": "exZoneList", "exStreakCard": "exStreakKpi", "exLagCard": "exLagTbl",
-             "exHolCard": "exHolNye", "exLuckCard": "exLuckKpi", "exMoodCard": "exMoodCols"},
+             "exHolCard": "exHolNye", "exLuckCard": "exLuckKpi", "exMoodCard": "exMoodCols",
+             "exRaceCard": "exRaceLead", "exWeekCard": "exWeekSay"},
 }
 
 

@@ -1018,6 +1018,13 @@ if __name__ == "__main__":
     except Exception as _pte:
         _pass_failed("portrait", _pte, critical=True)
 
+    # ── stats.html: race of the years, week by the hour, cities by year ──
+    try:
+        from metrics.patterns import compute_patterns
+        data["patterns"] = compute_patterns(rows, data["heatmap"], home_city, home_history, _hidden)
+    except Exception as _pne:
+        _pass_failed("patterns", _pne, critical=True)
+
     # ── Compute total photo count and recent 30 photos for index.html ─────────
     tip_photo_count = sum(1 for t in all_tips if t.get("photo")) if _pix_dir_uri else 0
     total_photos = (sum(len(v) for v in _photos_by_checkin.values()) if _photos_by_checkin else 0) + tip_photo_count

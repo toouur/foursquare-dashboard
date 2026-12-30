@@ -113,8 +113,6 @@ a{color:inherit;}
   .heatmap-outer .heatmap-week{flex:1;min-width:0;}
   .heatmap-outer .heatmap-cell{width:auto;height:auto;aspect-ratio:1;}
 }
-/* Overview: the year chart + table is tall, so hour and weekday stack beside it */
-@media(min-width:901px){.card.tall2{grid-row:span 2;}}
 .heatmap-outer::-webkit-scrollbar{height:3px;}
 .heatmap-outer::-webkit-scrollbar-thumb{background:var(--border);}
 .heatmap-year{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px;}
@@ -275,9 +273,7 @@ a{color:inherit;}
   .grid{padding:10px 10px 48px;}
   .card{padding:14px 14px;}
   .card-title{font-size:0.58rem;}
-  /* Mobile: let canvases pick up natural width but cap height so they don't dominate the viewport */
-  .card canvas{max-height:280px !important;height:auto !important;}
-  .card.full canvas{max-height:320px !important;}
+  .cv{height:250px;}.card.full .cv{height:270px;}
   /* Heatmap tables stay scrollable horizontally */
   .card.full > div[style*="overflow-x"]{margin:0 -8px;}
   .loyalty-row{grid-template-columns:20px 1fr auto 30px;gap:6px;}
@@ -294,21 +290,82 @@ a{color:inherit;}
 .ph-eyebrow{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);}
 .page-header h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.02;margin-top:10px;color:var(--text);background:none;-webkit-text-fill-color:currentColor;}
 .page-header h1 em{font-style:normal;background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.page-insight{background:none;border-bottom:none;padding:0 56px 10px;max-width:1500px;}
-.st-tabs{position:sticky;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 56px;background:linear-gradient(var(--bg) 75%,transparent);}
-.st-tabs::-webkit-scrollbar{display:none;}
-.st-tabs button{white-space:nowrap;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.06em;color:var(--text);cursor:pointer;}
-.st-tabs button:hover{border-color:var(--gold);}
-@media(max-width:700px){.st-tabs{padding:10px 16px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);}.st-tabs button{min-height:44px;padding:8px 14px;}.st-tabs.end{-webkit-mask-image:none;mask-image:none;}}
-.st-toc{display:flex;flex-wrap:wrap;gap:6px;padding:0 56px 14px;max-width:1500px;}
+.page-insight{background:none;border-bottom:none;padding:14px 56px 0;max-width:1500px;}
+.st-bar{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--border);}
+.st-tabs{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:10px 56px 8px;}
+.st-tabs::-webkit-scrollbar,.st-toc::-webkit-scrollbar{display:none;}
+.st-tabs button{position:relative;z-index:1;flex:none;white-space:nowrap;background:none;border:0;border-radius:999px;min-height:44px;padding:0 17px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text2);cursor:pointer;transition:color .25s;}
+.st-tabs button:hover{color:var(--text);}
+.st-tabs button.on{color:#1a1206;font-weight:600;}
+.st-tabs button b{font-family:'DM Mono',monospace;font-weight:400;font-size:.72rem;opacity:.8;margin-left:6px;}
+.st-tabs button:focus-visible,.st-toc button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px;}
+.st-pill{position:absolute;z-index:0;top:10px;left:0;width:0;height:44px;border-radius:999px;background:linear-gradient(120deg,#f6d38b,#ff9a6b 60%,#ff6fae);transition:transform .34s cubic-bezier(.3,.8,.3,1),width .34s cubic-bezier(.3,.8,.3,1);}
+.st-toc{position:relative;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;padding:0 72px;height:42px;}
 .st-toc[hidden]{display:none;}
-.st-toc button{background:transparent;border:1px solid var(--border);border-radius:999px;padding:6px 12px;min-height:32px;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.06em;color:var(--muted);cursor:pointer;}
-.st-toc button:hover,.st-toc button:focus-visible{border-color:var(--gold);color:var(--text);}
-@media(max-width:700px){.st-toc{padding:0 16px 12px;}.st-toc button{min-height:40px;}}
-.st-tabs button.on{background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);color:#1a1206;border-color:transparent;}
-.st-tabs button b{font-weight:400;opacity:.85;margin-left:5px;}
+.st-toc button{flex:none;height:42px;background:none;border:0;border-bottom:2px solid transparent;padding:0;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text2);cursor:pointer;transition:color .2s,border-color .2s;}
+.st-toc button:hover{color:var(--text);}
+.st-toc button.on{color:var(--text);border-color:var(--gold);}
+@media(max-width:900px){.st-tabs{padding-inline:14px;}.st-toc{padding-inline:20px;}}
+@media(max-width:700px){.st-tabs button{padding:0 14px;}.st-tabs button b{display:none;}}
+/* a tab = sections, each with its own grid of cards (built by the script below) */
+#statGrid.sec{display:block;padding-top:0;}
+#statGrid.out{opacity:0;transition:opacity .1s;}
+#statGrid.in{animation:stIn .3s cubic-bezier(.2,.7,.3,1);}
+@keyframes stIn{from{opacity:0;transform:translateX(var(--dx,16px));}to{opacity:1;transform:none;}}
+.st-sec{padding-top:42px;scroll-margin-top:calc(var(--barh,110px) - 14px);}
+.st-sec[hidden]{display:none;}
+.st-sec>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:end;padding:0 0 14px;margin-bottom:18px;border-bottom:1px solid var(--border);background:none;}
+.st-sec h2{font-family:'Playfair Display',serif;font-size:clamp(1.45rem,2.6vw,2rem);font-weight:700;line-height:1.15;color:var(--text);}
+.st-sec>header p{grid-column:1;font-size:.9rem;color:var(--text2);}
+.st-sec>header span{grid-row:1;grid-column:2;font-size:.8rem;color:var(--text2);}
+.st-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.st-cards>.card{scroll-margin-top:calc(var(--barh,110px) + 14px);}
+.st-cards>.solo{grid-column:1/-1;}
+@media(max-width:900px){.st-cards{grid-template-columns:minmax(0,1fr);gap:14px;}.st-cards>.card{grid-column:1;}.st-sec{padding-top:32px;}}
+@media(max-width:600px){.st-sec>header{grid-template-columns:minmax(0,1fr);}.st-sec>header span{grid-row:auto;grid-column:1;}}
+/* charts keep their box before they are drawn: nothing jumps while scrolling */
+.cv{position:relative;height:270px;}.card.full .cv,.solo .cv{height:310px;}
+#monthCard .cv{height:338px;}
+.sv{display:block;width:100%;overflow:visible;}
+.sv text{font:12px 'DM Mono',monospace;fill:var(--text2);}
+body{--dim:#39415c;}body.light{--dim:#a9a497;}
+.yb-box{container-type:inline-size;min-height:236px;}
+.yb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;height:236px;}
+.yb>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-family:'DM Mono',monospace;font-size:.72rem;line-height:1.4;color:var(--text2);white-space:nowrap;}
+.yb i{display:block;width:100%;background:var(--dim);border-radius:5px 5px 1px 1px;transform-origin:bottom;}
+.yb b{font-weight:400;color:var(--text);}
+.yb .r i{background:var(--teal);}.yb .r b{color:var(--teal);}
+.yb .l i{background:var(--gold);}.yb .l b{color:var(--gold);}
+@container (max-width:860px){.yb small{display:none;}}
+@container (max-width:560px){.yb{gap:3px;height:210px;}.yb b{display:none;}.yb .r b,.yb .l b{display:block;}.yb.wide .r b{transform:translate(-26px,-3px);}.yb.wide .l b{transform:translateY(-20px);}.yb .odd span{visibility:hidden;}}
+.yb-tbl{margin-top:14px;}.yb-tbl summary{cursor:pointer;font-size:.84rem;color:var(--text2);min-height:32px;line-height:32px;}.yb-tbl summary:hover{color:var(--gold);}
+.yb-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+.yb-pick button{min-height:36px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:none;font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text2);cursor:pointer;}
+.yb-pick button:hover,.yb-pick button.on{border-color:var(--text);color:var(--text);}
+.go .yb i,.go .cy i{animation:ybUp .5s cubic-bezier(.2,.7,.3,1) backwards;animation-delay:calc(var(--i,0)*14ms);}
+@keyframes ybUp{from{transform:scaleY(0);}}
+.go .dr{animation:svDr .8s cubic-bezier(.4,.1,.3,1) backwards;}
+@keyframes svDr{from{clip-path:inset(-20px 100% -20px -60px);}to{clip-path:inset(-20px -120px -20px -60px);}}
+.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 26px;}
+.sm b{font-weight:600;font-size:.9rem;color:var(--text);}.sm small{display:block;font-size:.78rem;color:var(--text2);margin:2px 0 6px;}
+.wk-top{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:flex-start;}
+.wk-sw{display:flex;border:1px solid var(--border);border-radius:999px;padding:3px;margin-bottom:14px;}
+.wk-sw button{min-height:38px;padding:0 15px;border:0;border-radius:999px;background:none;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text2);cursor:pointer;}
+.wk-sw button.on{background:var(--border);color:var(--text);}
+.wk{display:grid;grid-template-columns:36px repeat(24,minmax(0,1fr));gap:3px;align-items:center;font-family:'DM Mono',monospace;font-size:.72rem;color:var(--text2);}
+.wk i{display:block;height:clamp(22px,2.7vw,34px);border-radius:4px;background:color-mix(in srgb,var(--gold) var(--a),var(--card2));transition:background-color .4s;}
+.wk.aw i{background:color-mix(in srgb,var(--teal) var(--a),var(--card2));}
+.wk i.pk{box-shadow:0 0 0 2px var(--text);}
+.wk span.t{white-space:nowrap;}
+.cy{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;}
+.cy>div{display:flex;flex-direction:column;text-align:center;font-family:'DM Mono',monospace;font-size:.72rem;color:var(--text2);}
+.cy .s{height:290px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px;}
+.cy i{display:grid;place-items:center;font-style:normal;color:#10131c;border-radius:3px;transform-origin:bottom;overflow:hidden;min-height:0;}
+#stTip{position:fixed;z-index:9999;pointer-events:none;max-width:250px;padding:6px 10px;border-radius:8px;background:var(--text);color:var(--bg);font-size:.8rem;opacity:0;transition:opacity .12s;}
+@media(max-width:700px){.yb-box{min-height:210px;}.sm{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}.wk{grid-template-columns:28px repeat(24,minmax(0,1fr));gap:2px;}.wk i{height:26px;border-radius:2px;}.cy{gap:2px;}.cy .s{height:230px;}.cy i{font-size:0;}.cy .odd>span{visibility:hidden;}}
+@media(prefers-reduced-motion:reduce){#statGrid,#statGrid *,.st-pill{animation:none!important;transition:none!important;}}
 .ins-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 56px 0;margin-bottom:14px;max-width:1500px;}
-.ins-grid[hidden]{display:none;}
+.ins-grid[hidden]{display:none;}.st-bar+.ins-grid{padding-top:18px;}
 .ins{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px 18px;min-width:0;}
 .ins span{display:block;font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
 .ins b{display:block;font-family:'Playfair Display',serif;font-weight:900;font-size:1.9rem;line-height:1.05;margin:10px 0 6px;background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -325,7 +382,7 @@ a{color:inherit;}
 #statGrid[data-active="people"] .card:not([data-tab~="people"]),
 #statGrid[data-active="words"] .card:not([data-tab~="words"]),
 #statGrid[data-active="data"] .card:not([data-tab~="data"]){display:none !important;}
-@media(max-width:900px){.page-header{padding:26px 18px 12px;}.page-insight{padding:0 18px 8px;}.st-tabs{padding:10px 18px;}.ins-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 18px 0;}}
+@media(max-width:900px){.page-header{padding:26px 18px 12px;}.page-insight{padding:12px 18px 0;}.ins-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 18px 0;}}
 @media(max-width:520px){.ins b{font-size:1.45rem;}}
 </style>
 </head>
@@ -344,12 +401,14 @@ a{color:inherit;}
   <div class="ph-eyebrow" id="phEyebrow">Statistics</div>
   <h1 id="phTitle">Statistics</h1>
 </div>
-<div class="st-tabs" id="stTabs">
-  <button data-t="overview" class="on">Overview</button><button data-t="time">Time</button><button data-t="places">Places</button>
-  <button data-t="movement">Movement</button><button data-t="people">People</button><button data-t="words">Words</button><button data-t="data">Data</button>
+<div class="st-bar" id="stBar">
+<div class="st-tabs" id="stTabs" role="tablist" aria-label="Statistics"><i class="st-pill" id="stPill" aria-hidden="true"></i>
+  <button role="tab" data-t="overview" class="on">Overview</button><button role="tab" data-t="time">Time</button><button role="tab" data-t="places">Places</button>
+  <button role="tab" data-t="movement">Movement</button><button role="tab" data-t="people">People</button><button role="tab" data-t="words">Words</button><button role="tab" data-t="data">Data</button>
+</div>
+<nav class="st-toc" id="stToc" aria-label="Sections of this tab" hidden></nav>
 </div>
 <div class="ins-grid" id="insGrid"></div>
-<nav class="st-toc" id="stToc" aria-label="Cards in this tab" hidden></nav>
 
 <div class="page-insight" id="page-insight"></div>
 
@@ -357,48 +416,48 @@ a{color:inherit;}
 
 {{ANOMALIES}}
 
-<div class="grid" id="statGrid" data-active="overview">
+<div class="grid" id="statGrid" data-active="overview" role="tabpanel">
 <script>document.getElementById('statGrid').dataset.active=(function(){const h=({weather:'movement',heights:'movement',taste:'places'})[(location.hash||'').slice(1)]||(location.hash||'').slice(1);return ['overview','time','places','movement','people','words','data'].includes(h)?h:'overview';})();</script>
 
   <!-- 1. Check-ins by Year -->
-  <div data-tab="overview time" class="card tall2">
-    <div class="card-title">Check-ins by Year</div>
-    <canvas id="yearChart" height="210"></canvas>
-    <div id="yoyTable" style="margin-top:14px;overflow-x:auto;"></div>
+  <div data-tab="overview time" class="card full" id="yearCard">
+    <div class="card-title">Check-ins by Year <em>&middot; the record year is teal, the latest one gold</em></div>
+    <div class="yb-box" id="yearChart"></div>
+    <details class="yb-tbl"><summary>Every year in a table</summary><div id="yoyTable" style="overflow-x:auto;"></div></details>
   </div>
 
   <!-- 2. Monthly Trend -->
-  <div data-tab="time" class="card">
+  <div data-tab="time" class="card" id="monthCard">
     <div class="card-title">Monthly Trend</div>
     <canvas id="monthChart" height="210"></canvas>
   </div>
 
   <!-- 3. Hour of Day -->
-  <div data-tab="overview time" class="card">
+  <div data-tab="overview time" class="card" id="hourCard">
     <div class="card-title">Hour of Day</div>
     <canvas id="hourChart" height="200"></canvas>
   </div>
 
   <!-- 4. Day of Week -->
-  <div data-tab="overview time" class="card">
+  <div data-tab="overview time" class="card" id="dowCard">
     <div class="card-title">Day of Week</div>
     <canvas id="dowChart" height="200"></canvas>
   </div>
 
   <!-- 5. Distance per Year -->
-  <div data-tab="movement" class="card">
+  <div data-tab="movement" class="card" id="distCard">
     <div class="card-title">Distance per Year <em>&middot; km between consecutive check-ins</em></div>
-    <canvas id="distChart" height="210"></canvas>
+    <div class="yb-box" id="distChart"></div>
   </div>
 
   <!-- 6. Countries per Year -->
-  <div data-tab="movement" class="card">
+  <div data-tab="movement" class="card" id="ctryCard">
     <div class="card-title">Countries per Year</div>
-    <canvas id="ctrPerYearChart" height="210"></canvas>
+    <div class="yb-box" id="ctrPerYearChart"></div>
   </div>
 
   <!-- 7. Activity Streaks -->
-  <div data-tab="time" class="card">
+  <div data-tab="time" class="card" id="streakCard">
     <div class="card-title">Activity Streaks</div>
     <div class="streak-row">
       <div class="streak-stat"><div class="s-num" id="longestStreak">—</div><div class="s-lbl">Longest Streak (days)</div></div>
@@ -408,49 +467,49 @@ a{color:inherit;}
   </div>
 
   <!-- 8. Category Mix by Year -->
-  <div data-tab="places" class="card">
+  <div data-tab="places" class="card full" id="mixCard">
     <div class="card-title">Category Mix by Year <em>&middot; share of top 7 groups</em></div>
     <canvas id="catDriftChart" height="280"></canvas>
   </div>
 
   <!-- 9. Discovery Rate (full-width) -->
-  <div data-tab="places" class="card full">
+  <div data-tab="places" class="card full" id="discCard">
     <div class="card-title">Discovery Rate <em>&middot; new vs revisited venues per month</em></div>
     <canvas id="discoveryChart" height="200"></canvas>
   </div>
 
   <!-- 10. Venue Loyalty (full-width) -->
-  <div data-tab="places" class="card full">
+  <div data-tab="places" class="card full" id="loyalCard">
     <div class="card-title">Venue Loyalty <em>&middot; places visited in 3+ different years</em></div>
     <div class="loyalty-list" id="loyaltyGrid"></div>
   </div>
 
   <!-- 11. Regular Haunts (full-width) -->
-  <div data-tab="places" class="card full">
+  <div data-tab="places" class="card full" id="haunCard">
     <div class="card-title">Regular Haunts <em>&middot; venues visited in the most distinct calendar months</em></div>
     <div class="reg-list" id="regularsListEl"></div>
   </div>
 
   <!-- 12. Venue Visit Frequency -->
-  <div data-tab="places" class="card">
+  <div data-tab="places" class="card" id="freqCard">
     <div class="card-title">Venue Visit Frequency <em>&middot; how many venues visited N times</em></div>
     <canvas id="freqDistChart" height="220"></canvas>
   </div>
 
   <!-- 13. Revisit Intervals -->
-  <div data-tab="places" class="card">
+  <div data-tab="places" class="card" id="revisitCard">
     <div class="card-title">Revisit Intervals <em>&middot; time between return visits</em></div>
     <canvas id="revisitChart" height="220"></canvas>
   </div>
 
   <!-- 14. Activity Calendar (full-width) -->
-  <div data-tab="overview time" class="card full">
+  <div data-tab="overview time" class="card full" id="calCard">
     <div class="card-title">Activity Calendar <em>&middot; GitHub-style heatmap by day</em></div>
     <div class="heatmap-outer" id="heatmapCont"></div>
   </div>
 
   <!-- 15. Place Categories (full-width) -->
-  <div data-tab="overview places" class="card full">
+  <div data-tab="overview places" class="card full" id="catCard">
     <div class="card-title">Place Categories <em>&middot; by group</em></div>
     <canvas id="catChart" height="85"></canvas>
   </div>
@@ -534,7 +593,8 @@ a{color:inherit;}
   <!-- 24. Daily Extremes (full-width) -->
   <div data-tab="time" class="card full" id="dayExtCard" style="display:none;">
     <div class="card-title">First &amp; Last Check-in of Day <em>&middot; median local hour per year</em></div>
-    <canvas id="dayExtChart" height="240"></canvas>
+    <svg class="sv dr" id="dayExtChart" height="240" role="img" aria-label="Median first and last check-in hour of every year"></svg>
+    <div class="pt-key"><span><i style="background:var(--gold)"></i>Median first check-in</span><span><i style="background:var(--teal)"></i>Median last check-in</span></div>
   </div>
 
   <!-- 25. Cohort Retention (full-width) -->
@@ -545,8 +605,8 @@ a{color:inherit;}
 
   <!-- 26. Activity Trajectory (absolute counts, full-width) -->
   <div data-tab="places" class="card full" id="trajectoryCard" style="display:none;">
-    <div class="card-title">Category Trajectory <em>&middot; absolute check-in count per category group per year</em></div>
-    <canvas id="trajectoryChart" height="260"></canvas>
+    <div class="card-title">Category Trajectory <em>&middot; check-ins per category group per year, all on one scale</em></div>
+    <div class="sm" id="trajectoryChart"></div>
   </div>
 
   <!-- 27. City Funnel -->
@@ -868,6 +928,30 @@ a{color:inherit;}
     </div>
   </div>
 
+  <!-- 65. Race of the years -->
+  <div data-tab="time" class="card full" id="exRaceCard" style="display:none;">
+    <div class="card-title">Race of the Years <em id="exRaceSub"></em></div>
+    <div class="pt-lead" id="exRaceLead"></div>
+    <svg class="sv dr" id="exRace" height="330" role="img" aria-label="Check-ins added up day by day, a line for every year"></svg>
+    <div class="yb-pick" id="exRacePick" aria-label="Show another year"></div>
+  </div>
+
+  <!-- 66. Week by the hour, home and away -->
+  <div data-tab="time" class="card full" id="exWeekCard" style="display:none;">
+    <div class="card-title">Week by the Hour <em>&middot; weekday and local hour; away = over 50 km from the home of that time</em></div>
+    <div class="wk-top"><div class="pt-lead" id="exWeekLead"></div><div class="wk-sw" id="exWeekSw"><button type="button" data-k="away" class="on">Away</button><button type="button" data-k="home">Home</button></div></div>
+    <div class="wk" id="exWeek"></div>
+    <div class="pt-say" id="exWeekSay" aria-live="polite"></div>
+  </div>
+
+  <!-- 67. Cities through the years -->
+  <div data-tab="places" class="card full" id="exCityYrCard" style="display:none;">
+    <div class="card-title">Cities Through the Years <em>&middot; share of each year's check-ins, the six biggest cities and the rest</em></div>
+    <div class="pt-lead" id="exCityYrLead"></div>
+    <div class="cy" id="exCityYr"></div>
+    <div class="pt-key" id="exCityYrKey"></div>
+  </div>
+
 </div><!-- /.grid -->
 
 <script>
@@ -936,44 +1020,51 @@ Chart.register({id:'sitePalette',beforeInit(chart){
   const sc=chart.config.options&&chart.config.options.scales;
   if(sc)Object.values(sc).forEach(a=>{if(a&&a.grid&&a.grid.color)a.grid.color=recolor(a.grid.color);});
 }});
-// A chart whose card sits in a tab that is not open is built when that tab opens:
-// all 23 charts used to render on load. None of them is kept in a variable, so
-// handing back a placeholder is safe.
-const _Chart=Chart, DEFERRED=[];
-const tabNow=()=>{const h=(location.hash||'').slice(1);return ['overview','time','places','movement','people','words','data'].includes(h)?h:'overview';};
-window.Chart=new Proxy(_Chart,{construct(T,args){
-  const el=typeof args[0]==='string'?document.getElementById(args[0]):args[0];
-  const card=el&&el.closest&&el.closest('.card[data-tab]');
-  const active=(document.getElementById('statGrid')||{}).dataset?.active||tabNow();
-  if(card&&!card.dataset.tab.split(' ').includes(active)){DEFERRED.push([card,args]);return {deferred:true};}
-  return new T(...args);
-}});
-function buildDeferred(tab){
-  for(let i=DEFERRED.length-1;i>=0;i--){const [card,args]=DEFERRED[i];if(card.dataset.tab.split(' ').includes(tab)){DEFERRED.splice(i,1);try{new _Chart(...args);}catch(e){}}}
+// Every chart waits until its card is close to the screen and is then drawn in place, in a
+// box whose height is already there. None of the charts is kept in a variable, so handing
+// back a placeholder is safe. DRAW holds the pages' own drawings (bars, SVG) the same way.
+const _Chart=Chart, DEFERRED=[], DRAW={};
+function stTip(e,t){
+  let b=document.getElementById('stTip');if(!b){b=document.createElement('div');b.id='stTip';document.body.append(b);}
+  b.style.opacity=t?1:0;if(!t)return;b.textContent=t;
+  b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,e.clientX+14))+'px';b.style.top=Math.max(8,e.clientY-46)+'px';
 }
+['pointermove','pointerdown'].forEach(n=>addEventListener(n,e=>{const c=e.target.closest;if(!c)return;const t=e.target.closest('[data-tip]');if(t)stTip(e,t.dataset.tip);else if(!e.target.closest('#exRace'))stTip();}));
+window.Chart=new Proxy(_Chart,{construct(T,args){
+  const el=args[0], card=el&&el.closest&&el.closest('.card');
+  if(!card)return new T(...args);
+  const box=document.createElement('div');box.className='cv';el.replaceWith(box);box.append(el);el.removeAttribute('height');
+  (args[1].options=args[1].options||{}).maintainAspectRatio=false;
+  DEFERRED.push([card,args]);return {deferred:true};
+}});
+const NOMOVE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(NOMOVE)Chart.defaults.animation=false;
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const card=e.target;seen.unobserve(card);card.classList.add('go');
+  for(let i=DEFERRED.length-1;i>=0;i--)if(DEFERRED[i][0]===card)new _Chart(...DEFERRED.splice(i,1)[0][1]);
+  const f=DRAW[card.id];
+  if(f){let w=0;new ResizeObserver(()=>{const c=card.clientWidth;if(c&&c!==w){w=c;f();}}).observe(card);}
+}),{rootMargin:'120px 0px'});
 Chart.defaults.font.family="'DM Mono',monospace";
 Chart.defaults.font.size=11;
 
-const PAL=['#ff7a6b','#ffb36b','#ff9a6b','#f6d38b','#b8e65c','#2fd6b5','#4cb8ff','#5ee0f0','#ff6fae','#9b7bff','#6d8bff','#ff5c7a','#f6c25b','#34d399'];
 const CC=['#ff9a6b','#2fd6b5','#ff6fae','#4cb8ff','#b8e65c','#9b7bff','#f6c25b','#5ee0f0'];
 
+// ── Bars of years: the record teal, the latest gold, the rest quiet. rows = [[year, n], …] ──
+const num=v=>Number(v||0).toLocaleString('en-US'), yy=y=>'’'+String(y).slice(2);
+const box=e=>{const w=e.clientWidth||600;e.setAttribute('viewBox','0 0 '+w+' '+e.getAttribute('height'));return w;};
+function yearBars(id,rows,unit,delta){
+  const el=document.getElementById(id);if(!el||!rows||!rows.length)return;
+  const mx=Math.max(...rows.map(r=>r[1])),L=rows.length-1;
+  el.innerHTML='<div class="yb'+(delta?' wide':'')+'">'+rows.map(([y,v],i)=>{
+    const p=i?rows[i-1][1]:0,d=i&&p?v-p:null,pc=d==null?'':(d>0?'+':'')+Math.round(100*d/p)+'%';
+    return '<div class="'+(v===mx?'r':i===L?'l':'')+((L-i)%2?' odd':'')+'" data-tip="'+y+': '+num(v)+' '+unit+(d==null?'':', '+(d>0?'+':'')+num(d)+' ('+pc+') to the year before')+'"><b>'+(!delta&&v>=1000?Math.round(v/1000)+'k':num(v))+'</b><i style="height:'+Math.max(1,v/mx*(delta?74:82))+'%;--i:'+i+'"></i><span>'+yy(y)+'</span>'+(delta?'<small>'+(pc&&Math.abs(d/p)<10?pc:'&nbsp;')+'</small>':'')+'</div>';
+  }).join('')+'</div>';
+}
+
 // ── 1. Check-ins by Year ────────────────────────────────────────────────────
-new Chart(document.getElementById('yearChart'),{
-  type:'bar',
-  data:{
-    labels:S.by_year.map(x=>x[0]),
-    datasets:[{
-      data:S.by_year.map(x=>x[1]),
-      backgroundColor:S.by_year.map((_,i)=>PAL[i%PAL.length]),
-      borderRadius:5,borderWidth:0
-    }]
-  },
-  options:{
-    responsive:true,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.parsed.y.toLocaleString()+' check-ins'}}},
-    scales:{x:{grid:{display:false}},y:{grid:{color:'#1a1e2e'}}}
-  }
-});
+yearBars('yearChart',S.by_year,'check-ins',true);
 
 // ── YoY delta table ─────────────────────────────────────────────────────────
 (function(){
@@ -1018,7 +1109,7 @@ new Chart(document.getElementById('monthChart'),{
   options:{
     responsive:true,
     plugins:{legend:{display:false}},
-    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12,maxRotation:0}},y:{grid:{color:'#1a1e2e'}}}
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,maxRotation:0}},y:{grid:{color:'#1a1e2e'}}}
   }
 });
 
@@ -1063,44 +1154,10 @@ new Chart(document.getElementById('dowChart'),{
 });
 
 // ── 5. Distance per Year ────────────────────────────────────────────────────
-if(S.dist_by_year&&S.dist_by_year.length){
-  new Chart(document.getElementById('distChart'),{
-    type:'bar',
-    data:{
-      labels:S.dist_by_year.map(x=>x[0]),
-      datasets:[{
-        data:S.dist_by_year.map(x=>x[1]),
-        backgroundColor:S.dist_by_year.map((_,i)=>PAL[i%PAL.length]),
-        borderRadius:5,borderWidth:0
-      }]
-    },
-    options:{
-      responsive:true,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+(ctx.parsed.y).toLocaleString()+' km'}}},
-      scales:{x:{grid:{display:false}},y:{grid:{color:'#1a1e2e'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'k':v}}}
-    }
-  });
-}
+yearBars('distChart',S.dist_by_year,'km');
 
 // ── 6. Countries per Year ───────────────────────────────────────────────────
-if(S.countries_per_year&&S.countries_per_year.length){
-  new Chart(document.getElementById('ctrPerYearChart'),{
-    type:'bar',
-    data:{
-      labels:S.countries_per_year.map(x=>x[0]),
-      datasets:[{
-        data:S.countries_per_year.map(x=>x[1]),
-        backgroundColor:'rgba(78,205,196,0.7)',
-        borderRadius:5,borderWidth:0
-      }]
-    },
-    options:{
-      responsive:true,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.parsed.y+' countries'}}},
-      scales:{x:{grid:{display:false}},y:{grid:{color:'#1a1e2e'},ticks:{stepSize:1}}}
-    }
-  });
-}
+yearBars('ctrPerYearChart',S.countries_per_year,'countries');
 
 // ── 7. Activity Streaks ─────────────────────────────────────────────────────
 if(S.longest_streak!=null){
@@ -1248,7 +1305,7 @@ if(S.revisit_intervals&&S.revisit_intervals.length){
       labels:S.revisit_intervals.map(x=>x[0]),
       datasets:[{
         data:S.revisit_intervals.map(x=>x[1]),
-        backgroundColor:S.revisit_intervals.map((_,i)=>PAL[i%PAL.length]),
+        backgroundColor:'rgba(78,205,196,0.65)',
         borderRadius:5,borderWidth:0
       }]
     },
@@ -1618,18 +1675,19 @@ new Chart(document.getElementById('catChart'),{
 (function(){
   var de=S.daily_extremes||[];if(!de.length)return;
   document.getElementById('dayExtCard').style.display='';
-  new Chart(document.getElementById('dayExtChart'),{
-    type:'line',
-    data:{labels:de.map(function(x){return x[0];}),datasets:[
-      {label:'Median first check-in',data:de.map(function(x){return x[1];}),borderColor:'#e8b86d',backgroundColor:'rgba(232,184,109,.07)',borderWidth:2,tension:0.3,pointRadius:3},
-      {label:'Median last check-in', data:de.map(function(x){return x[2];}),borderColor:'#c44dff',backgroundColor:'rgba(196,77,255,.07)',borderWidth:2,tension:0.3,pointRadius:3},
-    ]},
-    options:{
-      responsive:true,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{label:function(c){var h=c.parsed.y;return ' '+c.dataset.label+': '+Math.floor(h)+':'+String(Math.round((h-Math.floor(h))*60)).padStart(2,'0');}}}},
-      scales:{x:{grid:{display:false}},y:{min:0,max:24,grid:{color:'#1a1e2e'},ticks:{callback:function(v){return v+':00';}},title:{display:true,text:'local hour',color:'#7a85a8'}}}
-    }
-  });
+  DRAW.dayExtCard=function(){
+    const e=document.getElementById('dayExtChart'),w=box(e),h=240,L=48,R=52,F=x=>L+(de.length>1?x/(de.length-1):.5)*(w-L-R);
+    // median "last" can be past midnight only as 24+, never seen; the axis starts at the earliest hour, to the full 6
+    const lo=Math.min(6,Math.floor(Math.min(...de.map(r=>r[1]))/6)*6),Y=v=>10+(24-v)/(24-lo)*(h-40);
+    const hm=v=>{const m=Math.round(v*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+    let s='';for(let v=lo;v<=24;v+=6)s+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--border)"/><text x="'+(L-7)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+':00</text>';
+    const p=k=>de.map((r,i)=>(i?'L':'M')+F(i)+' '+Y(r[k])).join('');
+    s+='<path d="'+p(2)+de.map((r,i)=>'L'+F(i)+' '+Y(r[1])).reverse().join('')+'Z" fill="var(--gold)" opacity=".14"/><path d="'+p(2)+'" fill="none" stroke="var(--teal)" stroke-width="2.4"/><path d="'+p(1)+'" fill="none" stroke="var(--gold)" stroke-width="2.4"/>';
+    const z=de[de.length-1];s+='<text x="'+(w-R+7)+'" y="'+(Y(z[2])+4)+'" style="fill:var(--teal)">'+hm(z[2])+'</text><text x="'+(w-R+7)+'" y="'+(Y(z[1])+4)+'" style="fill:var(--gold)">'+hm(z[1])+'</text>';
+    const st=Math.max(1,Math.ceil(de.length*46/(w-L-R)));
+    de.forEach((r,i)=>{if((de.length-1-i)%st===0)s+='<text x="'+F(i)+'" y="'+(h-6)+'" text-anchor="middle">'+yy(r[0])+'</text>';s+='<rect x="'+(F(i)-10)+'" y="0" width="20" height="'+h+'" fill="transparent" data-tip="'+r[0]+': first '+hm(r[1])+', last '+hm(r[2])+'"/>';});
+    e.innerHTML=s;
+  };
 })();
 
 // ── 25. Cohort Retention Heatmap ────────────────────────────────────────────
@@ -1663,21 +1721,15 @@ new Chart(document.getElementById('catChart'),{
   var ta=S.cat_trajectory_abs||[];var yrs=S.cat_trajectory_years||[];
   if(!ta.length||!yrs.length)return;
   document.getElementById('trajectoryCard').style.display='';
-  var pal=['#e8b86d','#4ecdc4','#c44dff','#e63946','#f4831f','#96ceb4','#45b7d1','#ff6b9d'];
-  var datasets=ta.map(function(t,i){return {
-    label:t.group,data:t.series,
-    borderColor:pal[i%pal.length],backgroundColor:'transparent',
-    borderWidth:2,tension:0.3,pointRadius:2
-  };});
-  new Chart(document.getElementById('trajectoryChart'),{
-    type:'line',
-    data:{labels:yrs,datasets:datasets},
-    options:{
-      responsive:true,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10}}},
-      scales:{x:{grid:{display:false}},y:{grid:{color:'#1a1e2e'},title:{display:true,text:'check-ins',color:'#7a85a8'}}}
-    }
-  });
+  // one small chart a group on one scale: seven lines in one plot only crossed each other
+  var mx=Math.max.apply(null,ta.map(function(g){return Math.max.apply(null,g.series);})),el=document.getElementById('trajectoryChart'),L=yrs.length-1;
+  el.innerHTML=ta.map(function(g){var p=Math.max.apply(null,g.series);
+    return '<div><b>'+esc(g.group)+'</b><small>'+num(g.series[L])+' in '+yrs[L]+', most '+num(p)+' in '+yrs[g.series.indexOf(p)]+'</small><svg class="sv dr" height="96" role="img" aria-label="'+esc(g.group)+' by year"></svg></div>';}).join('');
+  DRAW.trajectoryCard=function(){el.querySelectorAll('svg').forEach(function(v,k){
+    var w=box(v),q=ta[k].series,X=function(i){return L?i/L*w:w/2;},Y=function(n){return 4+(1-n/mx)*72;},p=q.map(function(n,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(n).toFixed(1);}).join('');
+    v.innerHTML='<path d="'+p+'L'+w+' 76L0 76Z" fill="var(--teal)" opacity=".15"/><path d="'+p+'" fill="none" stroke="var(--teal)" stroke-width="2"/><line x2="'+w+'" y1="76" y2="76" stroke="var(--border)"/><text x="0" y="93">'+yy(yrs[0])+'</text><text x="'+w+'" y="93" text-anchor="end">'+yy(yrs[L])+'</text>'
+      +q.map(function(n,i){return '<rect x="'+(X(i)-w/L/2)+'" width="'+(w/L)+'" height="82" fill="transparent" data-tip="'+esc(ta[k].group)+', '+yrs[i]+': '+num(n)+' check-ins"/>';}).join('');
+  });};
 })();
 
 // ── 27. City Funnel ─────────────────────────────────────────────────────────
@@ -1962,11 +2014,14 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     put('exRegKpi',tile('Regions',n(R.total),'in '+R.countries.length+' countries')
       +tile('Every region',full.length?full.length+(full.length>1?' countries':' country'):'—',full.length?esc(full.join(', ')):'no country fully covered yet')
       +(share?tile('Closest to complete',share.n+' / '+share.of,cn(share.country)+' · '+Math.round(100*share.n/share.of)+'%'):''));
-    put('exRegList',R.countries.map(function(c){
+    var RL=R.countries.map(function(c){
       var of=c.of?'<span class="of"> / '+c.of+'</span>':'';
       var bar=c.of?'<div class="bar"><i style="width:'+Math.min(100,Math.round(100*c.n/c.of))+'%"></i></div>':'';
       return '<div class="ex-ctry'+(c.of&&c.n>=c.of?' full':'')+'"><b>'+cn(c.country)+'</b><span class="n">'+c.n+'</span>'+of+bar+'<div class="ex-chips">'+c.regions.map(function(g){return '<span class="ex-chip" title="'+esc(g[2]||'')+' · '+n(g[1])+' check-ins">'+esc(g[0])+'</span>';}).join('')+'</div></div>';
-    }).join(''));
+    }),rl=document.getElementById('exRegList');
+    if(RL.length>10){rl.style.maxHeight='none';rl.innerHTML=RL.slice(0,10).join('')+'<button type="button" class="ex-more">SHOW ALL '+RL.length+' ▾</button>';
+      rl.querySelector('.ex-more').onclick=function(){rl.innerHTML=RL.join('');};
+    }else rl.innerHTML=RL.join('');
     if(R.years&&R.years.length){
       var mxN=Math.max.apply(null,R.years.map(function(y){return y.new;}).concat([1]));
       put('exRegYears',R.years.slice().reverse().map(function(y){
@@ -2391,6 +2446,62 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     put('exTasteUnder',tl(A.list));put('exTasteOver',tl(B.list));
   }
 })();
+
+// ── 65–67. Race of the years, week by the hour, cities through the years (metrics.patterns) ──
+(function(){
+  const P=S.patterns||{},$=id=>document.getElementById(id),show=id=>$(id).style.display='';
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ML=[31,29,31,30,31,30,31,31,30,31,30,31];
+  const R=P.race;
+  if(R){
+    show('exRaceCard');$('exRaceSub').textContent='· '+R.sub;$('exRaceLead').textContent=R.lead;
+    const C={},Y=Object.keys(S.heatmap).filter(y=>Object.keys(S.heatmap[y]).length).sort(),off=ML.map((_,m)=>ML.slice(0,m).reduce((a,b)=>a+b,0));
+    Y.forEach(y=>{const v=Array(366).fill(0);for(const [d,n] of Object.entries(S.heatmap[y]))v[off[+d.slice(5,7)-1]+ +d.slice(8,10)-1]+=n;for(let i=1;i<366;i++)v[i]+=v[i-1];C[y]=v;});
+    const cur=String(R.cur),rec=String(R.rec);let pick=null;
+    const top=Math.max(...Y.map(y=>C[y][365])),step=[250,500,1000,2500,5000,10000].find(q=>top/q<=4.5)||25000,mx=Math.ceil(top/step)*step;
+    const day=i=>{let m=0;while(i>=ML[m])i-=ML[m++];return i+1+' '+M[m];};
+    const draw=DRAW.exRaceCard=function(){
+      const e=$('exRace'),w=box(e),h=330,sm=w<600,L=sm?36:46,G=sm?44:104,B=24,T=10,x=i=>L+i/365*(w-L-G),y=v=>T+(1-v/mx)*(h-T-B);
+      const line=(k,end)=>C[k].slice(0,end).map((v,i)=>i%2&&i<end-1?'':(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+      let s='';for(let v=0;v<=mx;v+=step)s+='<line x1="'+L+'" x2="'+(w-G)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--border)"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>=1000?v/1000+'k':v)+'</text>';
+      M.forEach((m,i)=>{if(!sm||i%3===0)s+='<text x="'+x(off[i])+'" y="'+(h-4)+'">'+m+'</text>';});
+      Y.forEach(k=>{if(k!==cur&&k!==rec&&k!==pick)s+='<path d="'+line(k,366)+'" fill="none" stroke="var(--dim)" stroke-width="1.2" opacity="'+(pick?.5:.9)+'"/>';});
+      const main=[[rec,366,'var(--teal)'],[cur,R.td+1,'var(--gold)']];if(pick)main.push([pick,366,'var(--text)']);
+      main.forEach(([k,E,c])=>{s+='<path d="'+line(k,E)+'" fill="none" stroke="'+c+'" stroke-width="2.6"/>';});
+      const lab=main.map(([k,E,c])=>[y(C[k][E-1])+4,k,C[k][E-1],c]).sort((a,b)=>a[0]-b[0]);
+      lab.forEach((l,i)=>{if(i&&l[0]-lab[i-1][0]<16)l[0]=lab[i-1][0]+16;s+='<text x="'+(w-G+8)+'" y="'+l[0]+'" style="fill:'+l[3]+'">'+l[1]+(sm?'':' · '+num(l[2]))+'</text>';});
+      e.innerHTML=s+'<line class="cur" y1="'+T+'" y2="'+(h-B)+'" stroke="var(--text2)" stroke-dasharray="3 3" opacity="0"/>';
+      const c=e.querySelector('.cur');
+      e.onpointermove=e.onpointerdown=ev=>{const i=Math.max(0,Math.min(365,Math.round((ev.clientX-e.getBoundingClientRect().left-L)/(w-L-G)*365)));
+        c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('opacity',1);
+        stTip(ev,day(i)+(i<=R.td?' · '+cur+': '+num(C[cur][i]):'')+' · '+rec+': '+num(C[rec][i])+(pick?' · '+pick+': '+num(C[pick][i]):''));};
+      e.onpointerleave=()=>{c.setAttribute('opacity',0);stTip();};
+    };
+    const chips=()=>{$('exRacePick').innerHTML=Y.filter(y=>y!==cur&&y!==rec).map(y=>'<button type="button" aria-pressed="'+(y===pick)+'" class="'+(y===pick?'on':'')+'" data-y="'+y+'">'+y+'</button>').join('');};
+    chips();$('exRacePick').onclick=e=>{const b=e.target.closest('button');if(b){pick=pick===b.dataset.y?null:b.dataset.y;chips();draw();}};
+  }
+  const W=P.week_hours;
+  if(W){
+    show('exWeekCard');$('exWeekLead').textContent=W.lead;
+    const e=$('exWeek'),D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    e.innerHTML=D.map(d=>'<span>'+d+'</span>'+'<i></i>'.repeat(24)).join('')+'<span></span>'+Array.from({length:24},(_,h)=>'<span class="t">'+(h%6?'':h+':00')+'</span>').join('');
+    const cells=[...e.querySelectorAll('i')];
+    const fill=k=>{const f=W[k].flat(),mx=Math.max(...f),p=f.indexOf(mx),sum=f.reduce((a,b)=>a+b,0),we=f.slice(120).reduce((a,b)=>a+b,0);
+      e.classList.toggle('aw',k==='away');
+      cells.forEach((c,i)=>{c.style.setProperty('--a',(100*Math.pow(f[i]/mx,1.1)).toFixed(1)+'%');c.classList.toggle('pk',i===p);c.dataset.tip=D[i/24|0]+' '+i%24+':00 · '+num(f[i])+' check-ins '+(k==='away'?'away':'at home');});
+      $('exWeekSay').textContent='Busiest '+(k==='away'?'away':'at home')+': '+D[p/24|0]+' '+p%24+':00, '+num(mx)+' check-ins. The weekend holds '+Math.round(100*we/sum)+'% of '+num(sum)+'. Reconstructed check-ins are left out, their hours are not real.';
+      $('exWeekSw').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k);});};
+    fill('away');$('exWeekSw').onclick=ev=>{const b=ev.target.closest('button');if(b)fill(b.dataset.k);};
+  }
+  const Q=P.city_years;
+  if(Q){
+    show('exCityYrCard');$('exCityYrLead').textContent=Q.lead;
+    const col=['#e8b86d','#4ec9b0','#7ea6ff','#b79bff','#ff9a8b','#8fd6f5'],N=Q.years.length-1,pc=(a,b)=>Math.round(100*a/b);
+    $('exCityYr').innerHTML=Q.years.map(([y,t,...v],i)=>{const rest=t-v.reduce((a,b)=>a+b,0);
+      const seg=(n,name,c,txt)=>n?'<i style="flex:'+n+' 0 0;background:'+c+';--i:'+i+'" data-tip="'+y+': '+esc(name)+' '+pc(n,t)+'%, '+num(n)+' check-ins">'+(txt&&n/t>.09?pc(n,t):'')+'</i>':'';
+      return '<div class="'+((N-i)%2?'odd':'')+'"><div class="s">'+seg(rest,'other cities','var(--dim)')+v.map((n,j)=>seg(n,Q.top[j],col[j],1)).reverse().join('')+'</div><span>'+yy(y)+'</span></div>';}).join('');
+    $('exCityYrKey').innerHTML=Q.top.map((c,j)=>'<span><i style="background:'+col[j]+'"></i>'+esc(c)+'</span>').join('')+'<span><i style="background:var(--dim)"></i>Other cities</span>';
+  }
+})();
 </script>
 
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "096ba3d9093f4c629948d81ef8438a34"}'></script><!-- End Cloudflare Web Analytics -->
@@ -2424,40 +2535,90 @@ document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key
   document.getElementById('insGrid').innerHTML=tiles.map(([a,b,c,vid])=>'<div class="ins"><span>'+a+'</span><b'+(String(b).length>12?' class="long"':'')+' title="'+esc2(b)+'">'+(vid?'<a href="/venue.html#'+esc2(vid)+'" style="color:inherit">'+esc2(b)+'</a>':esc2(b))+'</b><small>'+esc2(c)+'</small></div>').join('');
   document.getElementById('phEyebrow').textContent='Statistics · '+(S.date_min||'').slice(0,4)+' – '+(S.date_max||'').slice(0,4);
   document.getElementById('phTitle').innerHTML=n(S.total)+' check-ins, <em>the patterns</em>';
-  const grid=document.getElementById('statGrid'), tabs=[...document.querySelectorAll('#stTabs button')];
-  tabs.forEach(b=>{const k=b.dataset.t;const c=[...grid.querySelectorAll('.card')].filter(x=>(x.dataset.tab||'').split(' ').includes(k)).length;if(k!=='overview')b.insertAdjacentHTML('beforeend','<b>'+c+'</b>');});
+  // The order of the page: tab → sections → cards. A card may sit in two tabs, it moves to the
+  // open one. A card that is missing here still shows, at the end of its tab.
+  const SEC={
+    overview:[['At a glance','The charts everyone looks at first.','yearCard hourCard dowCard calCard catCard milestonesCard exNextCard exSetsCard']],
+    time:[
+      ['The years','How much, year against year.','exRaceCard yearCard monthCard streakCard calCard'],
+      ['The day and the week','When a day starts, and which hours belong to home.','exWeekCard dayExtCard hourCard dowCard hourCatCard dowCatCard ctryHourCard exLagCard'],
+      ['Weather and light','The sky over the check-ins.','exSunCard exWxCard exLuckCard exMoodCard exSeasonCard'],
+      ['Records and dates','Runs, firsts and the calendar.','milestonesCard exStreakCard exZoneCard exHolCard exDatesCard exSetsCard exNextCard']],
+    places:[
+      ['Cities and regions','Where it happened.','exCityYrCard exRegCard cityFunnelCard exCapCard exBordCard exWhsCard exTwinCard'],
+      ['Kinds of places','What you check in at, and how that changed.','trajectoryCard mixCard catCard diversityCard exSeasonCard exFoodCard exChainCard exTasteCard'],
+      ['Loyalty','Places you return to.','discCard loyalCard haunCard freqCard revisitCard cohortCard exLeftCard exBondCard exPathsCard'],
+      ['Then and now','What time did to them.','dormantCard exGoneCard exThenCard exSoundCard']],
+    movement:[
+      ['How far','Kilometres and countries, year by year.','distCard ctryCard distHomeCard coverageCard exTilesCard'],
+      ['How you travel','On foot, by road, rail and air.','transportCard carbonCard exPathsCard exBordCard'],
+      ['On the map','The edges and the middle.','exEdgesCard exGravCard exPlayCard'],
+      ['Weather on the way','The days you checked in.','exWxCard exLuckCard exMoodCard']],
+    people:[['Companions','Who, since when, how often.','compLifeCard']],
+    words:[['Shouts','What you wrote.','shoutKpiCard shoutEmojiCard shoutLangCard shoutSentimentCard shoutCountCard shoutWordsCard shoutWordsByCountryCard']],
+    data:[['Behind the numbers','Where the data comes from.','srcAppCard cityInferredCard']]};
+  const el=id=>document.getElementById(id), grid=el('statGrid'), tabs=[...document.querySelectorAll('#stTabs button')], bar=el('stBar'), tabBar=el('stTabs'), strip=el('stToc');
+  const all=[...grid.querySelectorAll(':scope > .card')], KEYS=Object.keys(SEC);
+  const inTab=(c,k)=>(c.dataset.tab||'').split(' ').includes(k)&&c.style.display!=='none';
+  const secs={};
+  KEYS.forEach(k=>{
+    const named=new Set(SEC[k].flatMap(x=>x[2].split(' ')));
+    secs[k]=SEC[k].map(([t,p,ids],i)=>{
+      const cards=ids.split(' ').map(el).concat(i===SEC[k].length-1?all.filter(c=>!named.has(c.id)):[]).filter(c=>c&&inTab(c,k));
+      const s=document.createElement('section');s.className='st-sec';s.id='sec-'+k+'-'+i;s.hidden=true;
+      s.innerHTML='<header><h2>'+t+'</h2><p>'+p+'</p>'+(cards.length>1?'<span>'+cards.length+' cards</span>':'')+'</header><div class="st-cards"></div>';
+      grid.append(s);return {s,t,cards,full:new Map()};
+    }).filter(x=>x.cards.length);
+  });
+  grid.classList.add('sec');
+  // cards of the open tab go to their section; a half-width card without a neighbour takes the row
+  function place(k){
+    secs[k].forEach(({s,cards})=>{const g=s.lastElementChild;let half=null;
+      cards.forEach((c,i)=>{if(g.children[i]!==c)g.insertBefore(c,g.children[i]||null);
+        c.classList.remove('solo');
+        if(c.classList.contains('full')){if(half)half.classList.add('solo');half=null;}else half=half?null:c;});
+      if(half)half.classList.add('solo');});
+    grid.querySelectorAll('.st-sec').forEach(s=>s.hidden=true);
+    secs[k].forEach(x=>{x.s.hidden=false;});
+  }
+  all.forEach(c=>{if(c.style.display!=='none')seen.observe(c);});
+  tabs.forEach(b=>{const k=b.dataset.t,c=all.filter(x=>inTab(x,k)).length;if(k!=='overview')b.insertAdjacentHTML('beforeend','<b>'+c+'</b>');});
   // #weather / #heights / #taste: open the tab and scroll to that card (links from other pages).
-  const JUMP={weather:'exWxCard',heights:'exEdgesCard',taste:'exTasteCard'};
-  function show(k){
-    const jump=JUMP[k];if(jump)k=k==='taste'?'places':'movement';
-    if(!tabs.some(b=>b.dataset.t===k)) k='overview';
-    grid.dataset.active=k;
-    tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===k));
-    document.getElementById('insGrid').hidden=k!=='overview';
-    buildDeferred(k);
-    // a chart that was built in a card hidden by another tab keeps a stale size: re-measure
-    requestAnimationFrame(()=>{ Object.values(_Chart.instances||{}).forEach(c=>{ try{ c.resize(); }catch(e){} }); });
-    if(jump)setTimeout(()=>{const el=document.getElementById(jump);if(el)el.scrollIntoView({block:'start'});},250);
-    setTimeout(()=>toc(k),0);
+  const JUMP={weather:['movement','exWxCard'],heights:['movement','exEdgesCard'],taste:['places','exTasteCard']};
+  const pos={};let cur=null,busy=0;
+  const pill=()=>{const b=tabs.find(x=>x.dataset.t===cur),p=el('stPill');if(!b)return;p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';};
+  const spy=()=>{const L=secs[cur];if(!L||strip.hidden)return;const y=bar.getBoundingClientRect().bottom+60;let a=0;L.forEach((x,i)=>{if(x.s.getBoundingClientRect().top<y)a=i;});
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)a=L.length-1;
+    [...strip.children].forEach((b,i)=>{if(i===a&&!b.classList.contains('on'))strip.scrollTo({left:b.offsetLeft-20,behavior:NOMOVE?'auto':'smooth'});b.classList.toggle('on',i===a);});};
+  function open(k){
+    cur=k;grid.dataset.active=k;place(k);
+    el('insGrid').hidden=k!=='overview';
+    strip.hidden=secs[k].length<2;strip.innerHTML=strip.hidden?'':secs[k].map(x=>'<button type="button" data-go="'+x.s.id+'">'+x.t+'</button>').join('');strip.scrollLeft=0;
+    document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px');spy();
   }
-  // In-tab index: a tab with many cards gets a row of shortcuts to them.
-  function toc(k){
-    const nav=document.getElementById('stToc');
-    const cards=[...grid.querySelectorAll(':scope > .card')].filter(c=>(c.dataset.tab||'').split(' ').includes(k)&&c.style.display!=='none'&&c.offsetHeight>0);
-    if(k==='overview'||cards.length<9){nav.hidden=true;nav.innerHTML='';return;}
-    nav.innerHTML=cards.map((c,i)=>{if(!c.id)c.id='card-'+k+'-'+i;const t=c.querySelector('.card-title');
-      const name=t?(t.childNodes[0].textContent||t.textContent).split('·')[0].trim():'';
-      return name?'<button type="button" data-go="'+c.id+'">'+name.replace(/[<>&]/g,'')+'</button>':'';}).join('');
-    nav.hidden=false;
+  function show(h,click){
+    const j=JUMP[h],k=j?j[0]:KEYS.includes(h)?h:'overview',from=cur;
+    tabs.forEach(b=>{const on=b.dataset.t===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+    const land=()=>{if(j){const c=el(j[1]);if(c&&c.style.display!=='none')c.scrollIntoView({block:'start'});}};
+    if(k===from){land();return;}
+    const first=from===null,top=bar.offsetParent?el('phTitle').parentElement.offsetTop+el('phTitle').parentElement.offsetHeight:0,stuck=scrollY>=top;
+    if(!first)pos[from]=scrollY;
+    const swap=()=>{open(k);if(j)land();else if(!first&&stuck)scrollTo(0,Math.max(click&&pos[k]||0,top));};
+    cur=k;pill();const b=tabs.find(x=>x.dataset.t===k);tabBar.scrollTo({left:b.offsetLeft-(tabBar.clientWidth-b.offsetWidth)/2,behavior:first||NOMOVE?'auto':'smooth'});
+    if(first||NOMOVE){swap();return;}
+    clearTimeout(busy);grid.classList.remove('in');grid.classList.add('out');
+    busy=setTimeout(()=>{swap();grid.style.setProperty('--dx',(KEYS.indexOf(k)>KEYS.indexOf(from)?18:-18)+'px');grid.classList.remove('out');grid.classList.add('in');},100);
   }
-  document.getElementById('stToc').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});}});
-  const tabBar=document.getElementById('stTabs');
-  const tabEnd=()=>tabBar.classList.toggle('end',tabBar.scrollLeft+tabBar.clientWidth>=tabBar.scrollWidth-4);
-  tabBar.addEventListener('scroll',tabEnd,{passive:true});tabEnd();
-  window.addEventListener('hashchange',()=>show((location.hash||'').slice(1)));
-  window.addEventListener('load',()=>show((location.hash||'').slice(1)||grid.dataset.active));
-  tabs.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t);
-    const top=document.getElementById('stTabs').getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top:top});});
+  grid.addEventListener('animationend',e=>{if(e.target===grid)grid.classList.remove('in');});
+  strip.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)el(b.dataset.go).scrollIntoView({block:'start',behavior:NOMOVE?'auto':'smooth'});});
+  tabs.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t,true);});
+  tabBar.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const b=tabs[(tabs.findIndex(x=>x.dataset.t===cur)+d+tabs.length)%tabs.length];b.click();b.focus({preventScroll:true});});
+  addEventListener('scroll',spy,{passive:true});
+  new ResizeObserver(()=>{pill();document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px');}).observe(tabBar);
+  if(document.fonts)document.fonts.ready.then(pill);
+  addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  // the maps and fonts settle after load: land on the linked card once more
+  addEventListener('load',()=>{const h=location.hash.slice(1);if(JUMP[h])setTimeout(()=>show(h),150);});
   show((location.hash||'').slice(1));
 })();
 </script>
