@@ -675,7 +675,7 @@ function _renderTrip(t){
           <div class="tl-checkin-time">${c.time}</div>
           <div class="tl-checkin-info">
             <div class="tl-checkin-venue"><span class="tl-venue-name">${fsUrl?`<a href="${fsUrl}">${c.venue}</a>`:c.venue}</span>${c.refurbished?`<span class="tl-refurb-stack"><span class="tl-refurb" title="Reconstructed from travel history — not a live app check-in">↺ reconstructed</span>${!c.venue_id?`<span class="tl-no-fsq" title="No Foursquare venue data — location from diary only">✕ no fsq data</span>`:''}</span>`:''}${c.accidental?`<span class="tl-refurb" title="Checked in by mistake — not counted in the kilometres">✳ accidental check-in</span>`:''}</div>
-            <div class="tl-checkin-sub">${[c.category,c.city,c.country].filter(Boolean).join(' · ')}</div>
+            <div class="tl-checkin-sub">${[c.category,c.city,c.country].filter(Boolean).join(' · ')}${deletedTag(c.venue_id)}</div>
             ${photosHtml}
           </div>
         </div>`;

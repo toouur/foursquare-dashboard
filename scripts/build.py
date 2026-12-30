@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from closed_marks import apply as apply_closed_marks, load_closed, load_scores
+from closed_marks import apply as apply_closed_marks, load_closed, load_deleted, load_scores
 from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
@@ -1649,7 +1649,8 @@ if __name__ == "__main__":
     # ── CLOSED marks: closedTag() for page scripts, markers in generated lists ──
     log.info("CLOSED marks: %d closed venues, %d pages", len(_closed_venues),
              apply_closed_marks(Path(args.output_dir), _closed_venues, _scores,
-                                {(r.get("venue_id") or "").strip() for r in rows}))
+                                {(r.get("venue_id") or "").strip() for r in rows},
+                                load_deleted(_beside_input(args, "venue_closed.json"))))
 
     # ── CARTO basemap key ─────────────────────────────────────────────────────
     # Since Sep 2026 basemaps.cartocdn.com answers keyless requests with an

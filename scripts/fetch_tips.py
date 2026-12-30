@@ -241,7 +241,7 @@ def mark_closed(tips: list[dict], venue_closed: Path) -> int:
         return 0
     n = 0
     for t in tips:
-        if not t.get("closed") and closed.get(t.get("venue_id") or ""):
+        if not t.get("closed") and closed.get(t.get("venue_id") or "") not in (None, False, "deleted"):
             t["closed"] = True
             n += 1
     return n

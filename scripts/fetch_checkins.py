@@ -157,12 +157,18 @@ def note_likes(ci: dict) -> None:
 # Venues seen this run → closed? Merged into venue_closed.json next to the CSV (the
 # stats "Gone" card); kept out of checkins.csv for the same reason as the likes.
 CLOSED_SEEN: dict[str, bool] = {}
+# Venues Foursquare answers "deleted": true for (probe_venue_deleted). Stored in the same
+# file with the value "deleted": the pages mark them, and their check-ins never leave the CSV.
+DELETED_SEEN: set[str] = set()
+# Venues that came back with a category: a deleted one never has any.
+CATEGORY_SEEN: set[str] = set()
 
 
 def save_closed(path: Path) -> bool:
     """Merge CLOSED_SEEN into `path` ({venue_id: true}, closed ones only). → changed?
     "manual" instead of true = closed by the owner's word: Foursquare still calling the
-    place open does not remove it."""
+    place open does not remove it. "deleted" = the venue itself was deleted on Foursquare:
+    it stays so until the venue comes back with a category."""
     old: dict = {}
     if path.exists():
         try:
@@ -171,10 +177,13 @@ def save_closed(path: Path) -> bool:
             old = {}
     new = dict(old)
     for vid, closed in CLOSED_SEEN.items():
+        if new.get(vid) == "deleted" and vid not in CATEGORY_SEEN:
+            continue
         if closed:
             new[vid] = True
         elif new.get(vid) != "manual":
             new.pop(vid, None)
+    new.update(dict.fromkeys(DELETED_SEEN, "deleted"))
     if new == old:
         return False
     body = ",\n".join(f"{json.dumps(k)}:{json.dumps(new[k])}" for k in sorted(new))
@@ -232,6 +241,8 @@ def api_to_row(ci: dict) -> dict:
     vid = str(venue.get("id", "") or "")
     if vid:
         CLOSED_SEEN[vid] = bool(venue.get("closed"))
+        if primary.get("name"):
+            CATEGORY_SEEN.add(vid)
 
     # created_by: populated only when a friend checked you in on your behalf
     created_by = ci.get("createdBy", {})
@@ -527,6 +538,76 @@ def confirm_deleted(token: str, rows: list[dict], getter=None) -> list[dict]:
     return gone
 
 
+def probe_venue_deleted(token: str, vid: str, getter=None) -> bool | None:
+    """Was the VENUE deleted on Foursquare? None = no clear answer.
+
+    A deleted venue still answers 200, with "deleted": true and no categories."""
+    get = getter or requests.get
+    try:
+        resp = get(f"https://api.foursquare.com/v2/venues/{vid}",
+                   params={"oauth_token": token, "v": API_V}, timeout=30)
+        body = resp.json()
+    except (requests.RequestException, ValueError) as exc:
+        log.warning("  venue %s — probe failed: %s", vid, exc)
+        return None
+    finally:
+        time.sleep(SLEEP)
+    if resp.status_code == 404:
+        return True
+    if resp.status_code != 200 or not body.get("response", {}).get("venue"):
+        return None
+    return bool(body["response"]["venue"].get("deleted"))
+
+
+def keep_deleted_venues(token: str, gone: list[dict], known: set[str], getter=None) -> list[dict]:
+    """Of the check-ins gone from Swarm, only those that may leave the CSV.
+
+    RULE: a check-in at a venue Foursquare deleted stays in the history even when Swarm
+    stops returning it: the place vanished, the visit happened. An unclear answer keeps
+    the row too. Taking such a check-in out is a by-hand delete_checkin.py run."""
+    state: dict[str, bool | None] = dict.fromkeys(known, True)
+    out: list[dict] = []
+    for r in gone:
+        vid = (r.get("venue_id") or "").strip()
+        if vid and vid not in state:
+            state[vid] = probe_venue_deleted(token, vid, getter)
+        if vid and state[vid] is not False:
+            log.warning("  keep %s (%s) — its venue %s", r["checkin_id"], r.get("venue", ""),
+                        "was deleted on Foursquare" if state[vid] else "could not be checked")
+            if state[vid]:
+                DELETED_SEEN.add(vid)
+        else:
+            out.append(r)
+    return out
+
+
+VENUE_FIELDS = ("venue", "venue_id", "venue_url", "city", "state", "country", "neighborhood", "lat", "lng",
+                "address", "category")
+
+
+def restore_venue_fields(fetched_rows: list[dict], existing_rows: list[dict]) -> int:
+    """A deleted venue comes back without its category (and may lose more): what the CSV
+    already knows about the place is kept. → rows changed"""
+    old = {r["checkin_id"]: r for r in existing_rows if r.get("checkin_id")}
+    n = 0
+    for row in fetched_rows:
+        prev = old.get(row.get("checkin_id", ""))
+        if row.get("category") or not prev or (row.get("venue_id") and row["venue_id"] != prev.get("venue_id")):
+            continue
+        lost = {f: prev[f] for f in VENUE_FIELDS if not row.get(f) and prev.get(f)}
+        if lost:
+            row.update(lost)
+            n += 1
+    return n
+
+
+def load_deleted_venues(path: Path) -> set[str]:
+    try:
+        return {k for k, v in json.loads(path.read_text(encoding="utf-8")).items() if v == "deleted"}
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
 def update_anomalies(
     csv_path: Path,
     dup_rows: list[dict],
@@ -678,6 +759,17 @@ def main() -> None:
                 len(dup_keys), len(dup_rows), dup_log_path,
             )
 
+        # Places Foursquare deleted: found by their missing category, asked for by id,
+        # marked in venue_closed.json; the fields they lost are kept from the CSV.
+        known_deleted = load_deleted_venues(csv_path.parent / "venue_closed.json")
+        no_category = {r["venue_id"] for r in fetched_rows if r.get("venue_id") and not r.get("category")}
+        for vid in sorted(no_category - known_deleted)[:MAX_AUTO_DELETE]:
+            if probe_venue_deleted(token, vid):
+                DELETED_SEEN.add(vid)
+        restored = restore_venue_fields(fetched_rows, existing_rows)
+        log.info("Venues deleted on Foursquare: %d known, %d new; %d row(s) keep their old venue fields.",
+                 len(known_deleted), len(DELETED_SEEN), restored)
+
         # Merge: preserve existing rows (including any duplicates); update venue info
         # from fetched rows where keys match; append genuinely new rows.
         existing_map: dict[tuple[str, str], dict] = {}
@@ -715,6 +807,9 @@ def main() -> None:
             # Different venue_ids at same timestamp
             from_api   = [r for r in group if row_key(r) in fetched_map]
             stale_only = [r for r in group if row_key(r) not in fetched_map]
+            at_deleted = [r for r in stale_only if r["venue_id"] in known_deleted | DELETED_SEEN]
+            stale_only = [r for r in stale_only if r not in at_deleted]
+            resolved.extend(at_deleted)        # not superseded: the place itself is gone
             if from_api and stale_only:
                 # API superseded the old venue(s) — discard stale rows
                 for s in stale_only:
@@ -726,7 +821,7 @@ def main() -> None:
                 resolved.extend(from_api)
             else:
                 # All from API (genuine simultaneous check-ins) — keep all
-                resolved.extend(group)
+                resolved.extend(r for r in group if r not in at_deleted)
         if stale_removed:
             log.info("Removed %d stale/duplicate row(s) during archive merge.", stale_removed)
         all_rows = resolved
@@ -757,7 +852,7 @@ def main() -> None:
             if skip:
                 log.warning("Not probing them for deletion: %s.", skip)
             else:
-                deleted_rows = confirm_deleted(token, missing_rows)
+                deleted_rows = keep_deleted_venues(token, confirm_deleted(token, missing_rows), known_deleted)
                 log.info("%d of %d confirmed deleted in Swarm.", len(deleted_rows), len(missing_rows))
         if args.deleted_out:
             Path(args.deleted_out).write_text(

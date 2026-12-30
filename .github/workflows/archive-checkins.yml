@@ -131,7 +131,9 @@ jobs:
       # cities, venue merges — matched by checkin_id), but a check-in deleted
       # in Swarm is simply absent from it. fetch_checkins.py lists one only when
       # ALL of these hold: the walk reached the server total, at most 50 rows
-      # are absent, and Swarm answers "Invalid checkin id" for that exact id.
+      # are absent, Swarm answers "Invalid checkin id" for that exact id, and
+      # the venue itself still exists: a check-in at a place Foursquare deleted
+      # is never removed (fetch_checkins.keep_deleted_venues).
       # A partial fetch (quota, 500s) therefore deletes nothing — on 2026-04-21
       # one stopped at 55.6k of 69.8k and 14k real check-ins looked "missing".
       # Removal goes through delete_checkin.py: CSV + D1 + orphan venues +

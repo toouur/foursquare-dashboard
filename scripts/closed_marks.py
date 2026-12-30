@@ -12,6 +12,9 @@ of tips already known closed. Pages show the mark in one of two ways:
 * a Python generator puts ``marker(venue_id)`` after the name. The last build pass
   (`apply`) turns it into the badge, or into nothing when the place is open.
 
+A place Foursquare DELETED (value "deleted" in venue_closed.json, load_deleted) gets its own
+mark from the same calls; ``deletedTag(venueId)`` shows only that one, for check-in cards.
+
 In a row that shortens long names the name goes in ``<span class="nt">`` and CLOSED after it.
 
 The rating (`venue_scores.json`, import_venue_scores.py) goes the same ways:
@@ -29,11 +32,15 @@ import re
 from pathlib import Path
 
 BADGE = '<span class="closed-tag" title="This place is closed">CLOSED</span>'
+DELETED_BADGE = ('<span class="closed-tag gone" title="This place was deleted from Swarm, the check-in is kept">'
+                 'DELETED FROM SWARM</span>')
 STYLE = ("<style data-closed>.closed-tag,.score-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.5rem;"
          "font-weight:400;letter-spacing:.04em;line-height:1.4;color:#ef4444;-webkit-text-fill-color:#ef4444;"
          "border:1px solid rgba(239,68,68,.45);border-radius:3px;padding:1px 4px;margin-left:5px;"
          "vertical-align:middle;white-space:nowrap;text-transform:none;flex:none;}"
          "body.light .closed-tag:not(.pd *){color:#a82a28;-webkit-text-fill-color:#a82a28;border-color:rgba(168,42,40,.5);}"
+         ".closed-tag.closed-tag.gone{color:var(--muted,#8b90a5)!important;-webkit-text-fill-color:currentcolor!important;"
+         "border-color:currentcolor!important;}"
          # one-line rows: a long name (.nt) is shortened, the marks after it stay in sight
          ":has(>.nt){display:flex!important;align-items:center;min-width:0;}"
          ".nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
@@ -51,7 +58,7 @@ def load_closed(venue_closed: Path | None, tips: Path | None) -> set[str]:
     out: set[str] = set()
     try:
         if venue_closed and venue_closed.exists():
-            out |= {k for k, v in json.loads(venue_closed.read_text(encoding="utf-8")).items() if v}
+            out |= {k for k, v in json.loads(venue_closed.read_text(encoding="utf-8")).items() if v and v != "deleted"}
     except (OSError, ValueError, AttributeError):
         pass
     try:
@@ -62,6 +69,15 @@ def load_closed(venue_closed: Path | None, tips: Path | None) -> set[str]:
     except (OSError, ValueError, AttributeError):
         pass
     return out
+
+
+def load_deleted(venue_closed: Path | None) -> set[str]:
+    """Venue ids Foursquare deleted; their check-ins stay (fetch_checkins.keep_deleted_venues)."""
+    try:
+        raw = json.loads(venue_closed.read_text(encoding="utf-8")) if venue_closed and venue_closed.exists() else {}
+        return {k for k, v in raw.items() if v == "deleted"}
+    except (OSError, ValueError, AttributeError):
+        return set()
 
 
 def load_scores(path: Path | None) -> dict[str, float]:
@@ -103,20 +119,24 @@ def score_cell(venue_id: str | None) -> str:
 
 
 def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = None,
-          visited: set[str] | None = None) -> int:
+          visited: set[str] | None = None, deleted: set[str] | None = None) -> int:
     """Resolve the markers and give closedTag() and scoreTag() to the pages that call
     them. `visited` limits scores.json to checked-in places. → pages changed."""
     scores = scores or {}
+    deleted = deleted or set()
     (out_dir / "scores.json").write_text(json.dumps(
         {k: v for k, v in scores.items() if visited is None or k in visited}, separators=(",", ":")), encoding="utf-8")
-    body = ("window.CLOSED=new Set('" + " ".join(sorted(closed)) + "'.split(' '));\n")
+    body = ("window.CLOSED=new Set('" + " ".join(sorted(closed)) + "'.split(' '));\n"
+            "window.DELETED=new Set(" + json.dumps(sorted(deleted)) + ");\n")
     name = f"closed-{hashlib.sha1(body.encode('utf-8')).hexdigest()[:8]}.js"
     for stale in out_dir.glob("closed-*.js"):
         stale.unlink()
     (out_dir / name).write_text(body, encoding="utf-8")
     # The function is inline, so a page still renders if the id file does not load.
-    script = (f'<script src="/{name}"></script><script>window.closedTag=function(id){{'
-              f"return id&&(id===true||(window.CLOSED&&CLOSED.has(id)))?{json.dumps(BADGE)}:''}};</script>").replace("</span>", "<\\/span>")
+    script = (f'<script src="/{name}"></script><script>window.deletedTag=function(id){{'
+              f"return id&&window.DELETED&&DELETED.has(id)?{json.dumps(DELETED_BADGE)}:''}};"
+              "window.closedTag=function(id){"
+              f"return deletedTag(id)||(id&&(id===true||(window.CLOSED&&CLOSED.has(id)))?{json.dumps(BADGE)}:'')}};</script>").replace("</span>", "<\\/span>")
     score_js = ("<script>window.SCORES=%s;window.scoreTag=function(s,big){s=typeof s==='string'?SCORES[s]:s;"
                 "return s?'<span class=\"score-tag\" title=\"Foursquare rating, out of 10\">'+(big?'Foursquare ':'')+'★ '+s.toFixed(1)+"
                 "'<\\/span>':''};"
@@ -127,7 +147,7 @@ def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = Non
     def resolve(m: re.Match[str]) -> str:
         kind, vid = m.groups()
         if kind == "closed":
-            return BADGE if vid in closed else ""
+            return DELETED_BADGE if vid in deleted else BADGE if vid in closed else ""
         return (_cell if kind == "cell" else score_badge)(scores.get(vid))
 
     n = 0
@@ -135,11 +155,11 @@ def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = Non
         txt = page.read_text(encoding="utf-8")
         new = _MARKER.sub(resolve, txt)
         if "data-closed" not in new and "</head>" in new:
-            if any(f in new for f in ("closedTag(", "scoreTag(", "scoreCell(")):
+            if any(f in new for f in ("closedTag(", "deletedTag(", "scoreTag(", "scoreCell(")):
                 own = {v: scores[v] for v in set(_ID.findall(new)) if v in scores} if _BY_ID.search(new) else {}
                 new = new.replace("</head>", STYLE + script + score_js.replace("%s", json.dumps(own, separators=(",", ":")), 1)
                                   + "</head>", 1)
-            elif any(c in new for c in (BADGE, 'class="score-tag"', 'class="sc"')):
+            elif any(c in new for c in (BADGE, DELETED_BADGE, 'class="score-tag"', 'class="sc"')):
                 new = new.replace("</head>", STYLE + "</head>", 1)
         if new != txt:
             page.write_text(new, encoding="utf-8")

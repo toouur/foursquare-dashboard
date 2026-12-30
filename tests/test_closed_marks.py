@@ -101,3 +101,16 @@ def test_a_place_closed_by_hand_stays_closed(tmp_path, monkeypatch):
     assert fetch_checkins.save_closed(f)
     assert json.loads(f.read_text(encoding="utf-8")) == {"hand": "manual", "both": True, "new": True}
     assert closed_marks.load_closed(f, None) == {"hand", "both", "new"}
+
+
+def test_a_deleted_place_has_its_own_mark(tmp_path):
+    f = tmp_path / "venue_closed.json"
+    f.write_text(json.dumps({"c": True, "d": "deleted"}), encoding="utf-8")
+    assert closed_marks.load_closed(f, None) == {"c"} and closed_marks.load_deleted(f) == {"d"}
+    page = tmp_path / "p.html"
+    page.write_text("<head></head>" + closed_marks.marker("d") + "<script>deletedTag(x)</script>", encoding="utf-8")
+    closed_marks.apply(tmp_path, {"c"}, deleted={"d"})
+    txt = page.read_text(encoding="utf-8")
+    assert closed_marks.DELETED_BADGE in txt and "window.deletedTag=" in txt
+    js = next(tmp_path.glob("closed-*.js")).read_text(encoding="utf-8")
+    assert 'DELETED=new Set(["d"])' in js

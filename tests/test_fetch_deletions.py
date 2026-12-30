@@ -20,7 +20,7 @@ import fetch_checkins as fc
 
 def _row(cid, ts, vid="v" * 24, venue="Cafe"):
     r = {f: "" for f in fc.FIELDS}
-    r.update(checkin_id=cid, date=str(ts), venue_id=vid, venue=venue, city_inferred="0")
+    r.update(checkin_id=cid, date=str(ts), venue_id=vid, venue=venue, category="Café", city_inferred="0")
     return r
 
 
@@ -31,6 +31,15 @@ class _Resp:
 
     def json(self):
         return {"meta": {"code": self.status_code, "errorDetail": self._detail}}
+
+
+class _Venue(_Resp):
+    def __init__(self, deleted):
+        super().__init__(200)
+        self._deleted = deleted
+
+    def json(self):
+        return {"meta": {"code": 200}, "response": {"venue": {"id": "x", **({"deleted": True} if self._deleted else {})}}}
 
 
 class TestCandidates:
@@ -104,7 +113,7 @@ def test_full_mode_end_to_end(tmp_path, monkeypatch, complete):
 
     def get(url, **_):
         probed.append(url)
-        return _Resp(400, "Invalid checkin id")
+        return _Venue(False) if "/venues/" in url else _Resp(400, "Invalid checkin id")
 
     monkeypatch.setattr(fc.requests, "get", get)
     monkeypatch.setattr(sys, "argv", ["fetch_checkins.py", "--token", "t", "--csv", str(csv_path),
@@ -149,3 +158,54 @@ def test_row_key_is_the_checkin_id():
     assert fc.row_key(_row("a", 1)) != fc.row_key(_row("b", 1))
     assert fc.row_key(_row("a", 1)) == fc.row_key(_row("a", 1, vid="n" * 24))
     assert fc.row_key(_row("", 1)) == ("v" * 24, "1")
+
+
+class TestDeletedVenues:
+    """A check-in at a place Foursquare deleted never leaves the CSV."""
+
+    @pytest.fixture(autouse=True)
+    def _clean(self, monkeypatch):
+        monkeypatch.setattr(fc, "SLEEP", 0)
+        for name in ("CLOSED_SEEN", "LIKES_SEEN"):
+            monkeypatch.setattr(fc, name, {})
+        for name in ("DELETED_SEEN", "CATEGORY_SEEN"):
+            monkeypatch.setattr(fc, name, set())
+
+    def test_only_a_clearly_living_venue_lets_the_row_go(self):
+        answers = {"dead": _Venue(True), "live": _Venue(False), "err": _Resp(500)}
+        rows = [_row(v, i, vid=v) for i, v in enumerate(["known", "dead", "live", "err"])] + [_row("none", 9, vid="")]
+        out = fc.keep_deleted_venues("t", rows, {"known"}, getter=lambda url, **_: answers[url.rsplit("/", 1)[-1]])
+        assert [r["checkin_id"] for r in out] == ["live", "none"]
+        assert fc.DELETED_SEEN == {"known", "dead"}
+
+    def test_full_refetch_keeps_the_row_and_its_category(self, tmp_path, monkeypatch):
+        csv_path, out = tmp_path / "checkins.csv", tmp_path / "deleted.txt"
+        lost, bare = _row("lost", 100, vid="d1", venue="Border"), _row("bare", 200, vid="d2", venue="Arch")
+        other = _row("other", 300, vid="v3")
+        _write_csv(csv_path, [lost, bare, other])
+        # Swarm drops the first check-in, returns the second with an empty venue, and puts
+        # another check-in on the very second of the first
+        came_back = {**bare, "category": "", "venue": "", "venue_id": ""}
+        monkeypatch.setattr(fc, "IS_CI", True)
+        monkeypatch.setattr(fc, "fetch_full_timestamp",
+                            lambda token: ([came_back, dict(other), _row("new", 100, vid="v4")], True))
+        monkeypatch.setattr(fc.requests, "get", lambda url, **_: (
+            _Venue("/venues/d" in url) if "/venues/" in url else _Resp(400, "Invalid checkin id")))
+        (tmp_path / "venue_closed.json").write_text('{"d1":"deleted"}', encoding="utf-8")
+        monkeypatch.setattr(sys, "argv", ["fetch_checkins.py", "--token", "t", "--csv", str(csv_path),
+                                          "--full", "--deleted-out", str(out)])
+        fc.main()
+        rows = {r["checkin_id"]: r for r in csv.DictReader(open(csv_path, encoding="utf-8"))}
+        assert set(rows) == {"lost", "bare", "other", "new"}
+        assert out.read_text(encoding="utf-8") == ""
+        assert (rows["bare"]["venue"], rows["bare"]["venue_id"], rows["bare"]["category"]) == ("Arch", "d2", "Café")
+        assert json.loads((tmp_path / "venue_closed.json").read_text(encoding="utf-8")) == {"d1": "deleted"}
+
+    def test_mark_stays_until_the_venue_has_a_category_again(self, tmp_path, monkeypatch):
+        f = tmp_path / "venue_closed.json"
+        f.write_text(json.dumps({"gone": "deleted", "back": "deleted"}), encoding="utf-8")
+        monkeypatch.setattr(fc, "CLOSED_SEEN", {"gone": False, "back": False})
+        monkeypatch.setattr(fc, "CATEGORY_SEEN", {"back"})
+        monkeypatch.setattr(fc, "DELETED_SEEN", {"fresh"})
+        assert fc.save_closed(f)
+        assert json.loads(f.read_text(encoding="utf-8")) == {"gone": "deleted", "fresh": "deleted"}

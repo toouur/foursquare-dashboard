@@ -916,7 +916,7 @@ function mkCard(i){
 
     <div class="fc-cat">${esc(cat)}</div>
 
-    <div class="fc-loc">${flag}<span>${CITY_PAGES[city]?`<a class="fc-city" href="city-${CITY_PAGES[city]}.html" onclick="event.stopPropagation()">${esc(city)}</a>${country?', '+esc(country):''}`:esc(locStr)}</span></div>
+    <div class="fc-loc">${flag}<span>${CITY_PAGES[city]?`<a class="fc-city" href="city-${CITY_PAGES[city]}.html" onclick="event.stopPropagation()">${esc(city)}</a>${country?', '+esc(country):''}`:esc(locStr)}</span>${deletedTag(vid)}</div>
 
     ${(companions&&companions.length)?`<div class="fc-with">with ${esc(companions.join(', '))}</div>`:''}
 
