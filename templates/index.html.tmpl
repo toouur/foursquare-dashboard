@@ -659,6 +659,20 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   .recent-header{flex-wrap:wrap;row-gap:2px;}
   .recent-title{letter-spacing:.14em;}
 }
+/* The page in tabs (htabs): a hidden part keeps its data, only one is drawn */
+html[data-hm] .hpart{display:none;}
+html[data-hm=latest] #hmp-latest,html[data-hm=year] #hmp-year,html[data-hm=travel] #hmp-travel,html[data-hm=places] #hmp-places,html[data-hm=people] #hmp-people{display:block;}
+.htabs{position:sticky;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 84px 12px 56px;margin-bottom:22px;background:var(--bg);border-bottom:1px solid var(--border);}
+.htabs::-webkit-scrollbar{display:none;}
+.htabs button{flex:none;padding:10px 20px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 .92rem 'DM Sans',sans-serif;cursor:pointer;transition:color .15s,background .15s;}
+.htabs button:hover{color:var(--text);background:var(--card2);}
+.htabs button[aria-selected=true]{background:linear-gradient(135deg,#f6d38b,#ff9a6b 55%,#ff6fae);color:#14161f;}
+.htabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.hpart .card{scroll-margin-top:78px;}
+.hpart>.grid:first-child{padding-top:0;}
+.hside{display:grid;gap:20px;align-content:start;}.hside .tlc-pair{grid-template-columns:1fr;gap:20px;}
+.hpart>.grid+.recent-section{margin-top:-44px;}
+@media(max-width:900px){.htabs{padding:9px 14px;margin-bottom:14px;}.htabs button{padding:9px 15px;font-size:.84rem;min-height:40px;}.hpart .card{scroll-margin-top:68px;}.hpart>.grid+.recent-section{margin-top:-20px;}}
 </style>
 </head>
 <body>
@@ -709,19 +723,19 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 <!-- ── Mobile Bottom Nav ── -->
 <nav class="mob-nav" id="mobNav">
   <div class="mob-nav-inner">
-    <button class="mob-nav-item active" id="mn-timeline" onclick="document.getElementById('s-timeline').scrollIntoView({behavior:'smooth',block:'start'})">
+    <button class="mob-nav-item" id="mn-timeline" onclick="homeGo('s-timeline')">
       <span class="mob-nav-icon">📅</span><span class="mob-nav-label">Timeline</span>
     </button>
-    <button class="mob-nav-item" id="mn-countries" onclick="document.getElementById('s-countries').scrollIntoView({behavior:'smooth',block:'start'})">
+    <button class="mob-nav-item" id="mn-countries" onclick="homeGo('s-countries')">
       <span class="mob-nav-icon">🌍</span><span class="mob-nav-label">Countries</span>
     </button>
-    <button class="mob-nav-item" id="mn-cities" onclick="document.getElementById('s-cities').scrollIntoView({behavior:'smooth',block:'start'})">
+    <button class="mob-nav-item" id="mn-cities" onclick="homeGo('s-cities')">
       <span class="mob-nav-icon">🏙</span><span class="mob-nav-label">Cities</span>
     </button>
-    <button class="mob-nav-item" id="mn-venues" onclick="document.getElementById('s-venues').scrollIntoView({behavior:'smooth',block:'start'})">
+    <button class="mob-nav-item" id="mn-venues" onclick="homeGo('s-venues')">
       <span class="mob-nav-icon">📍</span><span class="mob-nav-label">Venues</span>
     </button>
-    <button class="mob-nav-item" id="mn-map" onclick="document.getElementById('s-map').scrollIntoView({behavior:'smooth',block:'start'})">
+    <button class="mob-nav-item" id="mn-map" onclick="homeGo('s-map')">
       <span class="mob-nav-icon">🗺</span><span class="mob-nav-label">Map</span>
     </button>
     <button class="mob-nav-item" id="mn-more" data-pm-open aria-haspopup="dialog">
@@ -730,6 +744,55 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   </div>
 </nav>
 
+<!-- The page in five tabs: one part shows at a time, the address keeps which (#travel) -->
+<div class="htabs" id="hmBar" role="tablist" aria-label="Parts of the page">
+  <button type="button" role="tab" id="hm-latest" data-tab="latest" aria-controls="hmp-latest">Latest</button>
+  <button type="button" role="tab" id="hm-year" data-tab="year" aria-controls="hmp-year">This year</button>
+  <button type="button" role="tab" id="hm-travel" data-tab="travel" aria-controls="hmp-travel">Travel</button>
+  <button type="button" role="tab" id="hm-places" data-tab="places" aria-controls="hmp-places">Places</button>
+  <button type="button" role="tab" id="hm-people" data-tab="people" aria-controls="hmp-people">People &amp; stats</button>
+</div>
+<script>
+// Runs before the parts are drawn, so the right one shows at once. Without a script the whole page shows.
+(function(){
+  var root=document.documentElement, bar=document.getElementById('hmBar'), tabs=[].slice.call(bar.children);
+  var SECTION={'s-recap':'year','s-pulse':'year','s-next':'year','s-timeline':'travel','s-map':'travel','s-hunter':'travel','s-peaks':'travel','s-countries':'places','s-cities':'places','s-venues':'places'};
+  function mark(k){
+    root.setAttribute('data-hm',k);
+    tabs.forEach(function(b){var on=b.dataset.tab===k; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
+      if(on&&bar.scrollWidth>bar.clientWidth) bar.scrollLeft=b.offsetLeft-(bar.clientWidth-b.offsetWidth)/2;});
+  }
+  function show(k){
+    if(root.getAttribute('data-hm')===k) return;
+    mark(k);
+    // what was drawn while hidden measures itself again (map, list heights, timeline labels)
+    window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll'));
+  }
+  // a tab: show its part from the start and keep it in the address
+  window.homeTab=function(k){
+    var y=bar.getBoundingClientRect().top<=0; show(k);
+    history.replaceState(history.state,'',k==='latest'?location.pathname+location.search:'#'+k);
+    if(y) window.scrollTo(0,document.getElementById('hmp-'+k).getBoundingClientRect().top+window.scrollY-bar.offsetHeight);
+  };
+  // a block by its id (side rail, bottom bar, links from other pages): its tab first, then the block
+  window.homeGo=function(id){
+    var el=document.getElementById(id); if(!el) return;
+    if(SECTION[id]) show(SECTION[id]);
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  function fromHash(){var h=location.hash.slice(1); return SECTION[h]||(tabs.some(function(b){return b.dataset.tab===h;})?h:null);}
+  bar.addEventListener('click',function(e){var b=e.target.closest('[data-tab]'); if(b) homeTab(b.dataset.tab);});
+  bar.addEventListener('keydown',function(e){
+    var i=tabs.indexOf(document.activeElement), n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+    if(i<0||n===undefined) return;
+    e.preventDefault(); var b=tabs[(n+tabs.length)%tabs.length]; homeTab(b.dataset.tab); b.focus();
+  });
+  window.addEventListener('hashchange',function(){var k=fromHash(); if(k){show(k); if(SECTION[location.hash.slice(1)]) homeGo(location.hash.slice(1));}});
+  mark(fromHash()||'latest');
+})();
+</script>
+
+<div class="hpart" id="hmp-latest" data-pane="latest" role="tabpanel" aria-labelledby="hm-latest">
 <div class="recent-section">
   <div class="recent-header">
     <a class="recent-title" href="feed.html" style="text-decoration:none;">Check-ins Feed ↗</a>
@@ -738,7 +801,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
     <div class="recent-loading">Loading…</div>
   </div>
 </div>
-
 <div class="recent-section" id="onThisDaySection" style="display:none">
   <div class="recent-header">
     <span class="recent-title">On This Day</span>
@@ -748,7 +810,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   <div class="recent-scroll" id="onThisDayScroll"></div>
   <div class="otd-ann" id="otdAnn" hidden></div>
 </div>
-
 <div class="recent-section" id="tipsFeedSection" style="display:none">
   <div class="recent-header">
     <a class="recent-title" href="tips.html" style="text-decoration:none;">Tips ↗</a>
@@ -756,7 +817,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   </div>
   <div class="recent-scroll" id="tipsScroll"></div>
 </div>
-
 <div class="recent-section" id="shoutsFeedSection" style="display:none">
   <div class="recent-header">
     <a class="recent-title" href="shouts.html" style="text-decoration:none;">Shouts ↗</a>
@@ -764,7 +824,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   </div>
   <div class="recent-scroll" id="shoutsScroll"></div>
 </div>
-
 <div class="recent-section" id="ratingsFeedSection" style="display:none">
   <div class="recent-header">
     <a class="recent-title" href="ratings.html" style="text-decoration:none;">Liked Places ↗</a>
@@ -772,7 +831,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   </div>
   <div class="recent-scroll" id="ratingsScroll"></div>
 </div>
-
 <div class="recent-section" id="photosFeedSection" style="display:none">
   <div class="recent-header">
     <a class="recent-title" href="photos.html" style="text-decoration:none;">Photos ↗</a>
@@ -780,23 +838,9 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
   </div>
   <div class="recent-scroll" id="photosScroll"></div>
 </div>
-
-<div class="recent-section" id="flightsFeedSection" style="display:none">
-  <div class="recent-header">
-    <a class="recent-title" href="flights.html" style="text-decoration:none;">Recent Flights ✈</a>
-    <span class="recent-sub" id="flightsSub"></span>
-  </div>
-  <div class="recent-scroll" id="flightsScroll"></div>
 </div>
 
-<div class="recent-section" id="yearsFeedSection" style="display:none">
-  <div class="recent-header">
-    <a class="recent-title" href="years.html" style="text-decoration:none;">Year in Review ↗</a>
-    <span class="recent-sub" id="yearsSub"></span>
-  </div>
-  <div class="recent-scroll" id="yearsScroll"></div>
-</div>
-
+<div class="hpart" id="hmp-year" data-pane="year" role="tabpanel" aria-labelledby="hm-year">
 <div class="grid">
   <div class="card full" id="s-recap" hidden>
     <div class="card-title" id="recapTitle"></div>
@@ -814,22 +858,30 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
     <div class="card-title">Next Round Number <em>&middot; at the pace of the last 365 days</em></div>
     <div class="nr-grid" id="nrGrid"></div>
   </div>
-  <div class="card full" id="s-hunter" style="display:none;">
-    <div class="card-title">Temperature Hunter <em>&middot; the hottest day and the coldest night you checked in on &middot; <a href="stats.html#weather" style="color:inherit">all weather ↗</a></em></div>
-    <div class="th-grid" id="thGrid"></div>
+</div>
+<div class="recent-section" id="yearsFeedSection" style="display:none">
+  <div class="recent-header">
+    <a class="recent-title" href="years.html" style="text-decoration:none;">Year in Review ↗</a>
+    <span class="recent-sub" id="yearsSub"></span>
   </div>
+  <div class="recent-scroll" id="yearsScroll"></div>
+</div>
+</div>
 
-  <div class="card full" id="s-peaks" style="display:none;">
-    <div class="card-title">Peak Hunter <em>&middot; the highest place you checked in on, per continent &middot; <a href="stats.html#heights" style="color:inherit">all heights ↗</a></em></div>
-    <div class="th-grid" id="pkGrid"></div>
+<div class="hpart" id="hmp-travel" data-pane="travel" role="tabpanel" aria-labelledby="hm-travel">
+<div class="recent-section" id="flightsFeedSection" style="display:none">
+  <div class="recent-header">
+    <a class="recent-title" href="flights.html" style="text-decoration:none;">Recent Flights ✈</a>
+    <span class="recent-sub" id="flightsSub"></span>
   </div>
-
+  <div class="recent-scroll" id="flightsScroll"></div>
+</div>
+<div class="grid">
   <div class="card full" id="s-timeline">
     <div class="card-title">Travel Timeline <em>&middot; trips away from home &middot; click a bar for details</em></div>
     <span class="section-insight" id="insight-timeline"></span>
     <div id="timelineCont"></div>
   </div>
-
   <a class="trips-link-card" href="trips.html" style="align-self:start">
     <div class="tlc-left">
       <div class="tlc-num">{{TRIPS}}</div>
@@ -837,7 +889,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
     </div>
     <div class="tlc-arrow">✈</div>
   </a>
-
   <a class="trips-link-card" href="lists.html" style="align-self:start">
     <div class="tlc-left">
       <div class="tlc-num">{{LISTS_COUNT}}</div>
@@ -845,7 +896,46 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
     </div>
     <div class="tlc-arrow">📋</div>
   </a>
+  <div class="card full" id="s-map">
+    <div class="card-title">Map <em>&middot;</em>
+      <div class="tabs">
+        <div class="tab active" id="tabHeat" onclick="switchMap('heat')" id="tabHeat">Heatmap</div>
+        <div class="tab" id="tabDots" onclick="switchMap('dots')">Dots</div>
+        <div class="tab" id="tabCityMap" onclick="switchMap('citymap')">City Map</div>
+        <div class="tab" id="tabCountries" onclick="switchMap('countries')">Countries &middot; flags</div>
+      </div>
+    </div>
+    <span class="section-insight" id="insight-map"></span>
+    <div class="map-filters" id="mapFilters" style="display:none">
+      <div class="map-filter-row">
+        <span class="map-filter-lbl">Year</span>
+        <div id="mapYearPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div class="map-filter-row">
+        <span class="map-filter-lbl">Category</span>
+        <div id="mapCatPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="map-wrap">
+      <div id="map" style="display:block"></div>
+      <div id="cityMap" style="display:none;height:600px;border-radius:8px;"></div>
+      <div id="countriesMap" style="display:none;height:600px;border-radius:8px;"></div>
+      <div class="map-status" id="mapStatus" role="status" aria-label="Loading the heatmap"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="card full" id="s-hunter" style="display:none;">
+    <div class="card-title">Temperature Hunter <em>&middot; the hottest day and the coldest night you checked in on &middot; <a href="stats.html#weather" style="color:inherit">all weather ↗</a></em></div>
+    <div class="th-grid" id="thGrid"></div>
+  </div>
+  <div class="card full" id="s-peaks" style="display:none;">
+    <div class="card-title">Peak Hunter <em>&middot; the highest place you checked in on, per continent &middot; <a href="stats.html#heights" style="color:inherit">all heights ↗</a></em></div>
+    <div class="th-grid" id="pkGrid"></div>
+  </div>
+</div>
+</div>
 
+<div class="hpart" id="hmp-places" data-pane="places" role="tabpanel" aria-labelledby="hm-places">
+<div class="grid">
   <div class="card full" id="s-countries">
     <div class="card-title">
       All {{COUNTRIES}} Countries <em>&middot;</em>
@@ -860,7 +950,6 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
     <div class="pane" id="pane-places"><div class="country-table" id="countriesPlaces"></div></div>
     <div class="pane" id="pane-days"><div class="days-total" id="countriesDaysTotal"></div><div class="country-table" id="countriesDays"></div></div>
   </div>
-
   <div class="card full cities-card" id="s-cities">
     <div class="card-title">Cities <a href="world_cities.html" style="font-size:.65rem;color:var(--gold);text-decoration:none;font-family:'DM Mono',monospace;opacity:.8;float:right;margin-top:2px;">↗ world cities</a>
       <div class="tabs" style="margin-top:6px;">
@@ -924,24 +1013,27 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
       <div id="worldCitiesList" style="max-height:620px;overflow-y:auto;padding-right:4px;"></div>
     </div>
   </div>
-
-  <div class="card" id="s-venues">
+  <div class="card full" id="s-venues">
     <div class="card-title">Top 500 Venues <em>&middot;&nbsp;unique by venue&nbsp;&middot;&nbsp; scroll &amp; search</em> <a href="venues.html" style="font-size:.65rem;color:var(--gold);text-decoration:none;font-family:'DM Mono',monospace;opacity:.8;">↗ full list</a></div>
     <span class="section-insight" id="insight-venues"></span>
     <input class="search-box" type="text" placeholder="Search venues..." oninput="filterList('venuesList',this.value)">
     <div class="bar-list" id="venuesList"></div>
   </div>
-
-  <div class="card">
-    <div class="card-title">Top Companions <em>&middot; check-ins with others</em> <a href="companions.html" style="font-size:.65rem;color:var(--gold);text-decoration:none;font-family:'DM Mono',monospace;opacity:.8;">↗ full list</a></div>
-    <div id="companionsList"></div>
-  </div>
-
   <div class="card full">
     <div class="card-title">Category Explorer <em>&middot; top 50 unique venues per category (by check-ins)</em></div>
     <div class="cat-pills" id="catPills"></div>
     <div class="bar-list" id="explorerList"></div>
   </div>
+</div>
+</div>
+
+<div class="hpart" id="hmp-people" data-pane="people" role="tabpanel" aria-labelledby="hm-people">
+<div class="grid">
+  <div class="card">
+    <div class="card-title">Top Companions <em>&middot; check-ins with others</em> <a href="companions.html" style="font-size:.65rem;color:var(--gold);text-decoration:none;font-family:'DM Mono',monospace;opacity:.8;">↗ full list</a></div>
+    <div id="companionsList"></div>
+  </div>
+  <div class="hside">
   <a class="trips-link-card" href="stats.html" style="align-self:start">
     <div class="tlc-left">
       <div class="tlc-label">Additional Statistics &nbsp;&middot;&nbsp; charts &amp; analytics →</div>
@@ -962,34 +1054,8 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
       <div class="tlc-arrow">🍷</div>
     </a>
   </div>
-
-  <div class="card full" id="s-map">
-    <div class="card-title">Map <em>&middot;</em>
-      <div class="tabs">
-        <div class="tab active" id="tabHeat" onclick="switchMap('heat')" id="tabHeat">Heatmap</div>
-        <div class="tab" id="tabDots" onclick="switchMap('dots')">Dots</div>
-        <div class="tab" id="tabCityMap" onclick="switchMap('citymap')">City Map</div>
-        <div class="tab" id="tabCountries" onclick="switchMap('countries')">Countries &middot; flags</div>
-      </div>
-    </div>
-    <span class="section-insight" id="insight-map"></span>
-    <div class="map-filters" id="mapFilters" style="display:none">
-      <div class="map-filter-row">
-        <span class="map-filter-lbl">Year</span>
-        <div id="mapYearPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      </div>
-      <div class="map-filter-row">
-        <span class="map-filter-lbl">Category</span>
-        <div id="mapCatPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-      </div>
-    </div>
-    <div class="map-wrap">
-      <div id="map" style="display:block"></div>
-      <div id="cityMap" style="display:none;height:600px;border-radius:8px;"></div>
-      <div id="countriesMap" style="display:none;height:600px;border-radius:8px;"></div>
-      <div class="map-status" id="mapStatus" role="status" aria-label="Loading the heatmap"><i></i><i></i><i></i></div>
-    </div>
   </div>
+</div>
 </div>
 
 <script>
@@ -1178,9 +1244,10 @@ if(!S.total_km)document.getElementById('kpiKm').style.display='none';
       bar.addEventListener('mousemove',moveTip);
       bar.addEventListener('mouseleave',()=>{bar.style.boxShadow='';hideTip();});
 
-      // After paint: decide whether to show text or just a dot
-      requestAnimationFrame(()=>{
+      // Once on screen: decide whether to show text or just a dot (a hidden tab has no width yet)
+      const label=()=>{
         const pw=bar.offsetWidth;
+        if(!pw||bar.firstChild) return;
         if(pw>=52){
           const txt=document.createElement('span'); txt.className='tl-bar-text';
           txt.textContent=t.name; bar.appendChild(txt);
@@ -1188,7 +1255,8 @@ if(!S.total_km)document.getElementById('kpiKm').style.display='none';
           const dot=document.createElement('span'); dot.className='tl-bar-dot';
           dot.style.background='rgba(10,12,20,0.5)'; bar.appendChild(dot);
         }
-      });
+      };
+      requestAnimationFrame(label); window.addEventListener('resize',label);
 
       track.appendChild(bar);
     });
@@ -1805,6 +1873,12 @@ function initMap(){
   });
 }
 
+// A map in a hidden tab has no size: the heat layer waits until it is shown (it cannot draw 0 px).
+if(window.L&&L.HeatLayer) L.HeatLayer.include({_redraw:(draw=>function(){
+  if(this._map&&!this._map.getSize().x){this._frame=null;return this;}
+  return draw.call(this);
+})(L.HeatLayer.prototype._redraw)});
+
 // Lazy trigger: build the map only once its card nears the viewport.
 (function(){
   const el=document.getElementById('s-map');
@@ -2306,7 +2380,7 @@ function buildCityMap(){
       e.preventDefault(); closeSearch();
       const box=document.querySelector('#s-cities .search-box');
       if(box){box.value=name; filterList('citiesList',name);}
-      document.getElementById('s-cities')?.scrollIntoView({behavior:'smooth',block:'start'});
+      homeGo('s-cities');
     } else {
       closeSearch();
     }
@@ -2357,10 +2431,10 @@ function buildCityMap(){
     {id:'s-map',nav:'mn-map'},
   ];
   function updateMobNav(){
-    let activeId=NAV[0].id;
+    let activeId=null;
     NAV.forEach(({id})=>{
       const el=document.getElementById(id);
-      if(el&&el.getBoundingClientRect().top<=window.innerHeight*0.55) activeId=id;
+      if(el&&el.offsetParent&&el.getBoundingClientRect().top<=window.innerHeight*0.55) activeId=id;
     });
     NAV.forEach(({id,nav})=>{
       const btn=document.getElementById(nav);
@@ -2373,8 +2447,8 @@ function buildCityMap(){
 // ── Hash routing on load ─────────────────────────────────────────────────────
 (function(){
   if(location.hash){
-    const el=document.querySelector(location.hash);
-    if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),400);
+    const id=location.hash.slice(1);
+    if(id.startsWith('s-')) setTimeout(()=>homeGo(id),400);
   }
 })();
 
@@ -2619,12 +2693,12 @@ function buildCityMap(){
 </div>
 <!-- Floating side nav -->
 <nav class="side-nav" id="sideNav" aria-label="Section shortcuts">
-  <a class="sn-item active" id="sn-home" href="#top" onclick="document.getElementById('top').scrollIntoView({behavior:'smooth',block:'start'});return false;"><span class="sn-icon">🏠</span><span class="sn-lbl">HOME</span></a>
-  <button class="sn-item" id="sn-timeline" onclick="document.getElementById('s-timeline').scrollIntoView({behavior:'smooth',block:'start'})"><span class="sn-icon">📅</span><span class="sn-lbl">TIMELINE</span></button>
-  <button class="sn-item" id="sn-countries" onclick="document.getElementById('s-countries').scrollIntoView({behavior:'smooth',block:'start'})"><span class="sn-icon">🌍</span><span class="sn-lbl">COUNTRIES</span></button>
-  <button class="sn-item" id="sn-cities" onclick="document.getElementById('s-cities').scrollIntoView({behavior:'smooth',block:'start'})"><span class="sn-icon">🏙</span><span class="sn-lbl">CITIES</span></button>
-  <button class="sn-item" id="sn-venues" onclick="document.getElementById('s-venues').scrollIntoView({behavior:'smooth',block:'start'})"><span class="sn-icon">📍</span><span class="sn-lbl">VENUES</span></button>
-  <button class="sn-item" id="sn-map" onclick="document.getElementById('s-map').scrollIntoView({behavior:'smooth',block:'start'})"><span class="sn-icon">🗺</span><span class="sn-lbl">MAP</span></button>
+  <a class="sn-item active" id="sn-home" href="#top" onclick="homeTab('latest');document.getElementById('top').scrollIntoView({behavior:'smooth',block:'start'});return false;"><span class="sn-icon">🏠</span><span class="sn-lbl">HOME</span></a>
+  <button class="sn-item" id="sn-timeline" onclick="homeGo('s-timeline')"><span class="sn-icon">📅</span><span class="sn-lbl">TIMELINE</span></button>
+  <button class="sn-item" id="sn-countries" onclick="homeGo('s-countries')"><span class="sn-icon">🌍</span><span class="sn-lbl">COUNTRIES</span></button>
+  <button class="sn-item" id="sn-cities" onclick="homeGo('s-cities')"><span class="sn-icon">🏙</span><span class="sn-lbl">CITIES</span></button>
+  <button class="sn-item" id="sn-venues" onclick="homeGo('s-venues')"><span class="sn-icon">📍</span><span class="sn-lbl">VENUES</span></button>
+  <button class="sn-item" id="sn-map" onclick="homeGo('s-map')"><span class="sn-icon">🗺</span><span class="sn-lbl">MAP</span></button>
   <div class="sn-grp">Journal</div>
   <a class="sn-item" href="feed.html"><span class="sn-icon">📰</span><span class="sn-lbl">FEED</span></a>
   <a class="sn-item" href="tips.html"><span class="sn-icon">💬</span><span class="sn-lbl">TIPS</span></a>
@@ -2660,7 +2734,7 @@ function buildCityMap(){
     var best=-1;
     for(var i=0;i<sections.length;i++){
       var el=document.getElementById(sections[i].id);
-      if(el&&el.getBoundingClientRect().top+scrollY<=scrollY+window.innerHeight*0.5) best=i;
+      if(el&&el.offsetParent&&el.getBoundingClientRect().top+scrollY<=scrollY+window.innerHeight*0.5) best=i;
     }
     var homeBtn=document.getElementById('sn-home');
     if(homeBtn) homeBtn.classList.toggle('active',best===-1);
