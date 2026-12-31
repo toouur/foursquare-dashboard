@@ -94,6 +94,19 @@ def test_import_merges_a_partial_file():
         import_venue_scores.merge({}, {"at": 0, "ratings": {a: 11}})
 
 
+def test_places_without_a_rating_are_remembered(tmp_path, monkeypatch):
+    a, b, c, d = "a" * 24, "b" * 24, "c" * 24, "d" * 24
+    out, src = tmp_path / "venue_scores.json", tmp_path / "got.json"
+    out.write_text(json.dumps({d: [7.0, 10]}), encoding="utf-8")
+    for day, ratings in ((100, {a: 0, b: 0, c: 8.0}), (90, {a: 0}), (200, {b: 6.5})):
+        src.write_text(json.dumps({"at": day * 86_400_000, "ratings": ratings}), encoding="utf-8")
+        monkeypatch.setattr("sys.argv", ["x", "--file", str(src), "--out", str(out)])
+        import_venue_scores.main()
+    # b got a rating later, an older file does not turn the day of a back
+    assert json.loads((tmp_path / "venue_scores_none.json").read_text(encoding="utf-8")) == {a: 100}
+    assert json.loads(out.read_text(encoding="utf-8")) == {b: [6.5, 200], c: [8.0, 100], d: [7.0, 10]}
+
+
 def test_a_place_closed_by_hand_stays_closed(tmp_path, monkeypatch):
     f = tmp_path / "venue_closed.json"
     f.write_text(json.dumps({"hand": "manual", "back": True, "both": "manual"}), encoding="utf-8")

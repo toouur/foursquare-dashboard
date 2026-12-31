@@ -13,6 +13,10 @@ This merges that file into venue_scores.json beside checkins.csv, {venue_id: [ra
 with day = days since 1970 of the answer. A partial file is fine: a place it does not
 mention keeps its old rating, a place that answered 0 loses it.
 
+Places that were asked and have no rating are kept too, in venue_scores_none.json beside
+it, {venue_id: day}: the next queue leaves them out instead of asking again, and the day
+says which ones are worth another look later.
+
 Usage:
     python scripts/import_venue_scores.py --file foursquare-ratings.json --out $DATA/venue_scores.json
 """
@@ -43,16 +47,34 @@ def merge(old: dict[str, list], got: dict) -> dict[str, list]:
     return out
 
 
+def merge_none(none: dict[str, int], scores: dict[str, list], got: dict) -> dict[str, int]:
+    """The places asked without finding a rating, with the day of the last answer."""
+    day = int(got["at"]) // 86_400_000
+    out = {v: d for v, d in none.items() if v not in scores}
+    for vid, rating in got["ratings"].items():
+        if not rating and vid not in scores:
+            out[vid] = max(day, out.get(vid, 0))
+    return out
+
+
+def _write(path: Path, data: dict) -> None:
+    body = ",\n".join(f"{json.dumps(k)}:{json.dumps(data[k], separators=(',', ':'))}" for k in sorted(data))
+    path.write_text("{\n" + body + "\n}\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--file", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
     old = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {}
-    new = merge(old, json.loads(a.file.read_text(encoding="utf-8")))
-    body = ",\n".join(f"{json.dumps(k)}:{json.dumps(new[k], separators=(',', ':'))}" for k in sorted(new))
-    a.out.write_text("{\n" + body + "\n}\n", encoding="utf-8", newline="\n")
-    print(f"{len(new)} rated places ({len(new.keys() - old.keys())} new, {len(old.keys() - new.keys())} gone)")
+    got = json.loads(a.file.read_text(encoding="utf-8"))
+    new = merge(old, got)
+    _write(a.out, new)
+    none_path = a.out.with_name("venue_scores_none.json")
+    none = merge_none(json.loads(none_path.read_text(encoding="utf-8")) if none_path.exists() else {}, new, got)
+    _write(none_path, none)
+    print(f"{len(new)} rated places ({len(new.keys() - old.keys())} new, {len(old.keys() - new.keys())} gone), {len(none)} asked without one")
 
 
 if __name__ == "__main__":
