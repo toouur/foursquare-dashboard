@@ -141,9 +141,11 @@ def with_button(html: str) -> str:
     return html
 
 
-def apply(out_dir: Path) -> int:
-    """Write the script and give the menu to every page that has a place for it. → pages changed."""
-    body = script({p.stem for p in out_dir.glob("*.html")})
+def apply(out_dir: Path, without: set[str] | None = None) -> int:
+    """Write the script and give the menu to every page that has a place for it. → pages changed.
+
+    `without`: pages that are built but never published (lists.html where there is no lists.json)."""
+    body = script({p.stem for p in out_dir.glob("*.html")} - (without or set()))
     name = f"menu-{hashlib.sha1(body.encode('utf-8')).hexdigest()[:8]}.js"
     for stale in out_dir.glob("menu-*.js"):
         stale.unlink()

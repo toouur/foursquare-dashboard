@@ -1691,7 +1691,7 @@ if __name__ == "__main__":
                                 load_deleted(_beside_input(args, "venue_closed.json"))))
 
     # ── The menu of all pages on a phone (page_menu.py) ──────────────────────────
-    log.info("Phone menu: %d pages", apply_page_menu(Path(args.output_dir)))
+    log.info("Phone menu: %d pages", apply_page_menu(Path(args.output_dir), set() if lists_path.exists() else {"lists"}))
 
     # ── CARTO basemap key ─────────────────────────────────────────────────────
     # Since Sep 2026 basemaps.cartocdn.com answers keyless requests with an

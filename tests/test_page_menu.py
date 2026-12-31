@@ -41,3 +41,7 @@ def test_apply(tmp_path):
     js = [p.name for p in tmp_path.glob("menu-*.js")]
     assert len(js) == 1 and f'src="/{js[0]}"' in (tmp_path / "stats.html").read_text(encoding="utf-8")
     assert "menu-" not in (tmp_path / "visits.html").read_text(encoding="utf-8")
+    # built, but never published (no lists.json): not in the menu
+    (tmp_path / "lists.html").write_text("", encoding="utf-8")
+    pm.apply(tmp_path, {"lists"})
+    assert '"lists"' not in next(tmp_path.glob("menu-*.js")).read_text(encoding="utf-8")
