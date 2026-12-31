@@ -258,6 +258,8 @@ a{{color:inherit;text-decoration:none;}}
 .sn-icon{{font-size:.95rem;line-height:1;}}
 .sn-lbl{{font-family:'DM Mono',monospace;font-size:.42rem;text-transform:uppercase;letter-spacing:.05em;line-height:1;white-space:nowrap;}}
 .sn-sep{{width:32px;height:1px;background:var(--border);margin:0 auto;}}
+.side-nav .sn-grp{{font-family:'DM Mono',monospace;font-size:.4rem;line-height:1;text-transform:uppercase;letter-spacing:.08em;text-align:center;color:var(--gold);border-top:1px solid var(--border);margin-top:2px;padding:5px 0 2px;}}
+.side-nav .sn-sep:last-child{{display:none;}}
 @media(max-width:900px){{.side-nav{{display:none;}}}}
 
 .page-hero{{padding:40px 48px 28px;border-bottom:1px solid var(--border);}}
@@ -692,17 +694,19 @@ document.addEventListener('keydown',function(e){{if((e.metaKey||e.ctrlKey)&&e.ke
 </script>
 <nav class="side-nav" aria-label="Page shortcuts">
   <a href="index.html"><span class="sn-icon">🏠</span><span class="sn-lbl">Home</span></a>
-  <div class="sn-sep"></div>
-  <a href="trips.html"><span class="sn-icon">✈</span><span class="sn-lbl">Trips</span></a>
+  <div class="sn-grp">Journal</div>
   <a href="feed.html"><span class="sn-icon">📰</span><span class="sn-lbl">Feed</span></a>
   <a href="tips.html"><span class="sn-icon">💬</span><span class="sn-lbl">Tips</span></a>
-  <a href="companions.html"><span class="sn-icon">👥</span><span class="sn-lbl">With</span></a>
-  <a href="venues.html"><span class="sn-icon">🏢</span><span class="sn-lbl">Venues</span></a>
-  <a href="world_cities.html"><span class="sn-icon">🌐</span><span class="sn-lbl">Cities</span></a>
-  <a href="photos.html" class="active"><span class="sn-icon">📷</span><span class="sn-lbl">Photos</span></a>
-  <a href="stats.html"><span class="sn-icon">📊</span><span class="sn-lbl">Stats</span></a>
   <a href="ratings.html"><span class="sn-icon">⭐</span><span class="sn-lbl">Rated</span></a>
+  <a href="photos.html" class="active"><span class="sn-icon">📷</span><span class="sn-lbl">Photos</span></a>
+  <div class="sn-grp">Places</div>
+  <a href="trips.html"><span class="sn-icon">✈</span><span class="sn-lbl">Trips</span></a>
   <a href="lists.html"><span class="sn-icon">📋</span><span class="sn-lbl">Lists</span></a>
+  <a href="world_cities.html"><span class="sn-icon">🌐</span><span class="sn-lbl">Cities</span></a>
+  <a href="venues.html"><span class="sn-icon">🏢</span><span class="sn-lbl">Venues</span></a>
+  <div class="sn-grp">Insights</div>
+  <a href="stats.html"><span class="sn-icon">📊</span><span class="sn-lbl">Stats</span></a>
+  <a href="companions.html"><span class="sn-icon">👥</span><span class="sn-lbl">With</span></a>
 </nav>
 </body>
 </html>"""

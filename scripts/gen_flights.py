@@ -679,6 +679,8 @@ details[open] .ly-arrow{{transform:rotate(90deg);}}
 .side-nav a.active{{color:var(--gold);}}
 .side-nav .sn-icon{{font-size:.82rem;}}
 .side-nav .sn-lbl{{font-family:'DM Mono',monospace;font-size:.42rem;text-transform:uppercase;letter-spacing:.05em;}}
+.side-nav .sn-grp{{font-family:'DM Mono',monospace;font-size:.4rem;line-height:1;text-transform:uppercase;letter-spacing:.08em;text-align:center;color:var(--gold);border-top:1px solid var(--border);margin-top:2px;padding:5px 0 2px;}}
+.side-nav .sn-sep:last-child{{display:none;}}
 @media(max-width:900px){{.side-nav{{display:none;}}}}
 </style>
 </head>
@@ -743,16 +745,20 @@ details[open] .ly-arrow{{transform:rotate(90deg);}}
 
 <nav class="side-nav" aria-label="Page shortcuts">
   <a href="index.html"><span class="sn-icon">🏠</span><span class="sn-lbl">HOME</span></a>
+  <div class="sn-grp">Journal</div>
   <a href="feed.html"><span class="sn-icon">📰</span><span class="sn-lbl">FEED</span></a>
   <a href="tips.html"><span class="sn-icon">💬</span><span class="sn-lbl">TIPS</span></a>
   <a href="ratings.html"><span class="sn-icon">⭐</span><span class="sn-lbl">RATED</span></a>
   <a href="shouts.html"><span class="sn-icon">💭</span><span class="sn-lbl">SHOUTS</span></a>
-  <a href="flights.html" class="active"><span class="sn-icon">✈</span><span class="sn-lbl">FLIGHTS</span></a>
-  <a href="trips.html"><span class="sn-icon">🧳</span><span class="sn-lbl">TRIPS</span></a>
   <a href="photos.html"><span class="sn-icon">📷</span><span class="sn-lbl">PHOTOS</span></a>
+  <div class="sn-grp">Places</div>
+  <a href="trips.html"><span class="sn-icon">🧳</span><span class="sn-lbl">TRIPS</span></a>
+  <a href="flights.html" class="active"><span class="sn-icon">✈</span><span class="sn-lbl">FLIGHTS</span></a>
+  <div class="sn-grp">Insights</div>
   <a href="stats.html"><span class="sn-icon">📊</span><span class="sn-lbl">STATS</span></a>
   <a href="compare.html"><span class="sn-icon">⚖️</span><span class="sn-lbl">COMPARE</span></a>
   <a href="life.html"><span class="sn-icon">🧬</span><span class="sn-lbl">LIFE</span></a>
+  <div class="sn-sep"></div>
   <a href="culture.html"><span class="sn-icon">🍷</span><span class="sn-lbl">CULTURE</span></a>
 </nav>
 

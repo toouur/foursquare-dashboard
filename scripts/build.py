@@ -214,6 +214,7 @@ def build(data, trips, out_dir='.', extra_replacements=None, pix_dir_json='""'):
     html = html.replace('{{COUNTRIES}}', str(len(data['countries'])))
     html = html.replace('{{CITIES}}',    f"{len(data['cities']):,}")
     html = html.replace('{{PLACES}}',    f"{data['unique_places_count']:,}")
+    html = html.replace('{{KM}}',        f"{data['total_km']:,}")
     html = html.replace('{{UPDATED}}',   datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))
     html = html.replace('{{TRIPS}}',      str(data['trips_count']))
     _rf_ci = data.get('refurb_checkins', 0)
