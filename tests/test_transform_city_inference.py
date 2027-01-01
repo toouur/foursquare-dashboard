@@ -124,3 +124,20 @@ def test_country_check_in_alone_stays_blank_and_a_manual_fix_wins(tmp_path):
     assert _place(tmp_path, [(0, "Sentsyury", "Belarus", "Border Crossing"), (1, "", "Russia", "Country"),
                              (4, "Krasnoye", "Russia", "Rail Station"), (9, "Buda", "Russia", "Road")],
                   city_fixes={"1600000060": "Krasnoye"})[1] == "Krasnoye"
+
+
+def test_vehicle_without_a_city_belongs_to_the_city_it_left(tmp_path):
+    resolver = _review(tmp_path, [("Călărași", "Moldova", 47.25, 28.31)])
+    t0 = 1798761600 + 86400
+    def at(h, city, country="Moldova", cat="Rail Station", lat=47.20, lng=28.43):
+        return dict(_row(city, country, lat, lng, str(int(t0 + h * 3600))), category=cat)
+    rows = [at(0, "Chișinău"), at(1, "", cat="Train"), at(1.5, "", cat="Café"),     # the train, a café there
+            at(20, "", cat="Bus Line"),                                            # left long ago
+            at(21, "Chișinău"), at(22, "", "Romania", cat="Train"),                # not across a border
+            at(23, "Ungheni"), at(23.2, "Cornești", cat="Train")]                  # Foursquare's own city stays
+    old = [dict(r, date=str(int(r["date"]) - 400 * 86400)) for r in (at(0, "Chișinău"), at(1, "", cat="Train"))]
+    rows = old + rows
+    apply_transforms(rows, {}, blank_city_resolver=resolver)
+    assert [r["city"] for r in rows[2:6]] == ["Chișinău", "Chișinău", "Călărași", "Călărași"]
+    assert rows[7]["city"] != "Chișinău" and rows[9]["city"] == "Cornești"
+    assert rows[1]["city"] == "Călărași"                                           # before 2027: by hand only

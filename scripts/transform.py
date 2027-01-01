@@ -390,6 +390,36 @@ def mark_wide_venues(rows: list[dict]) -> int:
     return len(wide)
 
 
+# A train, bus or ferry Foursquare gives no city belongs to the city it left. Older check-ins were
+# settled by hand with the same rule (city_fixes.json), so only newer ones are decided here.
+BOARDED_CATEGORIES = frozenset({"Train", "Bus Line", "Moving Target", "Boat or Ferry", "Ferry", "Plane"})
+BOARDED_SINCE = 1798761600      # 2027-01-01 UTC
+BOARDED_WINDOW_S = 6 * 3600     # the check-in you left from is at most this old
+
+
+def board_vehicles(rows: list[dict], blanks: Collection[int]) -> int:
+    """Give each of `blanks` (row indexes without a Foursquare city) that is a vehicle the city
+    of the last check-in before it. Not across a border, not from another vehicle or a country."""
+    todo = {i for i in blanks if _ts(rows[i]) >= BOARDED_SINCE
+            and (rows[i].get("category") or "").strip() in BOARDED_CATEGORIES}
+    if not todo:
+        return 0
+    order = sorted(range(len(rows)), key=lambda i: _ts(rows[i]))
+    last: dict | None = None
+    n = 0
+    for i in order:
+        r = rows[i]
+        cat = (r.get("category") or "").strip()
+        if i in todo:
+            if (last and _ts(r) - _ts(last) <= BOARDED_WINDOW_S
+                    and (r.get("country") or last.get("country")) == last.get("country")):
+                r["city"], r["city_inferred"] = last["city"], "1"
+                n += 1
+        elif r.get("city") and cat not in BOARDED_CATEGORIES and cat not in PIN_CATEGORIES:
+            last = r
+    return n
+
+
 OUTLIER_GAP_S = 60 * 60        # mis-pinned venue check: neighbours within an hour,
 OUTLIER_NEIGHBOURS_KM = 3.0     # next to each other,
 OUTLIER_AWAY_KM = 5.0           # while the venue point is this far from both
@@ -640,6 +670,7 @@ def apply_transforms(
     blank_filled  = 0
     malformed_dates = 0
     pending: list[int] = []          # blank cities, inferred once every real city is known
+    no_city: list[int] = []          # blank in Foursquare and not fixed by hand
     pins: list[int] = []             # whole-country check-ins, placed last by time
     regions: set[int] = set()        # region check-ins without a city fix, placed by time too
     generic: list[int] = []          # merged from a generic name ("Downtown"), checked by distance
@@ -746,6 +777,7 @@ def apply_transforms(
                 pins.append(_idx)    # its point is the country's centre: never by coordinates
             else:
                 pending.append(_idx)  # inferred below, against every real city
+                no_city.append(_idx)
         elif city_normalised in city_merge:
             row["city"] = city_merge[city_normalised]
             if city_normalised.lower() in GENERIC_CITY_NAMES:
@@ -796,6 +828,8 @@ def apply_transforms(
         blank_filled += _fill_blank_from_neighbours(
             rows, getattr(blank_city_resolver, "by_centroid", None), city_merge,
             getattr(blank_city_resolver, "centroid_with_dist", None))
+
+    board_vehicles(rows, no_city)
 
     if pins:
         blank_filled += place_country_pins(rows, pins, mappings.get("border_sides"))

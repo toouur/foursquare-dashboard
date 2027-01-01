@@ -392,7 +392,11 @@ another country (`transform.drop_foreign_city_on_country_rows`): the city goes b
 country stays. "Another country" = no real check-in puts that city in this country, so a
 border twin (Sculeni) keeps its name on both sides.
 
-By hand, same idea (`city_fixes.json` by ts, 2026-12-29): a vehicle = the city it left; a sea,
+A vehicle without a Foursquare city = the city it left: from 2027-01-01 by itself
+(`transform.board_vehicles`: the last check-in within 6 hours, same country), before that by hand
+(`city_fixes.json` by ts, 2026-12-29). In `backfill.csv` write the city of departure into the row.
+
+By hand, same idea: a sea,
 river, national park or long road = the nearest check-in in time. An island, cape or bay with no
 city = the nearest village (`venue_fixes.json`); an area name is never a city ("Olkhon Island",
 "Krakatau", "Selat Sunda" are gone).
