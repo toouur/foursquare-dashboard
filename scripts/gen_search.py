@@ -5,6 +5,8 @@
 from collections import defaultdict
 from pathlib import Path
 
+from transform import venue_city
+
 
 def build_page(csv_path, config_dir, out_path, tmpl_path=None, **kwargs):
     rows      = kwargs.get("rows", [])
@@ -24,7 +26,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, **kwargs):
         if not vname:
             continue
         vm[vid]["name"]     = vname
-        vm[vid]["city"]     = r.get("city", "")
+        vm[vid]["city"]     = venue_city(r)
         vm[vid]["country"]  = r.get("country", "")
         vm[vid]["category"] = r.get("category", "")
         vm[vid]["cnt"]     += 1

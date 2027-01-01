@@ -355,6 +355,15 @@ VOTE_KM = 1.0                  # majority vote among own check-ins this close
 # Foursquare "country" venues ("Russia (Россия)", "Türkiye") sit at the capital or
 # the country centroid, so their coordinates say nothing about where you were.
 PIN_CATEGORIES = {"Country"}
+
+
+def venue_city(r: dict) -> str:
+    """The city to name beside a PLACE (lists of places, its page, search). A whole
+    country is one place wherever you entered it, so it has none; the check-in itself
+    keeps its point of entry for the cities, the km and the trips."""
+    return "" if (r.get("category") or "").strip() in PIN_CATEGORIES else (r.get("city") or "").strip()
+
+
 OUTLIER_GAP_S = 60 * 60        # mis-pinned venue check: neighbours within an hour,
 OUTLIER_NEIGHBOURS_KM = 3.0     # next to each other,
 OUTLIER_AWAY_KM = 5.0           # while the venue point is this far from both

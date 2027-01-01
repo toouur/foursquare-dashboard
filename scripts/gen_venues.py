@@ -31,6 +31,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
     from metrics.localtime import row_local
     from metrics.milestones import _f
     from metrics.pages import venues_now
+    from transform import venue_city
     photos_by_checkin = photos_by_checkin or {}
     vm = defaultdict(lambda: {'count':0,'name':'','city':'','country':'','category':'','vid':'','years':set(),'photo':('', 0)})
     for r in rows:
@@ -46,7 +47,7 @@ def build_page(csv_path, config_dir, out_path, tmpl_path=None, photos_by_checkin
             key = f'@{la:.3f},{lo:.3f}'
         vm[key]['count'] += 1
         vm[key]['name'] = vname
-        vm[key]['city'] = r.get('city','')
+        vm[key]['city'] = venue_city(r)
         vm[key]['country'] = r.get('country','')
         vm[key]['category'] = r.get('category','')
         vm[key]['vid'] = vid

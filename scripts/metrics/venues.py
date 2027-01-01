@@ -27,6 +27,7 @@ from collections import Counter, defaultdict
 from .companions import collect_companions
 from .milestones import _f, _Localiser
 from .trips import _parse_ts
+from transform import venue_city
 
 REFURB = "refurbished"
 MAX_COMPANIONS = 12
@@ -96,7 +97,7 @@ def compute_venues(rows: list[dict], photos_by_checkin: dict | None = None,
         out[vid] = {
             "name": last.get("venue") or "",
             "cat": last.get("category") or "",
-            "city": last.get("city") or "",
+            "city": venue_city(last),
             "country": last.get("country") or "",
             "lat": _f(last.get("lat")),
             "lng": _f(last.get("lng")),

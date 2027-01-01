@@ -19,7 +19,7 @@ import yaml
 
 from closed_marks import apply as apply_closed_marks, load_closed, load_deleted, load_scores
 from page_menu import apply as apply_page_menu
-from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals
+from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals, venue_city
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
 from metrics.localtime import local_dt as _local_dt, row_local as _row_local
@@ -922,7 +922,7 @@ if __name__ == "__main__":
         _first_ts = _venue_meta[vid]["first_ts"] if vid in _venue_meta else _ts
         _day = _row_local(r).strftime("%d %b %Y") if _ts else ""
         _venue_meta[vid] = {
-            "city":     r.get("city", ""),
+            "city":     venue_city(r),
             "country":  r.get("country", ""),
             "category": r.get("category", ""),
             "lat":      r.get("lat", ""),
@@ -1089,7 +1089,7 @@ if __name__ == "__main__":
                     _meta = _venue_meta.get(_vid, {})
                     _vloc = _v.get("location") or {}
                     _raw_country = _meta.get("country", "") or (_vloc.get("country") or "").strip()
-                    _raw_city    = _meta.get("city", "") or _vloc.get("city", "")
+                    _raw_city    = "" if _meta.get("category") == "Country" else _meta.get("city", "") or _vloc.get("city", "")
                     _nc  = _CTRY_NORM.get(_raw_country, _raw_country)
                     _nci = _city_merge.get(_raw_city, _raw_city)
                     _last_ts  = _meta.get("last_ts", 0)

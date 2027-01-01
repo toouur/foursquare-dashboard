@@ -24,6 +24,7 @@ from typing import Any
 
 from .explore import _is_rf, _skip_cats
 from .localtime import row_local
+from transform import venue_city
 
 Pt = tuple[dict, datetime]
 
@@ -128,7 +129,7 @@ def paths(pts: list[Pt], skip: set[str], top: int = 10) -> list[dict]:
         seen[va], seen[vb] = a, b
 
     def end(v: str) -> list[str]:
-        return [seen[v].get("venue") or "", v, seen[v].get("city") or ""]
+        return [seen[v].get("venue") or "", v, venue_city(seen[v])]
 
     return [{"a": end(a), "b": end(b), "n": k} for (a, b), k in n.most_common(top) if k > 2]
 
@@ -159,7 +160,7 @@ def seasons(pts: list[Pt], kinds: tuple[str, ...] = SEASON_KINDS) -> list[dict]:
 def taste(rows: list[dict], ratings: dict, scores: dict, top: int = 6) -> dict:
     """Foursquare's rating of liked and neutral places, in half-point bins from 4.0."""
     visits = Counter(r.get("venue_id") or "" for r in rows)
-    city = {r.get("venue_id") or "": r.get("city") or "" for r in rows}
+    city = {r.get("venue_id") or "": venue_city(r) for r in rows}
     out: dict = {}
     for key, src in (("liked", "venueLikes"), ("neutral", "venueOkays")):
         every = ratings.get(src) or []
@@ -205,7 +206,7 @@ def reign(pts: list[Pt], skip: set[str]) -> dict:
                       seen[two[1][0]].get("venue") or "" if len(two) > 1 else "",
                       two[1][1] if len(two) > 1 else 0] if two else [p[0], p[1] + 1, "", 0, "", 0])
     return {"unit": "month" if monthly else "quarter", "cells": cells,
-            "venues": {c[2]: [seen[c[2]].get("venue") or "", seen[c[2]].get("city") or ""]
+            "venues": {c[2]: [seen[c[2]].get("venue") or "", venue_city(seen[c[2]])]
                        for c in cells if c[2]}}
 
 

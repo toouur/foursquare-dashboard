@@ -18,7 +18,7 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
-from transform import apply_transforms, build_blank_city_resolver, load_mappings
+from transform import PIN_CATEGORIES, apply_transforms, build_blank_city_resolver, load_mappings
 
 DEFAULT_CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 
@@ -60,5 +60,6 @@ def normalize_place(venue_id, city, country, visited: dict | None = None,
     vid = (venue_id or "").strip()
     pin = _mappings(str(Path(config_dir))).get("venue_fixes", {}).get(vid) or {}
     seen = (visited or {}).get(vid) or {}
-    return (pin.get("city") or seen.get("city") or normalize_city(city, config_dir),
+    whole_country = (seen.get("category") or "") in PIN_CATEGORIES     # transform.venue_city
+    return ("" if whole_country else pin.get("city") or seen.get("city") or normalize_city(city, config_dir),
             pin.get("country") or seen.get("country") or normalize_country(country, config_dir))

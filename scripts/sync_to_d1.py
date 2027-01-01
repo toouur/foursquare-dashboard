@@ -240,7 +240,7 @@ def parse_checkins(csv_path: str, config_dir: str | None = None, city_review: st
                 m["last_ts"]   = ts
                 m["name"]     = _str(row.get("venue")) or ""
                 m["category"] = _str(row.get("category")) or ""
-                m["city"]     = _str(row.get("city")) or ""
+                m["city"]     = _transform.venue_city(row)
                 m["country"]  = _str(row.get("country")) or ""
             if lat is not None:
                 m["lat"] = lat

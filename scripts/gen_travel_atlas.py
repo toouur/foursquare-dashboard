@@ -33,6 +33,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from transform import venue_city
+
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "templates" / "travel_atlas.html.tmpl"
 DEFAULT_PIX = "https://pub-5514667a5da04a75986022e39efc7118.r2.dev/pix/"
@@ -129,13 +131,14 @@ def build_payload(rows: list[dict], stats: dict[str, Any], trips: list[dict],
         ts, c = _ts(r), _coords(r)
         p = pl.get(k)
         if p is None:
-            p = pl[k] = {"name": (r.get("venue") or "").strip(), "city": (r.get("city") or "").strip(),
+            p = pl[k] = {"name": (r.get("venue") or "").strip(), "city": venue_city(r),
                          "cat": (r.get("category") or "").strip(), "country": (r.get("country") or "").strip(),
                          "id": k if isinstance(k, str) else "", "n": 0, "first": ts, "last": ts,
                          "ll": c}
         p["n"] += 1
         p["last"] = max(p["last"], ts)
-        for f, col in (("city", "city"), ("cat", "category"), ("country", "country")):
+        p["city"] = p["city"] or venue_city(r)
+        for f, col in (("cat", "category"), ("country", "country")):
             if not p[f] and (r.get(col) or "").strip():
                 p[f] = r[col].strip()
         if p["ll"] is None and c:

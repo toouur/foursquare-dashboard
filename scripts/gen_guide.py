@@ -273,7 +273,7 @@ def build_page(
                 "category": cat,
                 "lat":     r.get("lat", ""),
                 "lng":     r.get("lng", ""),
-                "city":    cy_norm,
+                "city":    "" if cat == "Country" else cy_norm,
                 "country": co_norm,
             }
 

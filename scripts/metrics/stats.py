@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from flights import build_iata_coords, summarise
-from transform import build_categorize_fn, group_category, straddle_sides
+from transform import build_categorize_fn, group_category, straddle_sides, venue_city
 
 from .anniversaries import anniversaries
 from .companions import collect_companions
@@ -299,7 +299,7 @@ def process(
     for r in rows:
         vid  = r.get("venue_id", "").strip()
         name = r.get("venue",    "").strip()
-        city = r.get("city",     "").strip()
+        city = venue_city(r)
         if not (vid and name):
             continue
         if vid not in venue_by_id:
@@ -331,7 +331,7 @@ def process(
         cat   = group_category(r)
         vid   = r.get("venue_id", "").strip()
         venue = r.get("venue",    "").strip()
-        city  = r.get("city",     "").strip()
+        city  = venue_city(r)
         if not (cat and vid and venue):
             continue
         if vid not in cat_vid[cat]:
@@ -378,7 +378,7 @@ def process(
                     "count": 0, "last_ts": 0, "years": set(),
                     "cat": raw_cat,
                     "as": (r.get("category_as") or "").strip(),
-                    "city": r.get("city", "").strip(),
+                    "city": venue_city(r),
                     "has_coords": has_coords,
                     "refurb": False, "real": False,
                 }
@@ -391,8 +391,8 @@ def process(
                 e["years"].add(yr)
             if not e["cat"] and raw_cat:
                 e["cat"] = raw_cat
-            if not e["city"] and r.get("city", "").strip():
-                e["city"] = r.get("city", "").strip()
+            if not e["city"]:
+                e["city"] = venue_city(r)
         elif has_coords:
             key = (round(lat_f, 3), round(lng_f, 3))
             if key not in _vp_coord:
@@ -402,7 +402,7 @@ def process(
                     "count": 0, "last_ts": 0, "years": set(),
                     "cat": raw_cat,
                     "as": (r.get("category_as") or "").strip(),
-                    "city": r.get("city", "").strip(),
+                    "city": venue_city(r),
                     "has_coords": True,
                     "refurb": False, "real": False,
                 }
@@ -637,7 +637,7 @@ def process(
         _vy[vid].add(yr)
         _vc[vid] += 1
         if vid not in _vi:
-            _vi[vid] = (r.get("venue", "").strip(), r.get("city", "").strip())
+            _vi[vid] = (r.get("venue", "").strip(), venue_city(r))
     loyal: list = []
     for vid, yrs in _vy.items():
         if len(yrs) >= 3:
@@ -1338,7 +1338,7 @@ def process(
             _v_last[vid] = t
         _v_total[vid] += 1
         if vid not in _v_info:
-            _v_info[vid] = (r.get("venue", "").strip(), r.get("city", "").strip())
+            _v_info[vid] = (r.get("venue", "").strip(), venue_city(r))
     dormant_venues = []
     for vid, last in _v_last.items():
         if _v_total[vid] >= 10 and last < _365_ago:

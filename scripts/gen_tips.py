@@ -8,6 +8,7 @@ from pathlib import Path
 
 from metrics.localtime import local_dt
 from metrics.pages import tip_returns
+from transform import PIN_CATEGORIES, venue_city
 
 # Foursquare API returns country names in local language; CTRY_NORM maps the
 # raw forms to canonical English used everywhere else (flag dict, timezone
@@ -40,12 +41,12 @@ def place_from_checkins(tips: list[dict], rows: list[dict] | None) -> None:
         vid = (r.get("venue_id") or "").strip()
         ts = int(r.get("date") or 0)
         if vid and ts >= last.get(vid, (0, "", ""))[0]:
-            last[vid] = (ts, (r.get("city") or "").strip(), (r.get("country") or "").strip())
+            last[vid] = (ts, venue_city(r), (r.get("country") or "").strip())
     for t in tips:
         _, city, country = last.get((t.get("venue_id") or "").strip(), (0, "", ""))
         if country:
             t["country"] = country
-            t["city"] = city or t.get("city") or ""
+            t["city"] = "" if t.get("category") in PIN_CATEGORIES else city or t.get("city") or ""
 
 
 def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_url="", country_count=0, rows=None):

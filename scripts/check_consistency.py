@@ -99,7 +99,7 @@ class Site:
         self.dir = site
         self.config_dir = Path(config_dir)
         self.photos = photos or {}
-        # by date: the place of a venue checked in from many towns (a country, a road)
+        # by date: the place of a venue checked in from many towns (a road)
         # is the one of its latest check-in
         self.rows = sorted((r for r in rows if r.get("date")), key=lambda r: int(r["date"]))
         self.year = [str(row_local(r).year) for r in self.rows]
@@ -130,7 +130,9 @@ def _year_totals(s: Site) -> str:
 
 
 def _place_page(s: Site, page: str, picked: list[int], days: int | None) -> tuple[tuple, tuple]:
-    k = _kpis(page)
+    from gen_country_pages import _ONE
+    plural = {one: many for many, one in _ONE.items()}         # a country with one check-in says "check-in"
+    k = {plural.get(lbl, lbl): n for lbl, n in _kpis(page).items()}
     rows = [s.rows[i] for i in picked]
     places = {r.get("venue_id") or r.get("venue") for r in rows} - {"", None}
     # a page may call it "days in transit" (an airport town): nothing to compare then
@@ -234,8 +236,10 @@ def _photo_countries(s: Site) -> str:
 
 
 def _venue_places(fname: str) -> Callable[[Site], str]:
+    from transform import venue_city
+
     def check(s: Site) -> str:
-        place = {r["venue_id"]: (r.get("city") or "", r.get("country") or "") for r in s.rows if r.get("venue_id")}
+        place = {r["venue_id"]: (venue_city(r), r.get("country") or "") for r in s.rows if r.get("venue_id")}
         bad = []
         for x in js_const(s.page(fname), "ALL") or []:
             vid = x.get("venue_id") or x.get("id")

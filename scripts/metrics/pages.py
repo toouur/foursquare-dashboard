@@ -23,6 +23,7 @@ from typing import Any
 
 from metrics.coverage import _haversine
 from metrics.localtime import row_local
+from transform import venue_city
 
 DAY = 86400
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July",
@@ -296,7 +297,7 @@ def venues_now(rows: list[dict], top: int = 40, homes: list[tuple[int, str]] | N
     out = []
     for v, k in sorted(now.items(), key=lambda kv: (-kv[1], -_ts(last[kv[0]])))[:top]:
         r = last[v]
-        out.append([(r.get("venue") or "").strip(), (r.get("city") or "").strip(), (r.get("country") or "").strip(),
+        out.append([(r.get("venue") or "").strip(), venue_city(r), (r.get("country") or "").strip(),
                     (r.get("category") or "").strip(), k, was[v], v, 1 if first[v] > a else 0])
     move: list[str] = []
     for (until, old), (_, new) in zip(homes or [], (homes or [])[1:], strict=False):

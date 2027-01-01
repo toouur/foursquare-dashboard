@@ -620,6 +620,7 @@
   '\Lidosta \\Rīga\\\': "Riga"  # ok — Riga Airport (backslash-escaped form from Foursquare venue)
   "Mārupes pagasts": "Riga"  # ok — Mārupe parish, same airport/suburb area
   "Mārupes novads": "Riga"  # ok — Mārupe municipality (venue city after the 2026-10 re-fetch)
+  "Рига": "Riga"  # ok — Cyrillic form (2027-01 re-fetch)
   "Daugavpils municipality": "Daugavpils"  # ok — municipality = city
   "Jūrmala": "Jūrmala"  # ok — canonical, diacritics kept
   "Jurmala": "Jūrmala"  # ok — ASCII form
@@ -966,6 +967,7 @@
 
   # ══ RUSSIA / SAINT PETERSBURG ══
   "Санкт-Петербург": "Saint Petersburg"  # ok — Cyrillic
+  "город Санкт-Петербург": "Saint Petersburg"  # ok — Cyrillic, "city of" (2027-01 re-fetch)
   "Санкт–Петербург": "Saint Petersburg"  # ok — en-dash variant
   "Санкт-Петкрбург": "Saint Petersburg"  # ok — typo
   "Sankt-Peterburg": "Saint Petersburg"  # ok — transliteration

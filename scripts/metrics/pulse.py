@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
+from transform import venue_city
+
 WINDOW_DAYS = 30
 FULL_MONTH_FROM = 7   # the day of the month the running month takes over
 SAMPLE = 8
@@ -78,7 +80,7 @@ def pulse(rows: list[dict], local_dt: Callable[[dict], datetime | None],
 
     cutoff = latest - timedelta(days=window_days)
     recent = {k: [(d, r) for d, r in v if d > cutoff] for k, v in firsts.items()}
-    venue_sample = [[(r.get("venue") or "").strip(), (r.get("city") or "").strip(), _venue_key(r)]
+    venue_sample = [[(r.get("venue") or "").strip(), venue_city(r), _venue_key(r)]
                     for _, r in reversed(recent["venue"][-SAMPLE:])]
     return {
         "as_of": today.isoformat(),
