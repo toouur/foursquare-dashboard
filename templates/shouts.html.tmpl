@@ -123,8 +123,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 @media(max-width:700px){.topbar{padding:10px 12px 6px;}.srch{width:100%;order:10;}.page-insight{padding:0 12px 6px;}}
 
 .content{padding:6px 18px 18px;}
-.feed-grid{display:block;columns:3 330px;column-gap:12px;max-width:1500px;}
-.scard{break-inside:avoid;margin-bottom:12px;border-radius:18px;padding:14px 16px 12px;}
+.feed-grid{display:block;max-width:1500px;}
+.sc-cols{display:flex;gap:12px;align-items:flex-start;}
+.sc-col{flex:1 1 0;min-width:0;}
+.scard{margin-bottom:12px;border-radius:18px;padding:14px 16px 12px;}
 .scard::after{display:none;}
 .scard:hover{border-color:rgba(255,154,107,.35);}
 .sc-text{font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;line-height:1.42;color:#eef0f6;position:relative;padding-left:14px;margin-bottom:10px;}
@@ -299,6 +301,27 @@ function renderCard(s){
   </div>`;
 }
 
+// Cards go newest first from left to right, each to the column that ends highest, and stay
+// where they are when more load. (CSS columns ran down a whole column first and dealt every
+// card again on each load.)
+const GAP=12;
+function colCount(){ return Math.max(1,Math.min(3,Math.floor((document.getElementById('feedGrid').clientWidth+GAP)/(330+GAP)))); }
+function placeCards(cards){
+  const cols=[...document.querySelectorAll('#feedGrid .sc-col')], h=cols.map(c=>c.offsetHeight);
+  cols[0].append(...cards);                       // measured together, at their real width
+  const hs=cards.map(c=>c.offsetHeight+GAP), to=cols.map(()=>[]);
+  cards.forEach((c,i)=>{ const k=h.indexOf(Math.min(...h)); to[k].push(c); h[k]+=hs[i]; });
+  cols.forEach((c,k)=>c.append(...to[k]));
+}
+function freshCols(n){
+  document.getElementById('feedGrid').innerHTML='<div class="sc-cols">'+'<div class="sc-col"></div>'.repeat(n)+'</div>';
+}
+let shownCards=[];
+new ResizeObserver(()=>{                          // another number of columns: deal the same cards again
+  const n=document.querySelectorAll('#feedGrid .sc-col').length;
+  if(n && n!==colCount()){ const more=document.getElementById('loadMoreSentinel'); freshCols(colCount()); placeCards(shownCards); if(more) document.getElementById('feedGrid').append(more); }
+}).observe(document.getElementById('feedGrid'));
+
 let _filteredCache = null;
 function render(reset){
   if(reset) renderedCount = 0;
@@ -316,8 +339,11 @@ function render(reset){
   }
 
   const slice = _filteredCache.slice(renderedCount, renderedCount + PAGE_SIZE);
-  if(reset) grid.innerHTML = slice.map(renderCard).join('');
-  else grid.insertAdjacentHTML('beforeend', slice.map(renderCard).join(''));
+  if(reset){ freshCols(colCount()); shownCards=[]; }
+  const box = document.createElement('div');
+  box.innerHTML = slice.map(renderCard).join('');
+  const cards = [...box.children];
+  placeCards(cards); shownCards.push(...cards);
   renderedCount += slice.length;
 
   // Maintain a sentinel for infinite scroll
@@ -355,7 +381,7 @@ function onSearch(v){query=v;render(true);syncURL();}
 document.getElementById('content').addEventListener('scroll', function(){
   if(renderedCount >= lastFilteredCount) return;
   const el = this;
-  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 240){
+  if(el.scrollTop + el.clientHeight >= el.scrollHeight - 900){
     render(false);
   }
 });
