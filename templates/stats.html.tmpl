@@ -1245,7 +1245,7 @@ new Chart(document.getElementById('discoveryChart'),{
       <span class="lr-rank">#${i+1}</span>
       <div class="lr-info">
         <div class="lr-venue" title="${esc(name)}">${vid?`<a href="/venue.html#${esc(vid)}" style="color:inherit">${esc(name)}</a>`:esc(name)}</div>
-        <div class="lr-city">${esc(city||'')}${closedTag(vid)}</div>
+        <div class="lr-city">${placeCity(vid,city)}${closedTag(vid)}</div>
       </div>
       <div class="lr-years">${years.map(y=>`<span class="lr-yr">${y}</span>`).join('')}</div>
       <span class="lr-count">${total}</span>
@@ -1261,7 +1261,7 @@ new Chart(document.getElementById('discoveryChart'),{
     const row=document.createElement('div'); row.className='reg-row';
     row.innerHTML=`
       <div class="reg-rank">${i+1}</div>
-      <div><div class="reg-name">${vid?`<a href="/venue.html#${esc(vid)}" style="color:inherit">${esc(name)}</a>`:esc(name)}</div><div class="reg-city">${esc(city||'')}${closedTag(vid)}</div></div>
+      <div><div class="reg-name">${vid?`<a href="/venue.html#${esc(vid)}" style="color:inherit">${esc(name)}</a>`:esc(name)}</div><div class="reg-city">${placeCity(vid,city)}${closedTag(vid)}</div></div>
       <div class="reg-months">${months}<span style="font-size:.52rem;color:var(--muted)"> mo</span></div>
       <div class="reg-cnt">${count}×</div>`;
     list.appendChild(row);
@@ -1916,6 +1916,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   function n(x){return Number(x||0).toLocaleString('en-US');}
   function vl(o){return o.venue_id?'<a href="venue.html#'+esc(o.venue_id)+'">'+esc(o.venue)+'</a>'+closedTag(o.venue_id):esc(o.venue);}
   function vw(o){var c=closedTag(o.venue_id);return vl(o).replace(c,'')+' · '+where(o)+c;}   // place · city, then the mark
+  function whereP(o){return [placeCity(o.venue_id,o.city),o.country?cn(o.country):''].filter(Boolean).join(', ');}   // of a place, not of one check-in
   function where(o){return [o.city?esc(o.city):'',o.country?cn(o.country):''].filter(Boolean).join(', ');}
   function tile(k,v,s){var txt=String(v).replace(/<[^>]*>/g,'');var long=txt.length>14&&/[A-Za-zА-я]{4}/.test(txt);return '<div class="ex-tile"><div class="k">'+k+'</div><div class="v'+(long?' txt':'')+'">'+v+'</div><div class="s">'+(s||'')+'</div></div>';}
   function row(main,sub,m){return '<div class="ex-row"><div>'+main+(sub?'<div class="p">'+sub+'</div>':'')+'</div><div class="m">'+m+'</div></div>';}
@@ -2098,7 +2099,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   var B=X.bonds;
   if(B&&B.length){
     show('exBondCard');
-    put('exBondList',B.map(function(b){return row(vl(b),where(b)+' · '+esc(b.first)+' → '+esc(b.last)+' · '+n(b.visits)+' visits',b.years+' y');}).join(''));
+    put('exBondList',B.map(function(b){return row(vl(b),whereP(b)+' · '+esc(b.first)+' → '+esc(b.last)+' · '+n(b.visits)+' visits',b.years+' y');}).join(''));
   }
 
   var K=X.chains;
@@ -2290,7 +2291,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     put('exGoneKpi',tile('Closed',n(GN.n),GN.pct+'% of '+n(GN.of)+' places')
       +tile('Visits there',n(GN.visits),'check-ins at places that are gone')
       +tile('Missed most',esc(GN.loved[0].venue),n(GN.loved[0].n)+' visits · last '+esc(GN.loved[0].last)));
-    put('exGoneList',GN.loved.map(function(g){return row(vl(g).replace(closedTag(g.venue_id),''),where(g)+' · '+esc(g.category)+' · '+esc(g.first.slice(0,4))+'–'+esc(g.last.slice(0,4)),n(g.n));}).join(''));
+    put('exGoneList',GN.loved.map(function(g){return row(vl(g).replace(closedTag(g.venue_id),''),whereP(g)+' · '+esc(g.category)+' · '+esc(g.first.slice(0,4))+'–'+esc(g.last.slice(0,4)),n(g.n));}).join(''));
     put('exGoneYears',bars(GN.by_year.filter(function(r){return r[2]>=20;}),function(r){return r[0];},function(r){return r[1]/r[2];},function(r){return (Math.round(1000*r[1]/r[2])/10)+'% · '+r[1];},'#e07a5f'));
     put('exGoneCats',GN.categories.map(function(c){return '<span class="ex-chip">'+esc(c[0])+' · '+c[1]+' <span style="opacity:.65">'+c[2]+'%</span></span>';}).join(''));
   }

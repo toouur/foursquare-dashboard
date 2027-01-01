@@ -16,6 +16,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from d1_normalize import normalize_checkin_rows  # noqa: E402
+from transform import venue_city  # noqa: E402
 
 
 def q(v):
@@ -114,7 +115,7 @@ def generate(csv_path: str, out_path: str, batch: int = 100, split_mb: float = 0
                 m["last_ts"]   = ts
                 m["name"]      = _str(row.get("venue")) or ""
                 m["category"]  = _str(row.get("category")) or ""
-                m["city"]      = _str(row.get("city")) or ""
+                m["city"]      = venue_city(row)
                 m["country"]   = _str(row.get("country")) or ""
                 m["lat"]       = lat
                 m["lng"]       = lng

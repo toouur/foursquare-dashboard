@@ -1,7 +1,7 @@
 # Copyright 2026 Andrei Patsiomkin
 # SPDX-License-Identifier: Apache-2.0
 
-"""The marks next to a venue's name, CLOSED and Foursquare's rating: one source, every page.
+"""The marks next to a venue: CLOSED, Foursquare's rating, its reference city. One source, every page.
 
 `load_closed` is the only place that decides which venues are closed: the check-in
 venues' own flag (`venue_closed.json`, written by fetch_checkins.py) plus the venues
@@ -23,6 +23,9 @@ in lists of places it is a column of its own right before the check-in count,
 (podium, chips, the venue's own page) it follows the name, ``scoreTag(...)`` / `score_tag`.
 Each page gets the ratings of the ids in its own text; ``scores.json`` holds all of
 them for venues.html, which loads its full list later.
+
+``placeCity(venueId, city)`` writes the city of a place, or for a place that has none (a country,
+a road) the reference city of near_city.py in its own colour.
 """
 from __future__ import annotations
 
@@ -34,7 +37,10 @@ from pathlib import Path
 BADGE = '<span class="closed-tag" title="This place is closed">CLOSED</span>'
 DELETED_BADGE = ('<span class="closed-tag gone" title="This place was deleted from Swarm, the check-in is kept">'
                  'DELETED FROM SWARM</span>')
-STYLE = ("<style data-closed>.closed-tag,.score-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.5rem;"
+NEAR_TITLE = "A nearby big city or the capital: this place has no city of its own"
+STYLE = ("<style data-closed>.near-city{color:#f4e04d;-webkit-text-fill-color:currentcolor;border-bottom:1px dotted currentcolor;}"
+         "body.light .near-city{color:#925400;}"
+         ".closed-tag,.score-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:.5rem;"
          "font-weight:400;letter-spacing:.04em;line-height:1.4;color:#ef4444;-webkit-text-fill-color:#ef4444;"
          "border:1px solid rgba(239,68,68,.45);border-radius:3px;padding:1px 4px;margin-left:5px;"
          "vertical-align:middle;white-space:nowrap;text-transform:none;flex:none;}"
@@ -119,15 +125,17 @@ def score_cell(venue_id: str | None) -> str:
 
 
 def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = None,
-          visited: set[str] | None = None, deleted: set[str] | None = None) -> int:
-    """Resolve the markers and give closedTag() and scoreTag() to the pages that call
-    them. `visited` limits scores.json to checked-in places. → pages changed."""
+          visited: set[str] | None = None, deleted: set[str] | None = None,
+          near: dict[str, str] | None = None) -> int:
+    """Resolve the markers and give closedTag(), scoreTag() and placeCity() to the pages
+    that call them. `visited` limits scores.json to checked-in places. → pages changed."""
     scores = scores or {}
     deleted = deleted or set()
     (out_dir / "scores.json").write_text(json.dumps(
         {k: v for k, v in scores.items() if visited is None or k in visited}, separators=(",", ":")), encoding="utf-8")
     body = ("window.CLOSED=new Set('" + " ".join(sorted(closed)) + "'.split(' '));\n"
-            "window.DELETED=new Set(" + json.dumps(sorted(deleted)) + ");\n")
+            "window.DELETED=new Set(" + json.dumps(sorted(deleted)) + ");\n"
+            "window.NEAR=" + json.dumps(near or {}, ensure_ascii=False, separators=(",", ":")) + ";\n")
     name = f"closed-{hashlib.sha1(body.encode('utf-8')).hexdigest()[:8]}.js"
     for stale in out_dir.glob("closed-*.js"):
         stale.unlink()
@@ -136,7 +144,10 @@ def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = Non
     script = (f'<script src="/{name}"></script><script>window.deletedTag=function(id){{'
               f"return id&&window.DELETED&&DELETED.has(id)?{json.dumps(DELETED_BADGE)}:''}};"
               "window.closedTag=function(id){"
-              f"return deletedTag(id)||(id&&(id===true||(window.CLOSED&&CLOSED.has(id)))?{json.dumps(BADGE)}:'')}};</script>").replace("</span>", "<\\/span>")
+              f"return deletedTag(id)||(id&&(id===true||(window.CLOSED&&CLOSED.has(id)))?{json.dumps(BADGE)}:'')}};"
+              "window.placeCity=function(id,c){var n=id&&window.NEAR&&NEAR[id],"
+              "e=String(n||c||'').replace(/[&<>\"]/g,function(x){return '&#'+x.charCodeAt(0)+';'});"
+              f"return n?'<span class=\"near-city\" title=\"{NEAR_TITLE}\">'+e+'</span>':e}};</script>").replace("</span>", "<\\/span>")
     score_js = ("<script>window.SCORES=%s;window.scoreTag=function(s,big){s=typeof s==='string'?SCORES[s]:s;"
                 "return s?'<span class=\"score-tag\" title=\"Foursquare rating, out of 10\">'+(big?'Foursquare ':'')+'★ '+s.toFixed(1)+"
                 "'<\\/span>':''};"
@@ -155,7 +166,7 @@ def apply(out_dir: Path, closed: set[str], scores: dict[str, float] | None = Non
         txt = page.read_text(encoding="utf-8")
         new = _MARKER.sub(resolve, txt)
         if "data-closed" not in new and "</head>" in new:
-            if any(f in new for f in ("closedTag(", "deletedTag(", "scoreTag(", "scoreCell(")):
+            if any(f in new for f in ("closedTag(", "deletedTag(", "scoreTag(", "scoreCell(", "placeCity(")):
                 own = {v: scores[v] for v in set(_ID.findall(new)) if v in scores} if _BY_ID.search(new) else {}
                 new = new.replace("</head>", STYLE + script + score_js.replace("%s", json.dumps(own, separators=(",", ":")), 1)
                                   + "</head>", 1)

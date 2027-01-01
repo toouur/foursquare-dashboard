@@ -33,6 +33,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from transform import cityless
+
 logging.basicConfig(level=logging.INFO, format="%(levelname)s  %(message)s")
 log = logging.getLogger(__name__)
 
@@ -273,7 +275,7 @@ def build_page(
                 "category": cat,
                 "lat":     r.get("lat", ""),
                 "lng":     r.get("lng", ""),
-                "city":    "" if cat == "Country" else cy_norm,
+                "city":    "" if cityless(r) else cy_norm,
                 "country": co_norm,
             }
 

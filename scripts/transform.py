@@ -355,13 +355,39 @@ VOTE_KM = 1.0                  # majority vote among own check-ins this close
 # Foursquare "country" venues ("Russia (Россия)", "Türkiye") sit at the capital or
 # the country centroid, so their coordinates say nothing about where you were.
 PIN_CATEGORIES = {"Country"}
+# Places longer or wider than a town. One checked in from several towns belongs to none
+# of them. A cafe or a border post is not here: two cities there are two real sides, or a mistake.
+WIDE_CATEGORIES = frozenset({
+    "Road", "Highway", "Bus Line", "Train", "Moving Target", "Boat or Ferry", "Ferry", "Plane",
+    "River", "Lake", "Sea", "Bay", "Canal", "Reservoir", "Mountain", "Forest", "Island",
+    "Other Great Outdoors", "Hiking Trail", "Bike Trail", "National Park", "Natural Park",
+    "State or Provincial Park", "State", "County", "States and Municipalities",
+})
+MANY_CITIES_KEY = "many_cities"
+
+
+def cityless(r: dict) -> bool:
+    """A place no single city owns: a whole country, a road or a train used from several towns."""
+    return (r.get("category") or "").strip() in PIN_CATEGORIES or bool(r.get(MANY_CITIES_KEY))
 
 
 def venue_city(r: dict) -> str:
-    """The city to name beside a PLACE (lists of places, its page, search). A whole
-    country is one place wherever you entered it, so it has none; the check-in itself
-    keeps its point of entry for the cities, the km and the trips."""
-    return "" if (r.get("category") or "").strip() in PIN_CATEGORIES else (r.get("city") or "").strip()
+    """The city to name beside a PLACE (lists of places, its page, search): none for a
+    cityless one. The check-in itself keeps its town for the cities, the km and the trips."""
+    return "" if cityless(r) else (r.get("city") or "").strip()
+
+
+def mark_wide_venues(rows: list[dict]) -> int:
+    """Mark every check-in of a WIDE_CATEGORIES venue whose check-ins lie in several cities."""
+    cities: dict[str, set] = defaultdict(set)
+    for r in rows:
+        if r.get("venue_id") and r.get("city") and (r.get("category") or "").strip() in WIDE_CATEGORIES:
+            cities[r["venue_id"]].add((r["city"], r.get("country")))
+    wide = {v for v, c in cities.items() if len(c) > 1}
+    for r in rows:
+        if r.get("venue_id") in wide:
+            r[MANY_CITIES_KEY] = "1"
+    return len(wide)
 
 
 OUTLIER_GAP_S = 60 * 60        # mis-pinned venue check: neighbours within an hour,
@@ -792,6 +818,7 @@ def apply_transforms(
         log.info("Blank-city inference filled %d rows", blank_filled)
     if malformed_dates:
         log.warning("%d rows had non-numeric 'date' values", malformed_dates)
+    mark_wide_venues(rows)
 
     return rows
 

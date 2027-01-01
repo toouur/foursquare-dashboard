@@ -18,8 +18,9 @@ from pathlib import Path
 import yaml
 
 from closed_marks import apply as apply_closed_marks, load_closed, load_deleted, load_scores
+from near_city import near_cities
 from page_menu import apply as apply_page_menu
-from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals, venue_city
+from transform import load_mappings, apply_transforms, build_blank_city_resolver, home_countries, pin_rentals, cityless, venue_city
 from metrics import compute_coverage, compute_explore, compute_milestones, process
 from gen_tips import place_from_checkins as _place_tips
 from metrics.localtime import local_dt as _local_dt, row_local as _row_local
@@ -923,6 +924,7 @@ if __name__ == "__main__":
         _day = _row_local(r).strftime("%d %b %Y") if _ts else ""
         _venue_meta[vid] = {
             "city":     venue_city(r),
+            "cityless": cityless(r),
             "country":  r.get("country", ""),
             "category": r.get("category", ""),
             "lat":      r.get("lat", ""),
@@ -1089,7 +1091,7 @@ if __name__ == "__main__":
                     _meta = _venue_meta.get(_vid, {})
                     _vloc = _v.get("location") or {}
                     _raw_country = _meta.get("country", "") or (_vloc.get("country") or "").strip()
-                    _raw_city    = "" if _meta.get("category") == "Country" else _meta.get("city", "") or _vloc.get("city", "")
+                    _raw_city    = "" if _meta.get("cityless") else _meta.get("city", "") or _vloc.get("city", "")
                     _nc  = _CTRY_NORM.get(_raw_country, _raw_country)
                     _nci = _city_merge.get(_raw_city, _raw_city)
                     _last_ts  = _meta.get("last_ts", 0)
@@ -1688,7 +1690,8 @@ if __name__ == "__main__":
     log.info("CLOSED marks: %d closed venues, %d pages", len(_closed_venues),
              apply_closed_marks(Path(args.output_dir), _closed_venues, _scores,
                                 {(r.get("venue_id") or "").strip() for r in rows},
-                                load_deleted(_beside_input(args, "venue_closed.json"))))
+                                load_deleted(_beside_input(args, "venue_closed.json")),
+                                near_cities(rows, config_dir)))
 
     # ── The menu of all pages on a phone (page_menu.py) ──────────────────────────
     log.info("Phone menu: %d pages", apply_page_menu(Path(args.output_dir), set() if lists_path.exists() else {"lists"}))

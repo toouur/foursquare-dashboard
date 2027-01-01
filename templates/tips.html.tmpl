@@ -274,7 +274,7 @@ ALL.forEach((t,i)=>{
   const{em,bg}=catIcon(t.category||'');
   const m=L.circleMarker([t.lat,t.lng],{radius:6,fillColor:bg,fillOpacity:.75,color:bg,weight:1}).addTo(map);
   const tipPreview=esc((t.text||'').slice(0,90))+(t.text&&t.text.length>90?'…':'');
-  m.bindPopup(`<b>${t.venue_id?`<a href="/venue.html#${t.venue_id}">${esc(t.venue||'')}</a>`:esc(t.venue||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(t.city||'')}${t.country?', '+esc(t.nc||t.country):''}</span><br><br><i style="font-size:.78rem;">"${tipPreview}"</i>`,{maxWidth:220});
+  m.bindPopup(`<b>${t.venue_id?`<a href="/venue.html#${t.venue_id}">${esc(t.venue||'')}</a>`:esc(t.venue||'')}</b><br><span style="font-size:.75rem;color:#9ca3af;">${[placeCity(t.venue_id,t.city),esc(t.nc||t.country||'')].filter(Boolean).join(', ')}</span><br><br><i style="font-size:.78rem;">"${tipPreview}"</i>`,{maxWidth:220});
   markers[i]=m;
 });
 
@@ -375,7 +375,7 @@ function render(){
     const vUrl=t.venue_id?`/venue.html#${t.venue_id}`:'';
     const tUrl=t.id?`https://foursquare.com/item/${t.id}`:'';
     const f=t.nc?flagHtml(t.nc):'';
-    const loc=[t.nci||t.city,t.nc||t.country].filter(Boolean).join(', ');
+    const loc=[placeCity(t.venue_id,t.nci||t.city),esc(t.nc||t.country||'')].filter(Boolean).join(', ');
     const agree=t.agree_count>0?`<span class="tc-agree">👍 ${t.agree_count}</span>`:'';
     const views=t.view_count>0?`<span class="tc-views">👁 ${t.view_count}</span>`:'';
     const closedBadge=t.closed?'<span class="tc-closed">CLOSED</span>':'';
@@ -391,7 +391,7 @@ function render(){
       <div class="tc-text">${esc(t.text||'')}</div>
       <div class="tc-meta">
         <span class="tc-cat">${esc(t.category||'')}</span>
-        <span class="tc-loc">${f}${esc(loc)}</span>
+        <span class="tc-loc">${f}${loc}</span>
         ${agree}
       </div>
       <div class="tc-foot">

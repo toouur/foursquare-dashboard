@@ -234,7 +234,7 @@ async function refresh(){
   const pod=isDefault()?d.slice(0,3):[];
   document.getElementById('podium').style.display=pod.length?'':'none';
   document.getElementById('podium').innerHTML=pod.map((v,i)=>`<a class="pd p${i+1}" href="/venue.html#${esc(v[6])}">${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:''}<span class="medal">${['🥇','🥈','🥉'][i]}</span>
-    <div class="pdb"><div class="pdn">${esc(v[0])}${scoreTag(v[6])}${closedTag(v[6])}</div><div class="pdc">${fi(v[2])} ${esc(v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
+    <div class="pdb"><div class="pdn">${esc(v[0])}${scoreTag(v[6])}${closedTag(v[6])}</div><div class="pdc">${fi(v[2])} ${placeCity(v[6],v[1]||v[2])} · ${esc(v[3])}</div><div class="pdk">${fmt(v[4])}<small> check-ins · ${v[5].length} year${v[5].length===1?'':'s'}</small></div></div></a>`).join('');
   document.getElementById('rows').innerHTML=d.length?'':'<div class="empty">No venues found</div>';
   more();
 }
@@ -243,7 +243,7 @@ function row(v,i){
   const ys=new Set(v[5]);let strip='';for(let y=Y0;y<=Y1;y++)strip+=`<i class="${ys.has(y)?'on':''}" title="${y}"></i>`;
   const top=data.length?data[0][4]:1;
   return `<a class="vr"${vhref(v)}><span class="rk">${i+1}</span>${v[7]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[7])}" alt="">`:'<span class="ph0"></span>'}
-    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${placeCity(v[6],v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
     <div class="ys" title="years with check-ins">${strip}</div>
     <div class="vk"><span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/Math.max(1,top)))}%"></i></span>${scoreCell(v[6])}<b>${fmt(v[4])}</b></div></a>`;
 }
@@ -275,7 +275,7 @@ function setWhen(now){
   document.getElementById('nowRows').innerHTML=NOW.rows.map((v,i)=>{
     const d=v[4]-v[5], ch=v[7]?'<span class="nw">NEW</span>':d>0?`<span class="up">▲ from ${v[5]}</span>`:d<0?`<span>▼ from ${v[5]}</span>`:'<span>no change</span>';
     return `<a class="vr now" href="/venue.html#${esc(v[6])}"><span class="rk">${i+1}</span>${v[8]&&PIX?`<img loading="lazy" src="${esc(PIX+'/t/'+v[8])}" alt="">`:'<span class="ph0"></span>'}
-    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${esc(v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
+    <div class="vn"><b><span class="nt">${esc(v[0])}</span>${closedTag(v[6])}</b><small>${fi(v[2])} ${placeCity(v[6],v[1]||v[2])} · <span class="c">${esc(v[3])}</span></small></div>
     <span class="bar"><i style="width:${Math.max(2,Math.round(100*v[4]/top))}%"></i></span><b class="nk">${fmt(v[4])}</b><div class="ch">${ch}</div></a>`;}).join('');
   const s=new URLSearchParams(location.search); setWhen(!s.get('q')&&s.get('when')!=='all');
 })();

@@ -196,7 +196,7 @@ const CITY_PAGES={{CITY_PAGES_JSON}};   // {city: slug} for cities with a city-<
         '<span class="rc-icon">'+ICONS[type]+'</span>'+
         '<span class="rc-main">'+
           '<span class="rc-name"><span class="nt">'+hl(item.n)+'</span>'+(type==='venue'?closedTag(item.id):'')+'</span>'+
-          (s?'<span class="rc-sub">'+esc(s)+'</span>':'')+
+          (s?'<span class="rc-sub">'+(type==='venue'?[placeCity(item.id,item.c),esc(item.co||''),esc(item.cat||'')].filter(Boolean).join(' · '):esc(s))+'</span>':'')+
           (item.tx?'<span class="rc-tip">“'+esc(item.tx)+(item.tx.length>=120?'…':'')+'”</span>':'')+
         '</span>'+
         (m?'<span class="rc-meta">'+esc(m)+'</span>':'')+

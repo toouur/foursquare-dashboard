@@ -8,7 +8,7 @@ from pathlib import Path
 
 from metrics.localtime import local_dt
 from metrics.pages import tip_returns
-from transform import PIN_CATEGORIES, venue_city
+from transform import cityless, venue_city
 
 # Foursquare API returns country names in local language; CTRY_NORM maps the
 # raw forms to canonical English used everywhere else (flag dict, timezone
@@ -36,17 +36,17 @@ def place_from_checkins(tips: list[dict], rows: list[dict] | None) -> None:
     """A tip arrives with the place spelled in the venue's own language or blank
     (Napoli, Беларусь, Nederland). Where the venue has a check-in, take the city and
     country the rest of the site shows for it; the page counted 62 countries, 45 real."""
-    last: dict[str, tuple[int, str, str]] = {}
+    last: dict[str, tuple[int, str, str, bool]] = {}
     for r in rows or []:
         vid = (r.get("venue_id") or "").strip()
         ts = int(r.get("date") or 0)
-        if vid and ts >= last.get(vid, (0, "", ""))[0]:
-            last[vid] = (ts, venue_city(r), (r.get("country") or "").strip())
+        if vid and ts >= last.get(vid, (0,))[0]:
+            last[vid] = (ts, venue_city(r), (r.get("country") or "").strip(), cityless(r))
     for t in tips:
-        _, city, country = last.get((t.get("venue_id") or "").strip(), (0, "", ""))
+        _, city, country, none = last.get((t.get("venue_id") or "").strip(), (0, "", "", False))
         if country:
             t["country"] = country
-            t["city"] = "" if t.get("category") in PIN_CATEGORIES else city or t.get("city") or ""
+            t["city"] = "" if none or cityless(t) else city or t.get("city") or ""
 
 
 def build_page(csv_path, config_dir, out_path, tmpl_path, tips_path=None, pix_url="", country_count=0, rows=None):

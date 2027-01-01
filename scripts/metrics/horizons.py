@@ -23,6 +23,8 @@ import statistics
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 
+from transform import venue_city
+
 from .trips import _home_at
 
 R_KM = 6371.0088
@@ -176,7 +178,7 @@ def graveyard(rows: list[dict], closed: dict | set, skip: set[str] | frozenset =
             g = v[vid] = {"venue_id": vid, "n": 0, "first": d, "last": d}
         g["n"] += 1
         g["first"], g["last"] = min(g["first"], d), max(g["last"], d)
-        g.update(venue=r.get("venue", ""), city=r.get("city", ""), country=r.get("country", ""),
+        g.update(venue=r.get("venue", ""), city=venue_city(r), country=r.get("country", ""),
                  category=r.get("category", ""))
     gone = [g for vid, g in v.items() if vid in closed]
     if not gone:

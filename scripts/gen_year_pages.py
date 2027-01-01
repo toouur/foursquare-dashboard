@@ -40,6 +40,7 @@ from pathlib import Path
 from closed_marks import marker, score_cell
 from make_thumbs import thumb_url
 from metrics.localtime import row_local
+from transform import venue_city as place_city
 from year_covers import load_month_cover_overrides, load_month_notes, select_year_covers
 
 CTRY_CODE: dict[str, str] = {}
@@ -431,7 +432,7 @@ def _compose_month_narrative(
     for r in rows_m:
         b = _bucket_for(r.get("category_as") or r.get("category") or "")
         v = (r.get("venue") or "").strip()
-        c = (r.get("city") or "").strip()
+        c = place_city(r)
         if v and c:
             venue_city[v][c] += 1
         if b:

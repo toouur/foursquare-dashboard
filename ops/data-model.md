@@ -436,3 +436,13 @@ With no earlier check-in, it counts for the side opposite the next one.
 `transform.straddle_sides` returns these sides without touching the rows. The feed,
 D1, the city gate and every other stat keep the venue's own (venue_fixes /
 Foursquare) side.
+
+## Places without a city of their own (2027-01-01)
+
+A whole country, and a road / train / ferry / lake / region (`transform.WIDE_CATEGORIES`) checked in
+from several towns, is one place no city owns (`transform.cityless`). Lists of places use
+`transform.venue_city(r)`, never `r["city"]`; the check-ins keep their town, so the counters of cities
+and countries, the km, the trips and the entries do not change. Border posts are not in the set: two
+cities there are two sides. Pages show a reference city in yellow (`placeCity()` from
+`closed_marks.py`, data from `near_city.py`): the capital, or the big city nearby from
+`config/near_city.json` (per site), else the best-known city of its check-ins.

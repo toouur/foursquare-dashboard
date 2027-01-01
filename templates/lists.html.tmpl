@@ -806,9 +806,9 @@ function selectList(idx){
       if(!v.lat||!v.lng) return;
       const col = v.visited ? '#2fd6b5' : '#9b7bff';   // been · to go (same as the badges)
       const m = L.circleMarker([parseFloat(v.lat),parseFloat(v.lng)],{radius:5,fillColor:col,fillOpacity:.75,color:col,weight:1,_baseCol:col}).addTo(map);
-      const loc = [v.nci||v.city,v.nc||v.country].filter(Boolean).join(', ');
+      const loc = [placeCity(v.id,v.nci||v.city),esc(v.nc||v.country||'')].filter(Boolean).join(', ');
       const fsqLink = v.u ? `<br><a href="${esc(v.u)}" target="_blank" rel="noopener" style="font-size:.72rem;color:#4ec9b0;">Foursquare ↗</a>` : '';
-      m.bindPopup(`<b>${venueA(v)}</b><br><span style="font-size:.75rem;color:#9ca3af;">${esc(loc)}</span>${fsqLink}`,{maxWidth:220});
+      m.bindPopup(`<b>${venueA(v)}</b><br><span style="font-size:.75rem;color:#9ca3af;">${loc}</span>${fsqLink}`,{maxWidth:220});
       venueMarkerMap[vi] = m;
       mapMarkers.push(m);
       bounds.push([parseFloat(v.lat),parseFloat(v.lng)]);
@@ -836,8 +836,7 @@ function selectList(idx){
     const ratingBadge = v.r ? `<span class="vc-rating">${RATING_EMOJI[v.r]||''}</span>` : '';
     const nameLabel = venueA(v);
     const flag = (v.nc||v.country) ? flagHtml(v.nc||v.country) : '';
-    const locParts = [v.nci||v.city, v.nc||v.country].filter(Boolean);
-    const locStr = esc(locParts.join(', '));
+    const locStr = [placeCity(v.id, v.nci||v.city), esc(v.nc||v.country||'')].filter(Boolean).join(', ');
     const locHtml = (flag||locStr)
       ? `<span class="vc-sep">·</span><span class="vc-loc">${flag}${locStr?`<span class="vc-loc-text">${locStr}</span>`:''}</span>`
       : '';

@@ -255,7 +255,7 @@ function reign() {{
   const C = R.cells, by = new Map(), per = R.unit === 'month' ? 12 : 4;
   const when = c => (per === 12 ? MON[c[1] - 1] : 'Q' + c[1]) + ' ' + c[0];
   C.forEach((c, i) => {{ if (!c[2]) return; if (!by.has(c[2])) by.set(c[2], []); by.get(c[2]).push(i); }});
-  const link = v => '<a href="/venue.html#' + esc(v) + '">' + esc(R.venues[v][0]) + ' <small>' + esc(R.venues[v][1]) + '</small></a>' + closedTag(v);
+  const link = v => '<a href="/venue.html#' + esc(v) + '">' + esc(R.venues[v][0]) + ' <small>' + placeCity(v, R.venues[v][1]) + '</small></a>' + closedTag(v);
   const all = [...by], many = all.filter(x => x[1].length > 1), one = all.filter(x => x[1].length === 1);
   const row = (name, idx) => '<div class="rg-row"><div class="who">' + name + '</div><div class="bar" style="--n:' + C.length + '">' + idx.map(i => '<i data-i="' + i + '" style="grid-area:1/' + (i + 1) + '"></i>').join('') + '</div><div class="num">' + idx.length + '</div></div>';
   // a year label sits on its first period; labels that would touch are thinned out
@@ -266,7 +266,7 @@ function reign() {{
     + (one.length ? row('One ' + R.unit + ' only <small>' + one.length + (one.length === 1 ? ' place' : ' places') + '</small>', one.map(x => x[1][0])) : '')
     + '<div class="rg-row"><div class="who"></div><div class="yrs" style="--n:' + C.length + '">' + firsts.filter((x, k) => k % step === 0).map(x => '<span style="grid-area:1/' + (x[1] + 1) + '">' + x[0] + '</span>').join('') + '</div><div></div></div>';
   document.getElementById('rgLead').textContent = 'The most visited place of every ' + R.unit + '. Home, streets and bus lines are left out. Tap a cell to see who came second.';
-  document.getElementById('rgOne').innerHTML = one.map(x => {{ const c = C[x[1][0]]; return '<a href="/venue.html#' + esc(x[0]) + '">' + esc(R.venues[x[0]][0]) + ' <small>' + esc(R.venues[x[0]][1]) + ' · ' + when(c) + ' · ' + c[3] + '×</small>' + closedTag(x[0]) + '</a>'; }}).join('');
+  document.getElementById('rgOne').innerHTML = one.map(x => {{ const c = C[x[1][0]]; return '<a href="/venue.html#' + esc(x[0]) + '">' + esc(R.venues[x[0]][0]) + ' <small>' + placeCity(x[0], R.venues[x[0]][1]) + ' · ' + when(c) + ' · ' + c[3] + '×</small>' + closedTag(x[0]) + '</a>'; }}).join('');
   const box = document.getElementById('rgRows');
   const say = i => {{
     const c = C[i]; box.querySelectorAll('i.on').forEach(e => e.classList.remove('on')); box.querySelector('i[data-i="' + i + '"]').classList.add('on');
