@@ -940,7 +940,7 @@ const S={{STATS}};
   var el = document.getElementById('page-insight');
   if (el) {
     var kpis = S.trip_kpis || {};
-    var earthX = Math.round((S.total_km || 0) / 40075);
+    var earthX = ((S.total_km || 0) / 40075).toFixed(1);
     var txt = (S.trips_count || 0) + ' trips documented';
     if (kpis.avg_days) txt += ', averaging ' + kpis.avg_days + ' days each';
     txt += '. ' + Math.round(S.total_km || 0).toLocaleString() + '\u202fkm covered — ' + earthX + '\u00d7 around Earth.';

@@ -205,6 +205,8 @@ def reign(pts: list[Pt], skip: set[str]) -> dict:
         cells.append([p[0], p[1] + 1, two[0][0], two[0][1],
                       seen[two[1][0]].get("venue") or "" if len(two) > 1 else "",
                       two[1][1] if len(two) > 1 else 0] if two else [p[0], p[1] + 1, "", 0, "", 0])
+    if len(cells) > 1 and cells[-1][3] < 3:
+        cells.pop()                     # the period has only begun: one visit is no reign yet
     return {"unit": "month" if monthly else "quarter", "cells": cells,
             "venues": {c[2]: [seen[c[2]].get("venue") or "", venue_city(seen[c[2]])]
                        for c in cells if c[2]}}

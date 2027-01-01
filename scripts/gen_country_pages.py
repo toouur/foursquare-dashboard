@@ -933,7 +933,8 @@ def _render(
     extra_html = (_once_and_not_yet(crows, cat_cfg or {}, global_eg or Counter()) if is_city
                   else _region_progress(name, (regions_by_country or {}).get(name), iso or {}))
 
-    title = f"{name} — Check-in Journal"
+    # Singapore, Luxembourg, Hong Kong: the city and the country page need titles of their own
+    title = f"{name}{' city' if is_city and name == country else ''} — Check-in Journal"
     if is_city:
         desc = f"{len(crows):,} check-ins at {len(venues):,} venues in {name}" + (f", {country}." if country else ".")
         crumb = (f"/country-{country_slug(country)}.html", f"← {country}") if country else ("/index.html", "← home")

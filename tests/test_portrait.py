@@ -98,9 +98,11 @@ def test_reign_is_monthly_for_a_short_history_and_leaves_home_out():
     rows += [row(ts(2025, 4, 2, 9), "Bar")]
     r = pt.reign(pt.points(rows), {"Home"})
     assert r["unit"] == "month"
-    assert r["cells"] == [[2025, 2, "Shop", 3, "Bar", 1], [2025, 3, "", 0, "", 0], [2025, 4, "Bar", 1, "", 0]]
+    assert r["cells"] == [[2025, 2, "Shop", 3, "Bar", 1], [2025, 3, "", 0, "", 0]]   # April: one visit is no reign yet
+    more = pt.reign(pt.points([*rows, *(row(ts(2025, 4, d, 9), "Bar") for d in (3, 4))]), {"Home"})
+    assert more["cells"][-1] == [2025, 4, "Bar", 3, "", 0]
     long = pt.reign(pt.points([row(ts(2015, 5, 1, 9), "X"), *rows]), {"Home"})
-    assert long["unit"] == "quarter" and long["cells"][0][:3] == [2015, 2, "X"] and len(long["cells"]) == 41
+    assert long["unit"] == "quarter" and long["cells"][0][:3] == [2015, 2, "X"] and len(long["cells"]) == 40
 
 
 def test_round_number_goes_at_the_pace_of_the_last_year():

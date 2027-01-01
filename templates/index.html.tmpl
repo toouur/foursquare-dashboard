@@ -783,7 +783,7 @@ body.light .otd-chip.active,body.light .tab.active,body.light .sort-btn.active{c
 
 <div class="recent-section" id="flightsFeedSection" style="display:none">
   <div class="recent-header">
-    <a class="recent-title" href="flights.html" style="text-decoration:none;">Recent Flights ✈</a>
+    <a class="recent-title" id="flightsLink" style="text-decoration:none;">Recent Flights ✈</a>
     <span class="recent-sub" id="flightsSub"></span>
   </div>
   <div class="recent-scroll" id="flightsScroll"></div>
@@ -1053,7 +1053,7 @@ const cityName=n=>CITY_PAGES[n]?`<a class="city-link" href="city-${CITY_PAGES[n]
   si('insight-venues', venLine);
 
   // Map insight — S.total_km, S.by_hour: [[h,N],…], S.cat_groups: [['Nature',N],…]
-  var earthX = Math.round((S.total_km||0) / 40075);
+  var earthX = ((S.total_km||0) / 40075).toFixed(1);
   var bh     = S.by_hour || [];
   var peakH  = bh.length ? bh.reduce(function(a,b){ return b[1]>a[1]?b:a; }) : [13,0];
   var cg     = S.cat_groups || [];
@@ -1654,7 +1654,7 @@ window._setAirlineLogo = function(img, iata) {
 (function(){
   const fl=(S&&S.flights_recent)||[];
   if(!fl.length)return;
-  document.getElementById('flightsFeedSection').style.display='';
+  document.getElementById('flightsFeedSection').style.display='';document.getElementById('flightsLink').href='flights.html';
   const totalFlights=(S.flight_history&&S.flight_history.total_flights)||fl.length;
   const totalHours=(S.flight_history&&S.flight_history.total_hours)||0;
   const totalKm=(S.flight_history&&S.flight_history.total_km)||0;

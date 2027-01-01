@@ -139,6 +139,26 @@ def test_forecast_gap_month_and_nearest_new_country():
     assert [c["country"] for c in f["nearest_new"]] == ["Lithuania", "Japan"]
 
 
+def test_forecast_counts_the_pause_from_the_end_of_a_trip():
+    """21 Nov – 6 Dec was a long trip, not a 15-day pause: on 1 Jan 26 days at home, usually 10."""
+    d0 = date(2026, 1, 1)
+    trips = [{"start_date": (d0 + timedelta(days=30 * k)).isoformat(),
+              "end_date": (d0 + timedelta(days=30 * k + 20)).isoformat()} for k in range(8)]
+    end = d0 + timedelta(days=230)
+    f = hz.forecast(trips, {}, {}, set(), None, today=end + timedelta(days=26))
+    assert f["median_gap"] == 10 and f["since"] == 26 and f["overdue"] == 16
+    f = hz.forecast(trips, {}, {}, set(), None, today=end + timedelta(days=4))
+    assert f["overdue"] == 0 and f["due"] == (end + timedelta(days=10)).isoformat()
+
+
+def test_gravity_shift_skips_a_year_that_has_only_begun():
+    pts = [pt(T0 + k * 3600, lat=50.0, lng=20.0) for k in range(30)]
+    pts += [pt(T0 + 400 * DAY + k * 3600, lat=51.0, lng=20.0) for k in range(30)]
+    pts += [pt(T0 + 800 * DAY, lat=10.0, lng=100.0)]
+    g = hz.gravity(pts)
+    assert len(g["years"]) == 3 and g["jump"]["year"] == 2016
+
+
 def test_configs_are_well_formed():
     u = json.loads((CONFIG / "unesco.json").read_text(encoding="utf-8"))["sites"]
     assert len(u) > 1000

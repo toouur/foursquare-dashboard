@@ -254,7 +254,9 @@ def gravity(pts, home_city: str = "", home_history=None) -> dict:
         row["moved"] = round(_km(prev[0], prev[1], lat, lng)) if prev else 0
         prev = (lat, lng)
         out.append(row)
-    biggest = max(out[1:], key=lambda r: r["moved"]) if len(out) > 1 else None
+    # a year a few days old has no centre to speak of yet
+    full = out[:-1] if len(out) > 2 and out[-1]["n"] * 12 < out[-2]["n"] else out
+    biggest = max(full[1:], key=lambda r: r["moved"]) if len(full) > 1 else None
     return {"years": out, "jump": {"year": biggest["year"], "km": biggest["moved"]} if biggest else None}
 
 
@@ -370,15 +372,16 @@ def city_twins(pts, skip: set[str] | frozenset = frozenset(), top: int = 15, hom
 
 def forecast(trips: list[dict] | None, countries_geo: dict, flags: dict, visited: set[str],
              home: tuple[float, float] | None, today: date | None = None) -> dict:
-    """When the next trip is likely (median gap between recent trip starts, and the
-    month trips have started in most), and the nearest countries not visited yet."""
+    """When the next trip is likely (median pause from the end of a trip to the start of the
+    next, and the month trips have started in most), and the nearest countries not visited yet."""
     today = today or date.today()
     out: dict = {}
     starts = sorted(date.fromisoformat(t["start_date"]) for t in trips or [] if t.get("start_date"))
+    spans = sorted((t["start_date"], t.get("end_date") or t["start_date"]) for t in trips or [] if t.get("start_date"))
     if len(starts) >= 6:
-        recent = starts[-25:]
-        gaps = [(b - a).days for a, b in zip(recent, recent[1:]) if (b - a).days > 0]
-        med = statistics.median(gaps) if gaps else None
+        recent = [(date.fromisoformat(a), date.fromisoformat(b)) for a, b in spans[-25:]]
+        # a long trip is not a pause: count from its end, not from its start
+        med = max(1, round(statistics.median(max(0, (b[0] - a[1]).days) for a, b in zip(recent, recent[1:]))))
         months = Counter()
         for s in starts:
             months[s.month] += 2 if s.year >= today.year - 3 else 1
@@ -390,11 +393,11 @@ def forecast(trips: list[dict] | None, countries_geo: dict, flags: dict, visited
             if t.get("start_date") and int(t["start_date"][5:7]) == likely:
                 for c in t.get("countries") or []:
                     went[c if isinstance(c, str) else c[0]] += 1
-        due = starts[-1] + timedelta(days=round(med)) if med else None
-        out.update({"trips": len(starts), "median_gap": round(med) if med else None,
+        due = last_end + timedelta(days=med)
+        out.update({"trips": len(starts), "median_gap": med,
                     "last_start": starts[-1].isoformat(), "last_end": last_end.isoformat(),
-                    "since": (today - last_end).days, "due": due.isoformat() if due else None,
-                    "overdue": (today - due).days if due and due < today else 0,
+                    "since": (today - last_end).days, "due": due.isoformat(),
+                    "overdue": max(0, (today - due).days),
                     "month": likely, "months": [months[m] for m in range(1, 13)],
                     "month_countries": [[c, n] for c, n in went.most_common(4)]})
     if home and countries_geo:

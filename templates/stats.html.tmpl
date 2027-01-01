@@ -965,7 +965,7 @@ const S={{STATS}};
   var byYear = S.by_year || [];
   var peak = byYear.length ? byYear.reduce(function(a,b){return b[1]>a[1]?b:a;}) : ['?',0];
   var span = byYear.length >= 2 ? (byYear[byYear.length-1][0] - byYear[0][0] + 1) : 0;
-  var earthX = Math.round((S.total_km||0)/40075);
+  var earthX = ((S.total_km||0)/40075).toFixed(1);
   el.textContent = (S.total||0).toLocaleString() + ' check-ins over ' + span + ' years. '
     + 'Peak year: ' + peak[0] + ' (' + (peak[1]||0).toLocaleString() + ' check-ins). '
     + (S.unique_places_count||0).toLocaleString() + ' unique venues, '
@@ -1056,12 +1056,14 @@ const CC=['#ff9a6b','#2fd6b5','#ff6fae','#4cb8ff','#b8e65c','#9b7bff','#f6c25b',
 // ── Bars of years: the record teal, the latest gold, the rest quiet. rows = [[year, n], …] ──
 const num=v=>Number(v||0).toLocaleString('en-US'), yy=y=>'’'+String(y).slice(2);
 const box=e=>{const w=e.clientWidth||600;e.setAttribute('viewBox','0 0 '+w+' '+e.getAttribute('height'));return w;};
+// the running year is not measured against a full one; a young one (under a month's worth) is not summed up yet
+const running=y=>+y===new Date().getFullYear(), young=(y,now,before)=>running(y)&&now*12<before;
 function yearBars(id,rows,unit,delta){
   const el=document.getElementById(id);if(!el||!rows||!rows.length)return;
   const mx=Math.max(...rows.map(r=>r[1])),L=rows.length-1;
   el.innerHTML='<div class="yb'+(delta?' wide':'')+'">'+rows.map(([y,v],i)=>{
-    const p=i?rows[i-1][1]:0,d=i&&p?v-p:null,pc=d==null?'':(d>0?'+':'')+Math.round(100*d/p)+'%';
-    return '<div class="'+(v===mx?'r':i===L?'l':'')+((L-i)%2?' odd':'')+'" data-tip="'+y+': '+num(v)+' '+unit+(d==null?'':', '+(d>0?'+':'')+num(d)+' ('+pc+') to the year before')+'"><b>'+(!delta&&v>=1000?Math.round(v/1000)+'k':num(v))+'</b><i style="height:'+Math.max(1,v/mx*(delta?74:82))+'%;--i:'+i+'"></i><span>'+yy(y)+'</span>'+(delta?'<small>'+(pc&&Math.abs(d/p)<10?pc:'&nbsp;')+'</small>':'')+'</div>';
+    const p=i?rows[i-1][1]:0,d=i&&p&&!running(y)?v-p:null,pc=d==null?'':(d>0?'+':'')+Math.round(100*d/p)+'%';
+    return '<div class="'+(v===mx?'r':i===L?'l':'')+((L-i)%2?' odd':'')+'" data-tip="'+y+': '+num(v)+' '+unit+(running(y)?' so far':'')+(d==null?'':', '+(d>0?'+':'')+num(d)+' ('+pc+') to the year before')+'"><b>'+(!delta&&v>=1000?Math.round(v/1000)+'k':num(v))+'</b><i style="height:'+Math.max(1,v/mx*(delta?74:82))+'%;--i:'+i+'"></i><span>'+yy(y)+'</span>'+(delta?'<small>'+(pc&&Math.abs(d/p)<10?pc:'&nbsp;')+'</small>':'')+'</div>';
   }).join('')+'</div>';
 }
 
@@ -1080,15 +1082,15 @@ yearBars('yearChart',S.by_year,'check-ins',true);
     +'</tr></thead><tbody>';
   for(var i=0;i<d.length;i++){
     var yr=d[i][0],cnt=d[i][1];
-    var delta=i>0?cnt-d[i-1][1]:null;
-    var pct=i>0&&d[i-1][1]?((delta/d[i-1][1])*100):null;
+    var run=running(yr),delta=i>0&&!run?cnt-d[i-1][1]:null;
+    var pct=i>0&&!run&&d[i-1][1]?((delta/d[i-1][1])*100):null;
     var col=delta===null?'var(--muted)':delta>=0?'var(--teal)':'var(--dn,#ff7a7a)';
     var sign=delta===null?'':delta>=0?'+':'';
     var bg=i%2===0?'rgba(255,255,255,.02)':'transparent';
     rows+='<tr style="background:'+bg+';">'
       +'<td style="padding:4px 8px;color:var(--gold);">'+yr+'</td>'
       +'<td style="padding:4px 8px;text-align:right;">'+cnt.toLocaleString()+'</td>'
-      +'<td style="padding:4px 8px;text-align:right;color:'+col+';">'+(delta===null?'—':sign+delta.toLocaleString())+'</td>'
+      +'<td style="padding:4px 8px;text-align:right;color:'+col+';">'+(run?'so far':delta===null?'—':sign+delta.toLocaleString())+'</td>'
       +'<td style="padding:4px 8px;text-align:right;color:'+col+';">'+(pct===null?'—':sign+pct.toFixed(1)+'%')+'</td>'
       +'</tr>';
   }
@@ -1725,8 +1727,9 @@ new Chart(document.getElementById('catChart'),{
   document.getElementById('trajectoryCard').style.display='';
   // one small chart a group on one scale: seven lines in one plot only crossed each other
   var mx=Math.max.apply(null,ta.map(function(g){return Math.max.apply(null,g.series);})),el=document.getElementById('trajectoryChart'),L=yrs.length-1;
+  var tot=function(i){return ta.reduce(function(a,g){return a+(g.series[i]||0);},0);},N=L&&young(yrs[L],tot(L),tot(L-1))?L-1:L;
   el.innerHTML=ta.map(function(g){var p=Math.max.apply(null,g.series);
-    return '<div><b>'+esc(g.group)+'</b><small>'+num(g.series[L])+' in '+yrs[L]+', most '+num(p)+' in '+yrs[g.series.indexOf(p)]+'</small><svg class="sv dr" height="96" role="img" aria-label="'+esc(g.group)+' by year"></svg></div>';}).join('');
+    return '<div><b>'+esc(g.group)+'</b><small>'+num(g.series[N])+' in '+yrs[N]+', most '+num(p)+' in '+yrs[g.series.indexOf(p)]+'</small><svg class="sv dr" height="96" role="img" aria-label="'+esc(g.group)+' by year"></svg></div>';}).join('');
   DRAW.trajectoryCard=function(){el.querySelectorAll('svg').forEach(function(v,k){
     var w=box(v),q=ta[k].series,X=function(i){return L?i/L*w:w/2;},Y=function(n){return 4+(1-n/mx)*72;},p=q.map(function(n,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(n).toFixed(1);}).join('');
     v.innerHTML='<path d="'+p+'L'+w+' 76L0 76Z" fill="var(--teal)" opacity=".15"/><path d="'+p+'" fill="none" stroke="var(--teal)" stroke-width="2"/><line x2="'+w+'" y1="76" y2="76" stroke="var(--border)"/><text x="0" y="93">'+yy(yrs[0])+'</text><text x="'+w+'" y="93" text-anchor="end">'+yy(yrs[L])+'</text>'
@@ -2121,7 +2124,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   if(BD&&(BD.crossings||BD.post_count)){
     show('exBordCard');
     var bz=BD.busiest;
-    put('exBordKpi',tile('Crossings',n(BD.crossings),BD.countries+' countries · '+BD.pair_count+' borders')
+    put('exBordKpi',tile('Crossings',n(BD.crossings),BD.countries+(BD.countries===1?' country · ':' countries · ')+BD.pair_count+(BD.pair_count===1?' border':' borders'))
       +(bz?tile('Busiest day',(bz.route.filter(function(c,i,a){return a.indexOf(c)===i;}).length)+' countries',esc(bz.date)+' · '+bz.route.map(esc).join(' → ')):'')
       +tile('Border posts',n(BD.post_count),'with a check-in')
       +(BD.first?tile('First crossing',esc(BD.first.date),esc(BD.first.from)+' → '+esc(BD.first.to)):''));
@@ -2299,9 +2302,10 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   var GV=X.gravity;
   if(GV&&GV.years&&GV.years.length>1){
     show('exGravCard');
-    var ys=GV.years,last=ys[ys.length-1];
+    var ys=GV.years,last=ys[ys.length-1],prv=ys[ys.length-2];
+    if(young(last.year,last.n,prv.n))last=prv;
     var nr=function(x){return x?esc(x[0])+', '+cn(x[1])+(x[2]>5?' <span style="opacity:.6">('+n(x[2])+' km off)</span>':''):'—';};
-    put('exGravKpi',tile('This year',esc(last.near?last.near[0]:'—'),'nearest place you have been · '+last.year)
+    put('exGravKpi',tile(running(last.year)?'This year':'In '+last.year,esc(last.near?last.near[0]:'—'),'nearest place you have been · '+last.year)
       +(GV.jump?tile('Biggest shift',n(GV.jump.km)+' km','into '+GV.jump.year):'')
       +tile('Away from home',esc(last.away_near?last.away_near[0]:'—'),'centre of the trips · '+last.year));
     put('exGravTbl','<tr><th>Year</th><th>All check-ins</th><th>Away from home</th><th>Moved</th></tr>'+ys.map(function(y){return '<tr><td>'+y.year+'</td><td>'+nr(y.near)+'</td><td>'+nr(y.away_near)+'</td><td>'+(y.moved?n(y.moved)+' km':'—')+'</td></tr>';}).join(''));
@@ -2374,8 +2378,8 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
     show('exNextCard');
     var k='';
     if(NX.trips){
-      k+=NX.overdue>0?tile('Overdue by',n(NX.overdue)+' days','your usual gap is '+NX.median_gap+' days')
-                     :tile('Next one due',esc(NX.due||'—'),'every ~'+NX.median_gap+' days lately');
+      k+=NX.overdue>0?tile('Overdue by',n(NX.overdue)+' days','the usual pause between trips is '+NX.median_gap+(NX.median_gap===1?' day':' days'))
+                     :tile('Next one due',esc(NX.due||'—'),'about '+NX.median_gap+(NX.median_gap===1?' day':' days')+' after the last one, as usual lately');
       k+=tile('Likely month',MON[NX.month-1],(NX.month_countries||[]).slice(0,3).map(function(c){return esc(c[0]);}).join(', '));
       k+=tile('Since the last trip',n(NX.since)+' days','ended '+esc(NX.last_end));
     }
@@ -2434,7 +2438,7 @@ function cn(c){c=String(c||'').trim();return flagIso(ISO2[c])+esc(c);}
   var SE=X.seasons;
   if(SE&&SE.length){
     show('exSeasonCard');
-    put('exSeasonList',SE.map(function(s){var mx=Math.max.apply(null,s.rel);return '<div><b>'+esc(s.kind)+'</b><span>'+MF[s.peak-1]+', ×'+mx.toFixed(1)+'</span><div class="pt-c">'+s.rel.map(function(v,i){return '<i'+(i+1===s.peak?' class="p"':'')+' title="'+MF[i]+': ×'+v.toFixed(1)+'" style="height:'+Math.max(2,100*v/mx)+'%"></i>';}).join('')+'</div><span>'+n(s.n)+' check-ins, '+s.years+' different '+MF[s.peak-1]+(s.years===1?'':'s')+'</span></div>';}).join(''));
+    put('exSeasonList',SE.map(function(s){var mx=Math.max.apply(null,s.rel);return '<div><b>'+esc(s.kind)+'</b><span>'+MF[s.peak-1]+', ×'+mx.toFixed(1)+'</span><div class="pt-c">'+s.rel.map(function(v,i){return '<i'+(i+1===s.peak?' class="p"':'')+' title="'+MF[i]+': ×'+v.toFixed(1)+'" style="height:'+Math.max(2,100*v/mx)+'%"></i>';}).join('')+'</div><span>'+n(s.n)+' check-ins, '+MF[s.peak-1]+' in '+s.years+(s.years===1?' year':' different years')+'</span></div>';}).join(''));
   }
   var TA=X.taste;
   if(TA&&TA.liked&&TA.neutral){
