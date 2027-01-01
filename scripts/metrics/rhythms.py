@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta
 from transform import group_category
 
 from .companions import collect_companions
-from .trips import _home_at
+from .trips import _home_at, home_area
 
 SOUND_MAX_H = 12
 SOUND_MIN_COUNTRY = 50          # scrobbles for a country row
@@ -203,7 +203,7 @@ def jetlag(pts: list, home_city: str, home_history) -> dict:
     for r, d, _o in offs:
         day, h = _wake_day(d)
         days[day].append(h)
-        if (r.get("city") or "") == _home_at(int(r["date"]), home_city, home_history):
+        if home_area(r) == _home_at(int(r["date"]), home_city, home_history):
             home_days[day].append(h)
     if len(home_days) < 30:
         return {}

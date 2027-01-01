@@ -67,15 +67,11 @@
   "Mink": "Minsk"  # ok — typo
   "Mińsk": "Minsk"  # ok — Polish diacritic form
   "Минск - Гродно": "Minsk"  # ok — transit label, starts from Minsk
-  "Копишча": "Minsk"  # ok — Kopishcha, suburb within Minsk ring
-  "Kopishcha": "Minsk"  # ok — Latin form
-  "Kopishche": "Minsk"  # ok — alternate Latin
-  "Borovaya": "Minsk"  # ok — suburban district of Minsk
-  "Zhdanovichy": "Minsk"  # ok — suburb within Minsk area
-  "Ждановичи": "Minsk"  # ok — suburb within Minsk area
-  "Borovlyany": "Minsk"  # ok — suburb within Minsk area
-  "Novaya Borovaya": "Minsk"  # ok — new development inside Minsk
-  "Новая Боровая": "Minsk"  # ok — Cyrillic form
+  "Копишча": "Kopishche"  # the village next to Minsk, a place of its own (owner, 2027-01-01)
+  "Kopishcha": "Kopishche"  # Latin form
+  "Kopišča": "Kopishche"  # Belarusian Latin form
+  "Ждановичи": "Zhdanovichy"  # own place (owner, 2027-01-01)
+  "Новая Боровая": "Novaya Borovaya"  # its own name in every list (config/districts.json)
   "Минский р-н": "Minsk District"  # ok — Minsk District label, check-ins at Aksak., Yunost, Usha station — all within Minsk metro area
   "Минская Обл.": "Minsk Region"  # ok — single checkin at A-100 petrol near Minsk
   "Минский район": "Minsk District"  # ok — single checkin at Tarasovo, 15km from Minsk

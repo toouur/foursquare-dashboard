@@ -37,7 +37,7 @@ from . import horizons as hz
 from . import rhythms as rh
 from .flown import arrivals
 from .localtime import row_local
-from .trips import _home_at, _localise, _parse_ts
+from .trips import _home_at, home_area, _localise, _parse_ts
 
 TILE_ZOOM = 14
 HOME_CATEGORY = "Home (private)"
@@ -341,7 +341,7 @@ def regions(rows: list[dict], reg: dict, iso: dict | None = None, fixes: dict | 
             first_year[code] = y
             slot[3] = y
         per_year[y][code] += 1
-        if home_city and r.get("city") == _home_at(ts, home_city, home_history):
+        if home_city and home_area(r) == _home_at(ts, home_city, home_history):
             home_codes[y].add(code)
     if not by_c:
         return {}
@@ -503,7 +503,7 @@ def weather(pts: list[tuple[dict, datetime, float, float]], wx: dict, trips: lis
         w = (wx.get(k) or {}).get(day)
         if not w or w[0] is None or w[1] is None:
             continue
-        home = (r.get("city") or "") == _home_at(int(r["date"]), home_city, home_history)
+        home = home_area(r) == _home_at(int(r["date"]), home_city, home_history)
         days[(k, day)] = (w, r, home)
     if not days:
         return {}
@@ -759,7 +759,7 @@ def compute_explore(rows: list[dict], config_dir: Path | str, geo: dict | None =
                 rcodes[k] = region_code(k, flags.get(r.get("country", ""), ""), geo["regions"], iso, fixes)
             return rcodes[k]
         out["companion_reach"] = rh.companion_reach(pts, code_of)
-        here = [(lat, lng) for r, _d, lat, lng in pts if home_city and r.get("city") == home_city]
+        here = [(lat, lng) for r, _d, lat, lng in pts if home_city and home_area(r) == home_city]
         home = ((sorted(p[0] for p in here)[len(here) // 2], sorted(p[1] for p in here)[len(here) // 2])
                 if here else None)
         out["nearest"] = fr.nearest(out["regions"], iso, flags, home)
@@ -789,7 +789,7 @@ def compute_explore(rows: list[dict], config_dir: Path | str, geo: dict | None =
                                       if pts and home_city else "")
     # Today's home: the median of the latest 500 check-ins in the home of their day.
     here = [(lat, lng) for r, _d, lat, lng in pts
-            if home_city and r.get("city") == _home_at(int(r["date"]), home_city, home_history)][-500:]
+            if home_city and home_area(r) == _home_at(int(r["date"]), home_city, home_history)][-500:]
     home_pt = ((sorted(p[0] for p in here)[len(here) // 2], sorted(p[1] for p in here)[len(here) // 2])
                if here else None)
     out["forecast"] = hz.forecast(trips, _load(cfg / "countries_geo.json"), flags_all,

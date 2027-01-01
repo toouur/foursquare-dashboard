@@ -1,0 +1,12 @@
+{
+  "_comment": "Places on the edge of a city drawn by hand, [lat, lng]: a check-in inside takes this town, whatever Foursquare says (new quarters there come as 'Minsk', 'Kopishche' or nothing). First match wins; config/venue_fixes.json and city_fixes.json go before. Applied by transform.place_district.",
+  "_kopishche": "Novaya Borovaya is a quarter of the village of Kopishche (OSM 6891928), not of Minsk, but it goes by its own name in every list. Kopishche is the rest of it, with the Lopatina street houses (owner, 2027-01-01).",
+  "_home_area": "Villages on the edge of a home city: shown as towns of their own, but being there is not being away from home (no trips, no days away). A single venue can carry the same key in venue_fixes.json.",
+  "home_area": {"Minsk": ["Novaya Borovaya", "Kopishche", "Borovlyany", "Borovaya", "Zhdanovichy"]},
+  "districts": [
+    {"city": "Novaya Borovaya", "country": "Belarus",
+     "outline": [[53.9650, 27.6575], [53.9650, 27.6672], [53.9565, 27.6672], [53.9565, 27.6715], [53.9523, 27.6715], [53.9523, 27.6600], [53.9570, 27.6560]]},
+    {"city": "Kopishche", "country": "Belarus",
+     "outline": [[53.9655, 27.6485], [53.9655, 27.6590], [53.9640, 27.6730], [53.9590, 27.6765], [53.9540, 27.6765], [53.9523, 27.6730], [53.9523, 27.6600], [53.9560, 27.6550], [53.9610, 27.6500], [53.9630, 27.6465]]}
+  ]
+}

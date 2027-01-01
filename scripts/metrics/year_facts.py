@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from .companions import collect_companions
 from .milestones import _f, _Localiser
 from .shouts import _build_companion_denylist, shout_text
-from .trips import _home_at, _parse_ts
+from .trips import _home_at, home_area, _parse_ts
 
 REFURB = "refurbished"
 HOME_CATEGORY = "Home (private)"
@@ -61,7 +61,7 @@ def _facts(items: list[tuple[datetime, dict]], firsts: dict[str, dict[str, int]]
             cities[city] += 1
             if firsts["city"].get(city) == id(r):
                 new["cities"] += 1
-            if city == _home_at(int(ld.timestamp()), home_city, home_history):
+            if home_area(r) == _home_at(int(ld.timestamp()), home_city, home_history):
                 at_home += 1
         if country:
             countries[country] += 1

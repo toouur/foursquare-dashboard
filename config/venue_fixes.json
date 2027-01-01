@@ -1540,7 +1540,7 @@
   "51018a1ae4b033a3f69d103b": {"lat": 47.024805, "lng": 28.793072, "_note": "Ion Creangă 53/1: exact point, the API blurs private homes (2026-12-28)"},
   "52d7ca26498e2921a32c5729": {"lat": 50.01133, "lng": 36.24158, "_note": "Сумская 73: exact point, the API blurs private homes (2026-12-28)"},
   "53f770f8498e240441b5def6": {"lat": 46.991826, "lng": 28.878191, "_note": "Ashabadului 102: exact point, the API blurs private homes (2026-12-28)"},
-  "58aaec56739d8559785f944e": {"lat": 53.954671, "lng": 27.674826, "_note": "Лопатина 15г: exact point, the API blurs private homes (2026-12-28)"},
+  "58aaec56739d8559785f944e": {"city": "Kopishche", "country": "Belarus", "lat": 53.954671, "lng": 27.674826, "_note": "Лопатина 15г: exact point, the API blurs private homes (2026-12-28)"},
   "5df3e2668a06ab000841a747": {"lat": 52.4289, "lng": 30.999613, "_note": "Проспект Ленина 45: exact point, the API blurs private homes (2026-12-28)"},
   "676af027b6946410cc1713ec": {"lat": 52.277596, "lng": 20.914409, "_note": "Maszewska, 37: exact point, the API blurs private homes (2026-12-28)"},
   "6a00a4f86d1f5127c786885b": {"lat": 40.283575, "lng": 69.625926, "_note": "Фирдавси 111: exact point, the API blurs private homes (2026-12-28)"},
@@ -1576,7 +1576,7 @@
   "5908cce58fb09e1e562691fb": {"lat": 53.904171, "lng": 27.539231, "_note": "Сухая, 4: exact point, the API blurs private homes (2026-12-28)"},
   "5f429fea04c84a2769ea31eb": {"lat": 53.869269, "lng": 27.630518, "_note": "Филатова 16: exact point, the API blurs private homes (2026-12-28)"},
   "616adb124812cb6eaa079513": {"lat": 53.883434, "lng": 27.59381, "_note": "Партизанский Просп., 23: exact point, the API blurs private homes (2026-12-28)"},
-  "6515d24acf390770387071ce": {"lat": 53.956046, "lng": 27.675103, "_note": "Лопатина, 19: exact point, the API blurs private homes (2026-12-28)"},
+  "6515d24acf390770387071ce": {"city": "Kopishche", "country": "Belarus", "lat": 53.956046, "lng": 27.675103, "_note": "Лопатина, 19: exact point, the API blurs private homes (2026-12-28)"},
   "676cab535f267474b49e570e": {"lat": 52.199727, "lng": 20.881995, "_note": "Karola Taylora, 2A: exact point, the API blurs private homes (2026-12-28)"},
   "556197a7498e9707b8b3c236": {
     "city": "Wismar",
@@ -1909,5 +1909,14 @@
     "city": "Madarsoleyman",
     "country": "Iran",
     "_note": "Pasargadae: the village next to the site, Marv Dasht is 50 km away"
-  }
+  },
+  "_comment_minsk_edge": "2027-01-01, owner: villages around Minsk are places of their own. Pinned where Foursquare gives no city or the wrong one; the Lopatina street houses are Kopishche.",
+  "51ab6a75498ef99d7d8fa279": {"city": "Kolodishchi", "country": "Belarus", "home_area": "Minsk"},
+  "4fdce87ce4b0523373ded2bf": {"city": "Kolodishchi", "country": "Belarus", "home_area": "Minsk"},
+  "526be79d498eaebe5f08b761": {"city": "Kolodishchi", "country": "Belarus", "home_area": "Minsk"},
+  "540ef8c4498ea2728a6b89f7": {"city": "Kolodishchi", "country": "Belarus", "home_area": "Minsk"},
+  "580768bf38fa8cd77d91d3e6": {"city": "Kolodishchi", "country": "Belarus", "home_area": "Minsk"},
+  "50228049e4b013b03ea1f0a6": {"city": "Zhdanovichy", "country": "Belarus"},
+  "5ad2fd7bb9b37b6832f1c4ef": {"city": "Borovaya", "country": "Belarus"},
+  "4f2a8490e4b004762b6906fd": {"city": "Minsk", "country": "Belarus", "lat": 53.8651, "lng": 27.46726, "_note": "the shop stood at Gazety Zvyazda 16/2 near the consulate, the Foursquare pin is wrong (owner, 2027-01-01)"}
 }

@@ -94,6 +94,15 @@ that very airport (40 km), nearest in local time, within 12 h; so a gate shows t
    the points to D1.
 1. `country_fixes.json` — per-ts country override.
 2. `city_fixes.json` — per-ts city override.
+   Then `districts.json` (shared by both sites): hand-drawn outlines on the edge of a city, tried
+   top to bottom (`transform.place_district`). A check-in inside takes that town. Vehicles are
+   skipped, the two files above win. Since 2027-01-01: Novaya Borovaya (a quarter of the village of
+   Kopishche, shown by its own name) and Kopishche (the rest, with the Lopatina street houses). The
+   other villages around Minsk (Borovlyany, Kolodishchi, Zhdanovichy, Borovaya) are cities of their
+   own too, no longer merged into Minsk.
+   They still count as home while Minsk is home: `home_area` in `districts.json` (by town) or in a
+   `venue_fixes.json` entry (by venue) marks the row, and everything that asks "home or away" reads
+   `metrics.trips.home_area(row)`, never `city`. Without it an evening in Novaya Borovaya became a trip.
 3. `city_merge.yaml` — raw→canonical string map for non-blank rows.
 4. `fill_city_inferred.py` — centroid Haversine match for blank rows; sets `city_inferred=1` in D1.
 

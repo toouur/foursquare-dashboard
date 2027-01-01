@@ -309,6 +309,7 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
 
     country_fixes = _load_file("country_fixes.json")
     city_fixes    = _load_file("city_fixes.json")   # per-timestamp city overrides
+    district_cfg  = _load_file("districts.json")    # parts of a town drawn by hand + edge villages
     venue_fixes   = _load_file("venue_fixes.json")  # per-venue_id city/country overrides
     companion_fixes = _load_file("companion_fixes.json")  # per-checkin_id companion overrides
     companion_aliases = {k: v for k, v in _load_file("companion_aliases.json").items()
@@ -326,6 +327,8 @@ def load_mappings(config_dir: str | Path = "config") -> dict[str, Any]:
         "country_fixes":   country_fixes,
         "city_fixes":      city_fixes,
         "venue_fixes":     venue_fixes,
+        "districts":       district_cfg.get("districts", []),
+        "home_area":       district_cfg.get("home_area", {}),
         # venue ids that never make a day in a place (stats "By Days"): border shops, transfer desks
         # venues BETWEEN two countries: for the index "By Days" only (straddle_sides)
         "straddle_venues": {k: v for k, v in _load_file("straddle_venues.json").items() if not k.startswith("_")},
@@ -388,6 +391,26 @@ def mark_wide_venues(rows: list[dict]) -> int:
         if r.get("venue_id") in wide:
             r[MANY_CITIES_KEY] = "1"
     return len(wide)
+
+
+def place_district(row: dict, districts: list[dict]) -> bool:
+    """A check-in inside a hand-drawn outline (config/districts.json) takes its town.
+    Not a vehicle: it belongs to the city it was boarded in."""
+    if not districts or (row.get("category") or "").strip() in BOARDED_CATEGORIES:
+        return False
+    try:
+        la, ln = float(row["lat"]), float(row["lng"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    for d in districts:
+        pts, hit = d["outline"], False
+        for (a1, n1), (a2, n2) in zip(pts, pts[1:] + pts[:1]):
+            if (a1 > la) != (a2 > la) and ln < (n2 - n1) * (la - a1) / (a2 - a1) + n1:
+                hit = not hit
+        if hit:
+            row["city"], row["country"], row["city_inferred"] = d["city"], d["country"], "0"
+            return True
+    return False
 
 
 # A train, bus or ferry Foursquare gives no city belongs to the city it left. Older check-ins were
@@ -665,6 +688,7 @@ def apply_transforms(
     venue_category_fixes = mappings.get("venue_category_fixes", {})
     city_merge    = mappings.get("city_merge", {})
     country_aliases = mappings.get("country_aliases", {})
+    districts     = mappings.get("districts") or []
     by_neighbours = mappings.get("blank_city_fill") == "neighbours"
 
     blank_filled  = 0
@@ -754,6 +778,9 @@ def apply_transforms(
             row["city_inferred"] = "0"
             continue
 
+        if place_district(row, districts):
+            continue
+
         # City normalisation
         # Unicode-normalise to NFC first: Foursquare sometimes returns diacritic
         # city names in NFD (decomposed, e.g. "Ha Noi" as a+U+0300, o+U+0323),
@@ -830,6 +857,14 @@ def apply_transforms(
             getattr(blank_city_resolver, "centroid_with_dist", None))
 
     board_vehicles(rows, no_city)
+
+    # Villages on the edge of a home city: towns of their own, yet not "away" (metrics.trips.home_area).
+    edge = {town: city for city, towns in (mappings.get("home_area") or {}).items() for town in towns}
+    for row in rows:
+        area = ((venue_fixes.get((row.get("venue_id") or "").strip()) or {}).get("home_area")
+                or edge.get(row.get("city") or ""))
+        if area:
+            row["home_area"] = area
 
     if pins:
         blank_filled += place_country_pins(rows, pins, mappings.get("border_sides"))

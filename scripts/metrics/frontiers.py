@@ -25,7 +25,7 @@ from datetime import date, datetime
 from transform import group_category
 
 from .flown import flew
-from .trips import _home_at
+from .trips import _home_at, home_area
 
 BORDER_MAX_H = 24
 ABROAD_GAP_DAYS = 3       # silent days inside a trip abroad don't break the run
@@ -129,7 +129,7 @@ def zones(pts: list[tuple[dict, datetime, float, float]], home_city: str, home_h
             continue
         if off not in seen:
             seen[off] = _place(r, d)
-        if (r.get("city") or "") == _home_at(int(r["date"]), home_city, home_history):
+        if home_area(r) == _home_at(int(r["date"]), home_city, home_history):
             home_off = off
         elif home_off is not None and (far is None or abs(off - home_off) > abs(far[0])):
             far = (off - home_off, {**_place(r, d), "offset": off, "home": home_off})

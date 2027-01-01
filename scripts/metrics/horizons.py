@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta
 
 from transform import venue_city
 
-from .trips import _home_at
+from .trips import _home_at, home_area
 
 R_KM = 6371.0088
 THEN_NOW_MIN_DAYS = 5 * 365
@@ -229,7 +229,7 @@ def gravity(pts, home_city: str = "", home_history=None) -> dict:
             city_pts[c].append((lat, lng))
         years[d.year].append((lat, lng))
         home = _home_at(int(r["date"]), home_city, home_history) if home_city else ""
-        if not home or r.get("city") != home:
+        if not home or home_area(r) != home:
             away[d.year].append((lat, lng))
     cities = []
     for (city, ctry), ps in city_pts.items():

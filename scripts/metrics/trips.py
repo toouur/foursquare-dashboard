@@ -160,9 +160,16 @@ _BICYCLE_PASSTHROUGH_CATS: frozenset[str] = frozenset({
     "Beach", "Reservoir", "Bike Rental",
 })
 
+def home_area(row: dict) -> str:
+    """The city a check-in counts as when the question is "at home or away?". A village on the edge
+    of a home city (config/districts.json "home_area") is a town of its own, but an evening there is
+    not a trip. Everything that compares a check-in with the home city reads this, not "city"."""
+    return (row.get("home_area") or row.get("city") or "").strip()
+
+
 def _is_home_transport(row: dict, home_city: str) -> bool:
     return (
-        row.get("city", "").strip() == home_city
+        home_area(row) == home_city
         and row.get("category", "").strip() in _TRANSPORT_CATEGORIES
     )
 
@@ -210,7 +217,7 @@ def _cap_city_walk(
     for k in range(start, end):  # rows strictly before the target
         r = valid[k]
         ts = int(r["date"])
-        if r.get("city", "").strip() == _home_at(ts, home_city, home_history) \
+        if home_area(r) == _home_at(ts, home_city, home_history) \
                 and r.get("category", "").strip() not in _ARRIVAL_TRANSIT_CATS:
             stops += 1
             if first_stop is None:
@@ -243,7 +250,7 @@ def _is_home_departure_hub(row: dict, home_city: str, era: dict) -> bool:
 
     See _AIRPORT_DEPARTURE_CATEGORIES for why the airport half is departure-only.
     """
-    if row.get("city", "").strip() != home_city:
+    if home_area(row) != home_city:
         return False
     cat = row.get("category", "").strip()
     if cat in _TRANSPORT_CATEGORIES or cat in (era.get("hub_categories") or ()):
@@ -332,7 +339,7 @@ def detect_trips(
     current: list[dict] = []
     for row in valid:
         row_home = _home_at(int(row["date"]), home_city, home_history)
-        if row.get("city", "").strip() != row_home:
+        if home_area(row) != row_home:
             current.append(row)
         else:
             if current:
@@ -426,7 +433,7 @@ def detect_trips(
         while i >= 0:
             if i <= prev_end_idx:
                 break  # reached rows already owned by the previous trip
-            row_city = valid[i].get("city", "").strip()
+            row_city = home_area(valid[i])
             if trip_start_ts - int(valid[i]["date"]) > _24H:
                 break
             # Era-aware home: the departure hub of a 2013 trip is in the home of
@@ -477,7 +484,7 @@ def detect_trips(
                     rts = int(valid[j]["date"])
                     if hub_ts - rts > _DEPARTURE_RIDE_WINDOW:
                         break
-                    rcity = valid[j].get("city", "").strip()
+                    rcity = home_area(valid[j])
                     if rcity not in ("", _home_at(rts, home_city, home_history)):
                         break
                     if valid[j].get("category", "").strip() in ride_cats:
@@ -506,7 +513,7 @@ def detect_trips(
                 row_ts = int(valid[i]["date"])
                 if trip_start_ts - row_ts > _24H:
                     break
-                row_city = valid[i].get("city", "").strip()
+                row_city = home_area(valid[i])
                 if row_city == _home_at(row_ts, home_city, home_history) or row_city == "":
                     cat = valid[i].get("category", "").strip()
                     row_date = datetime.fromtimestamp(row_ts, tz=timezone.utc).date()
@@ -561,7 +568,7 @@ def detect_trips(
         while i < len(valid) and not ends_at_home:
             if int(valid[i]["date"]) - trip_end_ts > _24H:
                 break
-            row_city = valid[i].get("city", "").strip()
+            row_city = home_area(valid[i])
             row_home = _home_at(int(valid[i]["date"]), home_city, home_history)
             # `arrival_stop_at_home`: the first sign of being back ends the trip
             # — the home address, the home district, or the home-city "City"
@@ -584,7 +591,7 @@ def detect_trips(
                 if valid[i].get("category", "").strip() == "City":
                     j = i + 1
                     while j < len(valid) and int(valid[j]["date"]) - int(valid[i]["date"]) <= 3600:
-                        if valid[j].get("city", "").strip() == row_home and (
+                        if home_area(valid[j]) == row_home and (
                                 _is_home_transport(valid[j], row_home)
                                 or valid[j].get("category", "").strip() in era_hubs):
                             arr_hub = j
@@ -623,7 +630,7 @@ def detect_trips(
                 row_ts = int(valid[i]["date"])
                 if row_ts - trip_end_ts > _24H:
                     break
-                row_city = valid[i].get("city", "").strip()
+                row_city = home_area(valid[i])
                 row_home = _home_at(row_ts, home_city, home_history)
                 cat = valid[i].get("category", "").strip()
                 vid = valid[i].get("venue_id", "").strip()
@@ -721,7 +728,7 @@ def detect_trips(
                 row_ts = int(row["date"])
                 if current_start_ts - row_ts > _BIKE_DEP_WINDOW:
                     break
-                row_city = row.get("city", "").strip()
+                row_city = home_area(row)
                 if row_city == _home_at(row_ts, home_city, home_history):
                     bike_window.insert(0, j)  # keep in chronological order
                     j -= 1
@@ -788,7 +795,7 @@ def detect_trips(
             # Era-aware home: a 2008 Chișinău homecoming must not read as a foreign
             # city just because the modern home_city is Minsk.
             row_home = _home_at(row_ts, home_city, home_history)
-            row_city = valid[j].get("city", "").strip()
+            row_city = home_area(valid[j])
             row_cat  = valid[j].get("category", "").strip()
             row_vid  = valid[j].get("venue_id", "").strip()
             if row_city and row_city != row_home and row_cat not in _ROADSIDE_CATS:

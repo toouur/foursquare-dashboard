@@ -62,7 +62,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from transform import load_mappings, apply_transforms, build_blank_city_resolver  # noqa: E402
-from metrics.trips import _parse_ts, _localise, _home_at  # noqa: E402
+from metrics.trips import _parse_ts, _localise, _home_at, home_area  # noqa: E402
 from metrics.companions import collect_companions  # noqa: E402
 import llm_ladder  # noqa: E402
 import telegram_send  # noqa: E402
@@ -224,7 +224,7 @@ def summarize_year(year: int, items: list[tuple[datetime, dict]], today: date,
         "years_ago": today.year - year,
         "home_city": home,
         # A day based in the home city reads as home even with a side trip (a dacha).
-        "at_home": bool(main_city) and main_city == home,
+        "at_home": bool(main_city) and home in (main_city, home_area(main_rows[0])),
         "main_city": main_city,
         "country": country,
         "cities": cities,

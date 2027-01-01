@@ -141,3 +141,32 @@ def test_vehicle_without_a_city_belongs_to_the_city_it_left(tmp_path):
     assert [r["city"] for r in rows[2:6]] == ["Chișinău", "Chișinău", "Călărași", "Călărași"]
     assert rows[7]["city"] != "Chișinău" and rows[9]["city"] == "Cornești"
     assert rows[1]["city"] == "Călărași"                                           # before 2027: by hand only
+
+
+SQUARE = [{"city": "Kopishche", "country": "Belarus",
+           "outline": [[53.96, 27.65], [53.96, 27.67], [53.95, 27.67], [53.95, 27.65]]}]
+
+
+def test_a_hand_drawn_outline_names_the_town():
+    rows = [_row("Minsk", "Belarus", 53.955, 27.66, "1"),                            # inside
+            _row("", "Belarus", 53.955, 27.66, "2"),                                 # inside, no city
+            _row("Minsk", "Belarus", 53.94, 27.66, "3"),                             # outside
+            dict(_row("Minsk", "Belarus", 53.955, 27.66, "4"), category="Bus Line"),  # boarded elsewhere
+            _row("Minsk", "Belarus", 53.955, 27.66, "5"),                            # fixed by hand
+            dict(_row("Minsk", "Belarus", 53.955, 27.66, "6"), venue_id="v1")]       # pinned by hand
+    apply_transforms(rows, {"districts": SQUARE, "city_fixes": {"5": "Minsk"},
+                            "venue_fixes": {"v1": {"city": "Minsk", "country": "Belarus"}}})
+    assert [r["city"] for r in rows] == ["Kopishche", "Kopishche", "Minsk", "Minsk", "Minsk", "Minsk"]
+
+
+def test_an_evening_on_the_edge_of_the_home_city_is_not_a_trip():
+    from metrics.trips import detect_trips, home_area
+    rows = [_row("Minsk", "Belarus", 53.90, 27.56, "1600000000")]
+    rows += [_row("Minsk", "Belarus", 53.955, 27.66, str(1600000000 + i * 600)) for i in range(1, 7)]
+    rows.append(_row("Minsk", "Belarus", 53.90, 27.56, "1600009000"))
+    away = [dict(r) for r in rows]
+    apply_transforms(rows, {"districts": SQUARE, "home_area": {"Minsk": ["Kopishche"]}})
+    assert [r["city"] for r in rows[1:7]] == ["Kopishche"] * 6 and home_area(rows[1]) == "Minsk"
+    assert detect_trips(rows, "Minsk") == []
+    apply_transforms(away, {"districts": SQUARE})            # a town elsewhere is a trip
+    assert len(detect_trips(away, "Minsk")) == 1
