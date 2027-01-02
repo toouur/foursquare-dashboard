@@ -705,7 +705,8 @@
   "Кишинёв": "Chișinău"  # ok — Russian Cyrillic
   "Bălți": "Bălți"  # ok — canonical
   "Balti": "Bălți"  # ok — ASCII form
-  "Călărași": "Calarasi"  # auto-added from city_merge_normalized_by_country.json
+  "Călărași": "Călărași"  # ok — canonical (Andrei, 2027-01-02)
+  "Calarasi": "Călărași"  # ok — ASCII form
   "Cimișlia": "Cimișlia"  # ok — canonical
   "Cimişlia": "Cimișlia"  # ok — ş variant
   "Cimislia": "Cimișlia"  # ok — ASCII form
