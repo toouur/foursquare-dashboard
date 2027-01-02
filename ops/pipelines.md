@@ -186,7 +186,9 @@ the normal checkin sync is append-only (`INSERT OR IGNORE` — inserts a missing
 never UPDATEs one already in D1), so a row re-edited behind a reused `rf` id served
 stale in `/api/feed` (which reads venue/city/category denormalized off the checkins
 row). `sync_to_d1.py` therefore holds `rf*` out of the append-only path and reconciles
-them by **delete + reinsert of the whole `rf` range** — idempotent, self-healing, and it
+them by content: it reads the `rf` range and deletes + reinserts **only the rows that differ**
+(`backfill_diff`, since 2027-01-02; the whole range before, ~9k rows written per edit, and ten edits in
+one night spent the daily cap) — idempotent, self-healing, and it
 does NOT set `changed` (checkins carry no FTS index). Two D1-budget details:
 the reconcile is **hash-gated through the `sync_state` table** (key `backfill`, the same
 mechanism tips/ratings/trips/lists use) and only runs when the content hash moved OR D1's

@@ -171,12 +171,11 @@ class TestDeletedVenues:
         for name in ("DELETED_SEEN", "CATEGORY_SEEN"):
             monkeypatch.setattr(fc, name, set())
 
-    def test_only_a_clearly_living_venue_lets_the_row_go(self):
-        answers = {"dead": _Venue(True), "live": _Venue(False), "err": _Resp(500)}
-        rows = [_row(v, i, vid=v) for i, v in enumerate(["known", "dead", "live", "err"])] + [_row("none", 9, vid="")]
-        out = fc.keep_deleted_venues("t", rows, {"known"}, getter=lambda url, **_: answers[url.rsplit("/", 1)[-1]])
-        assert [r["checkin_id"] for r in out] == ["live", "none"]
-        assert fc.DELETED_SEEN == {"known", "dead"}
+    def test_only_a_marked_venue_keeps_a_row_its_owner_deleted(self):
+        rows = [_row(v, i, vid=v) for i, v in enumerate(["marked", "other"])] + [_row("none", 9, vid="")]
+        out = fc.keep_deleted_venues(rows, {"marked"})
+        assert [r["checkin_id"] for r in out] == ["other", "none"]
+        assert fc.DELETED_SEEN == {"marked"}
 
     def test_full_refetch_keeps_the_row_and_its_category(self, tmp_path, monkeypatch):
         csv_path, out = tmp_path / "checkins.csv", tmp_path / "deleted.txt"

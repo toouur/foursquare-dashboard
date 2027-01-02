@@ -274,6 +274,37 @@ def test_backfill_only_venue_survives_sync_without_backfill(env):
     assert "rfVenue" in ids and "orphanY" not in ids
 
 
+def test_backfill_edit_writes_only_the_changed_rows(env):
+    """One edited, one removed and one added reconstructed row: the others keep their D1
+    row (same seq), so an edit no longer costs a rewrite of the whole rf* set."""
+    csv_path = _sync_base(env)
+    bf = env.tmp_path / "backfill.csv"
+    _write_csv(bf, [_crow(f"rf{i}", 100 + i, "vR") for i in range(200)])
+    _run(env, csv_path, "--backfill", str(bf))
+    rf = "SELECT id, seq, date FROM checkins WHERE id LIKE 'rf%'"
+    before = {r["id"]: r["seq"] for r in env.fake.conn.execute(rf)}
+    assert len(before) == 200
+
+    rows = [_crow(f"rf{i}", 100 + i, "vR") for i in range(1, 201)]     # rf0 out, rf200 in
+    rows[6]["date"] = "999"                                            # rf7 moved
+    _write_csv(bf, rows)
+    n0 = env.fake.conn.total_changes
+    _run(env, csv_path, "--backfill", str(bf))
+    after = {r["id"]: (r["seq"], r["date"]) for r in env.fake.conn.execute(rf)}
+    assert len(after) == 200 and "rf0" not in after and after["rf7"][1] == 999
+    assert {i for i, (q, _) in after.items() if before.get(i) != q} <= {"rf7", "rf200"}
+    assert env.fake.conn.total_changes - n0 < 60
+    assert env.fake.count("checkins") == 205
+
+
+def test_backfill_diff_repairs_a_doubled_row():
+    row = ["rf1", 5, None, "V"] + [None] * 18 + [0]
+    d1_row = dict(zip(sync_to_d1.CHECKIN_COLS.split(","), row))
+    assert sync_to_d1.backfill_diff([row], [d1_row]) == ([], [])
+    assert sync_to_d1.backfill_diff([row], [d1_row, d1_row]) == (["rf1"], [row])
+    assert sync_to_d1.backfill_diff([], [d1_row]) == (["rf1"], [])
+
+
 def test_missing_venue_reinserted(env):
     """A venue whose check-ins are in the CSV but whose venues row is missing
     from D1 (e.g. surfaced via a backdated sync) is inserted on reconcile."""

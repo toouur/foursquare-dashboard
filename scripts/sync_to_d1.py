@@ -102,11 +102,13 @@ def _save_sync_hash(key: str, h: str) -> None:
 
 # -- SQL templates ------------------------------------------------------------
 
-SQL_CHECKINS_NEW = (
-    "INSERT INTO checkins "
-    "(id,date,venue_id,venue,venue_url,city,state,country,neighborhood,lat,lng,"
+CHECKIN_COLS = (
+    "id,date,venue_id,venue,venue_url,city,state,country,neighborhood,lat,lng,"
     "address,category,shout,source_app,source_url,with_name,with_id,"
-    "created_by_name,created_by_id,overlaps_name,overlaps_id,city_inferred) "
+    "created_by_name,created_by_id,overlaps_name,overlaps_id,city_inferred"
+)
+SQL_CHECKINS_NEW = (
+    f"INSERT INTO checkins ({CHECKIN_COLS}) "
     "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
 )
 SQL_VENUES = (
@@ -117,6 +119,21 @@ SQL_VENUES = (
 SQL_COMPANIONS = (
     "INSERT INTO companions (name,name_lc,cnt) VALUES (?,?,?)"
 )
+
+
+def backfill_diff(rows: list, in_d1: list[dict]) -> tuple[list[str], list]:
+    """(ids to delete from D1, rows to insert) that turn D1's rf* rows into `rows`.
+
+    A row equal in every column, and held exactly once, is left alone."""
+    cols = CHECKIN_COLS.split(",")
+    have: dict[str, list] = {}
+    for r in in_d1:
+        have.setdefault(r["id"], []).append([r[c] for c in cols])
+    want = {r[0]: r for r in rows}
+    fresh = [r for r in want.values() if have.get(r[0]) != [list(r)]]
+    fresh_ids = {r[0] for r in fresh}
+    return sorted(i for i in have if i not in want or i in fresh_ids), fresh
+
 
 # D1 rejects a statement with more than ~100 bound parameters
 # (error 7500 "too many SQL variables"), so every `WHERE id IN (...)` built from
@@ -993,7 +1010,7 @@ def main() -> None:
         # set-difference) only ever INSERTS a missing id — it never UPDATES an id
         # already in D1 — so an edited backfill row is served stale forever (rf0026
         # kept showing the old venue after the CSV reassigned it to another place).
-        # The rf* set is reconciled by delete-and-reinsert further down, but only
+        # The rf* rows that differ are deleted and reinserted further down, but only
         # when its CONTENT actually changed (see the sync_state gate there). The feed reads
         # venue/category straight off the checkins row (no venues join), so
         # refreshing these rows is what fixes /api/feed.
@@ -1086,17 +1103,17 @@ def main() -> None:
             d1.batch_upsert(SQL_CHECKINS_NEW, new_checkin_rows, label="checkins (new)")
             checkin_count_after += len(new_checkin_rows)
 
-        # Reconcile reconstructed backfill rows by CONTENT: delete the whole rf*
-        # subset and reinsert the current CSV's backfill rows, refreshing any that
-        # changed behind a reused id. `changed` is intentionally NOT set here —
+        # Reconcile reconstructed backfill rows by CONTENT: read the rf* subset, then
+        # delete and reinsert only the rows that differ behind a reused id. `changed` is intentionally NOT set here —
         # checkins carry no FTS index, so this must not trigger an FTS rebuild.
         #
         # GATED on a sync_state content hash. This block used to run unconditionally
         # every sync, and the rf* set is no longer "a few dozen rows": at ~1.4k rows
         # × (1 + 4 indexes) that is ~7k rows written per delete and ~7k per reinsert,
         # ~14k/sync — over ~9 syncs/day ~125k rows written, i.e. this one block blew
-        # the entire 100k/day free-tier write cap on its own. The backfill changes a
-        # few times a month, so the hash skips the write on every other run.
+        # the entire 100k/day free-tier write cap on its own. The hash skips every run
+        # without an edit, and since 2027-01-02 an edit writes only its own rows: ten
+        # small edits in one night, ~9k rows each, had spent the day's cap again.
         # `rf_d1_count` keeps it self-healing: a hash match with the wrong number of
         # rows actually in D1 (force resync, wrangler bulk dump, partial write) still
         # reconciles.
@@ -1106,10 +1123,16 @@ def main() -> None:
                 print(f"  checkins (backfill): unchanged ({len(backfill_rows)} rf* rows) "
                       f"— skipped", flush=True)
             else:
-                print(f"D1 sync: reconciling {len(backfill_rows)} backfill row(s) by "
-                      f"content (delete + reinsert rf*)", flush=True)
-                d1.query("DELETE FROM checkins WHERE id >= 'rf' AND id < 'rg'")
-                d1.batch_upsert(SQL_CHECKINS_NEW, backfill_rows, label="checkins (backfill)")
+                in_d1 = d1.query(f"SELECT {CHECKIN_COLS} FROM checkins "
+                                 "WHERE id >= 'rf' AND id < 'rg'") or []
+                stale, fresh = backfill_diff(backfill_rows, in_d1)
+                print(f"D1 sync: backfill changed — {len(stale)} row(s) out, {len(fresh)} in, "
+                      f"{len(backfill_rows) - len(fresh)} untouched", flush=True)
+                for i in range(0, len(stale), D1_BIND_CHUNK):
+                    chunk = stale[i:i + D1_BIND_CHUNK]
+                    d1.query(f"DELETE FROM checkins WHERE id IN ({','.join('?' * len(chunk))})", chunk)
+                if fresh:
+                    d1.batch_upsert(SQL_CHECKINS_NEW, fresh, label="checkins (backfill)")
                 checkin_count_after += len(backfill_rows) - rf_d1_count
                 _save_sync_hash("backfill", bf_hash)
 

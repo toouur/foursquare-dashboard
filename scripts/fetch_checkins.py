@@ -559,23 +559,21 @@ def probe_venue_deleted(token: str, vid: str, getter=None) -> bool | None:
     return bool(body["response"]["venue"].get("deleted"))
 
 
-def keep_deleted_venues(token: str, gone: list[dict], known: set[str], getter=None) -> list[dict]:
-    """Of the check-ins gone from Swarm, only those that may leave the CSV.
+def keep_deleted_venues(gone: list[dict], known: set[str]) -> list[dict]:
+    """Of the check-ins gone from Swarm, those that leave the CSV: all but the ones at a
+    venue marked "deleted" in venue_closed.json (RULE: the place vanished, the visit
+    happened; taking such a check-in out is a by-hand delete_checkin.py run).
 
-    RULE: a check-in at a venue Foursquare deleted stays in the history even when Swarm
-    stops returning it: the place vanished, the visit happened. An unclear answer keeps
-    the row too. Taking such a check-in out is a by-hand delete_checkin.py run."""
-    state: dict[str, bool | None] = dict.fromkeys(known, True)
+    The venue is NOT asked about here: /v2/venues is a paid call this token cannot make,
+    and "no answer" kept two check-ins their owner had deleted (2027-01-01). Nor is it
+    needed: Swarm keeps returning the check-ins of a deleted venue (all 6 at our 5 such
+    places), so a check-in gone by its own id was deleted by its owner."""
     out: list[dict] = []
     for r in gone:
         vid = (r.get("venue_id") or "").strip()
-        if vid and vid not in state:
-            state[vid] = probe_venue_deleted(token, vid, getter)
-        if vid and state[vid] is not False:
-            log.warning("  keep %s (%s) — its venue %s", r["checkin_id"], r.get("venue", ""),
-                        "was deleted on Foursquare" if state[vid] else "could not be checked")
-            if state[vid]:
-                DELETED_SEEN.add(vid)
+        if vid in known:
+            log.warning("  keep %s (%s) — its venue was deleted on Foursquare", r["checkin_id"], r.get("venue", ""))
+            DELETED_SEEN.add(vid)
         else:
             out.append(r)
     return out
@@ -856,7 +854,7 @@ def main() -> None:
             if skip:
                 log.warning("Not probing them for deletion: %s.", skip)
             else:
-                deleted_rows = keep_deleted_venues(token, confirm_deleted(token, missing_rows), known_deleted)
+                deleted_rows = keep_deleted_venues(confirm_deleted(token, missing_rows), known_deleted)
                 log.info("%d of %d confirmed deleted in Swarm.", len(deleted_rows), len(missing_rows))
         if args.deleted_out:
             Path(args.deleted_out).write_text(
