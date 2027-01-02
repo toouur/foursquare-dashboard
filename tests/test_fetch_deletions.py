@@ -171,11 +171,40 @@ class TestDeletedVenues:
         for name in ("DELETED_SEEN", "CATEGORY_SEEN"):
             monkeypatch.setattr(fc, name, set())
 
-    def test_only_a_marked_venue_keeps_a_row_its_owner_deleted(self):
-        rows = [_row(v, i, vid=v) for i, v in enumerate(["marked", "other"])] + [_row("none", 9, vid="")]
-        out = fc.keep_deleted_venues(rows, {"marked"})
-        assert [r["checkin_id"] for r in out] == ["other", "none"]
+    def test_a_row_goes_only_when_its_place_is_proven_alive(self):
+        """Nobody but the owner may take a visit out: a place someone else deleted on
+        Foursquare is missing from search, and its check-in stays."""
+        shown = {"alive": ["alive"], "erased": ["namesake"], "down": None}
+
+        def search(url, params, **_):
+            assert url.endswith("/venues/search")
+            ids = shown[params["query"]]
+            resp = _Resp(200 if ids is not None else 402)
+            resp.json = lambda: {"response": {"venues": [{"id": i} for i in ids or []]}}
+            return resp
+
+        rows = [_row(v, i, vid=v, venue=v) for i, v in enumerate(["marked", "alive", "erased", "down", "twin"])]
+        for r in rows:
+            r.update(lat="53.9", lng="27.5")
+        nowhere = _row("nowhere", 9, vid="nowhere", venue="alive")      # no point, nothing to search by
+        nowhere.update(lat="", lng="")
+        out = fc.keep_deleted_venues("t", [*rows, nowhere, _row("none", 10, vid="")], {"marked"},
+                                     [_row("other", 50, vid="twin")], getter=search)
+        assert [r["checkin_id"] for r in out] == ["alive", "twin", "none"]
         assert fc.DELETED_SEEN == {"marked"}
+
+    def test_both_halves_of_a_two_language_name_are_tried(self):
+        asked = []
+
+        def search(url, params, **_):
+            asked.append(params["query"])
+            resp = _Resp(200)
+            resp.json = lambda: {"response": {"venues": [{"id": "m"}] if params["query"] == "Minsk" else []}}
+            return resp
+
+        row = _row("x", 1, vid="m", venue="Minsk (Мінск)")
+        row.update(lat="53.9", lng="27.5")
+        assert fc.venue_is_alive("t", row, search) and asked == ["Minsk (Мінск)", "Minsk"]
 
     def test_full_refetch_keeps_the_row_and_its_category(self, tmp_path, monkeypatch):
         csv_path, out = tmp_path / "checkins.csv", tmp_path / "deleted.txt"

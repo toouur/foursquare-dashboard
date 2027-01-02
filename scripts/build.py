@@ -2002,7 +2002,8 @@ try {
     # Reads the finished pages, writes consistency.json; never stops the build.
     try:
         import check_consistency as _cons
-        _cons.run(args.output_dir, rows, _photos_by_checkin, config_dir)
+        _cons.run(args.output_dir, rows, _photos_by_checkin, config_dir,
+                  data_dir=Path(args.input).resolve().parent)
     except Exception as _cce:
         _pass_failed("check_consistency", _cce)
 

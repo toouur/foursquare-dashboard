@@ -28,6 +28,7 @@ import csv
 import json
 import logging
 import os
+import re
 import time
 from pathlib import Path
 
@@ -559,23 +560,60 @@ def probe_venue_deleted(token: str, vid: str, getter=None) -> bool | None:
     return bool(body["response"]["venue"].get("deleted"))
 
 
-def keep_deleted_venues(gone: list[dict], known: set[str]) -> list[dict]:
-    """Of the check-ins gone from Swarm, those that leave the CSV: all but the ones at a
-    venue marked "deleted" in venue_closed.json (RULE: the place vanished, the visit
-    happened; taking such a check-in out is a by-hand delete_checkin.py run).
+def venue_is_alive(token: str, row: dict, getter=None) -> bool:
+    """Does Foursquare's search still show this venue at its own point?
 
-    The venue is NOT asked about here: /v2/venues is a paid call this token cannot make,
-    and "no answer" kept two check-ins their owner had deleted (2027-01-01). Nor is it
-    needed: Swarm keeps returning the check-ins of a deleted venue (all 6 at our 5 such
-    places), so a check-in gone by its own id was deleted by its owner."""
+    Search is free, unlike /v2/venues/{id} (402 for our token), and leaves deleted places
+    out. Only the venue's own id counts, never a namesake. False = not proven."""
+    get = getter or requests.get
+    name = (row.get("venue") or "").strip()
+    if not (name and row.get("lat") and row.get("lng") and row.get("venue_id")):
+        return False
+    bare = re.sub(r"\s*\([^()]*\)", "", name).strip()     # "Minsk (Мінск)" is two names in one
+    for query in dict.fromkeys(q for q in (name, bare) if q):
+        try:
+            resp = get("https://api.foursquare.com/v2/venues/search",
+                       params={"oauth_token": token, "v": API_V, "ll": f"{row['lat']},{row['lng']}", "query": query,
+                               "intent": "browse", "radius": "1000", "limit": "50"}, timeout=30)
+            found = resp.json().get("response", {}).get("venues") or []
+        except (requests.RequestException, ValueError, AttributeError) as exc:
+            log.warning("  search for venue %s failed: %s", row["venue_id"], exc)
+            continue
+        finally:
+            time.sleep(SLEEP)
+        if resp.status_code != 200:
+            log.warning("  search for venue %s answered %s", row["venue_id"], resp.status_code)
+        elif any(v.get("id") == row["venue_id"] for v in found):
+            return True
+    return False
+
+
+def keep_deleted_venues(token: str, gone: list[dict], known: set[str], fetched_rows: list[dict],
+                        getter=None) -> list[dict]:
+    """Of the check-ins gone from Swarm, only those their owner surely deleted.
+
+    RULE: when somebody deletes a VENUE on Foursquare, the visit stays in our history
+    even if Swarm stops returning it. So a row leaves the CSV only on proof that the
+    place did not take it along: Swarm still returns another check-in there, or search
+    still shows the place. Without proof, or with the venue marked "deleted" in
+    venue_closed.json, the row stays. The unproven ones are listed in
+    checkins_anomalies.json and reported through consistency.json for a person to
+    decide: delete_checkin.py, or the "deleted" mark on the venue."""
+    still_there = {r.get("venue_id") for r in fetched_rows} - {"", None}
     out: list[dict] = []
     for r in gone:
         vid = (r.get("venue_id") or "").strip()
+        what = f"{r['checkin_id']} ({r.get('venue', '')})"
         if vid in known:
-            log.warning("  keep %s (%s) — its venue was deleted on Foursquare", r["checkin_id"], r.get("venue", ""))
+            log.warning("  keep %s — its venue was deleted on Foursquare", what)
             DELETED_SEEN.add(vid)
-        else:
+        elif not vid or vid in still_there:
             out.append(r)
+        elif venue_is_alive(token, r, getter):
+            log.info("  drop %s — the place is alive, the check-in is not", what)
+            out.append(r)
+        else:
+            log.warning("  keep %s — not proven that its venue still exists; a person decides", what)
     return out
 
 
@@ -854,7 +892,7 @@ def main() -> None:
             if skip:
                 log.warning("Not probing them for deletion: %s.", skip)
             else:
-                deleted_rows = keep_deleted_venues(confirm_deleted(token, missing_rows), known_deleted)
+                deleted_rows = keep_deleted_venues(token, confirm_deleted(token, missing_rows), known_deleted, fetched_rows)
                 log.info("%d of %d confirmed deleted in Swarm.", len(deleted_rows), len(missing_rows))
         if args.deleted_out:
             Path(args.deleted_out).write_text(

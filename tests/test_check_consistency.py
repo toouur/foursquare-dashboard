@@ -108,4 +108,15 @@ def test_first_diff(a, b, want):
 
 
 def test_every_check_has_a_russian_name():
-    assert {n for n, _, _ in cc.CHECKS} == set(cc.RU)
+    assert {n for n, _, _ in cc.CHECKS} | {"gone from swarm"} == set(cc.RU)
+
+
+def test_gone_check_ins_wait_for_a_person(tmp_path):
+    """Counted: still on the site and the venue not marked deleted. Never named: the file is public."""
+    assert cc.gone_undecided(tmp_path, []) == ""
+    missing = [{"checkin_id": c, "venue_id": v, "venue": "Secret"} for c, v in
+               (("open", "v1"), ("marked", "v2"), ("already out", "v3"))]
+    (tmp_path / "checkins_anomalies.json").write_text(json.dumps({"missing": missing}), encoding="utf-8")
+    (tmp_path / "venue_closed.json").write_text('{"v1": true, "v2": "deleted"}', encoding="utf-8")
+    got = cc.gone_undecided(tmp_path, [{"checkin_id": "open"}, {"checkin_id": "marked"}])
+    assert got.startswith("1 check-in(s)") and "Secret" not in got

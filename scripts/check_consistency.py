@@ -58,6 +58,7 @@ RU = {
     "trips": "число поездок",
     "world cities": "карта городов",
     "placeholders": "незаполненные места в шаблонах",
+    "gone from swarm": "отметки, которых больше нет в Swarm",
 }
 
 
@@ -295,8 +296,22 @@ CHECKS: list[tuple[str, tuple[str, ...], Callable[[Site], str]]] = [
 ]
 
 
+def gone_undecided(data_dir: Path, rows: list[dict]) -> str:
+    """Check-ins Swarm no longer has and the monthly re-fetch did not dare to drop: it could
+    not prove that the place still exists (fetch_checkins.keep_deleted_venues). A number
+    only, consistency.json is public; the rows are in checkins_anomalies.json."""
+    def load(name: str) -> dict:
+        p = data_dir / name
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    marked = {v for v, x in load("venue_closed.json").items() if x == "deleted"}
+    here = {r.get("checkin_id") for r in rows}
+    n = sum(1 for r in load("checkins_anomalies.json").get("missing", [])
+            if r.get("checkin_id") in here and r.get("venue_id") not in marked)
+    return f"{n} check-in(s), see checkins_anomalies.json" if n else ""
+
+
 def run(site: str | Path, rows: list[dict], photos: dict | None = None,
-        config_dir: str | Path = "config", write: bool = True) -> list[dict]:
+        config_dir: str | Path = "config", write: bool = True, data_dir: str | Path | None = None) -> list[dict]:
     """[{check, detail}] for every counter that differs; also consistency.json."""
     s = Site(Path(site), rows, photos, config_dir)
     problems, done = [], 0
@@ -311,6 +326,11 @@ def run(site: str | Path, rows: list[dict], photos: dict | None = None,
         if detail:
             problems.append({"check": name, "detail": detail[:400]})
             log.warning("consistency: %s — %s", name, detail[:400])
+    if data_dir is not None:
+        done += 1
+        if detail := gone_undecided(Path(data_dir), rows):
+            problems.append({"check": "gone from swarm", "detail": detail})
+            log.warning("consistency: gone from swarm — %s", detail)
     log.info("consistency: %d checks, %d differ", done, len(problems))
     if write:
         (Path(site) / OUT_NAME).write_text(
@@ -411,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
     data, cfg = Path(args.data), Path(args.config_dir)
     ph = data / "photos.json"
     problems = run(args.site, _load_rows(data, cfg), json.loads(ph.read_text(encoding="utf-8")) if ph.exists() else {},
-                   cfg, write=False)
+                   cfg, write=False, data_dir=data)
     for p in problems:
         print(f"DIFF {p['check']}: {p['detail']}")
     print(f"{len(problems)} of the counters differ")
