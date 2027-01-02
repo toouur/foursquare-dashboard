@@ -1735,7 +1735,8 @@ def process(
         joined4 = ", ".join(s4_bits[:2])
         if joined4.startswith("and "):
             joined4 = joined4[4:]
-        sentence4 = _cap_html(joined4) + "." if joined4 else ""
+        # a name can end in its own dot ("Joanna K.")
+        sentence4 = _cap_html(joined4) + ("" if joined4.replace("</strong>", "").endswith(".") else ".") if joined4 else ""
 
         # ── S5 — end-to-end arc (first + last check-in of the year) ────
         fv, fc, fm = first_stop

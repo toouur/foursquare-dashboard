@@ -97,3 +97,17 @@ def test_finish_site_writes_404_card_and_sitemap(tmp_path):
     page_404 = (tmp_path / "404.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in page_404
     assert SITE + "/trips" in (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_every_page_names_its_own_address():
+    """A page that brings og:title but no og:url still gets one; no page is canonical elsewhere."""
+    src = '<html><head><title>T</title><meta property="og:title" content="T"></head><body></body></html>'
+    out = finish_page(src, "photos.html", "https://x.dev", "")
+    assert '<link rel="canonical" href="https://x.dev/photos">' in out
+    assert '<meta property="og:url" content="https://x.dev/photos">' in out
+    assert finish_page(out, "photos.html", "https://x.dev", "") == out
+
+
+def test_photos_page_has_no_fixed_host():
+    from pathlib import Path
+    assert "workers.dev" not in (Path(__file__).parent.parent / "scripts" / "gen_photos.py").read_text(encoding="utf-8")

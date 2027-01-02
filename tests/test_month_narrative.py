@@ -159,3 +159,10 @@ def test_trip_starting_names_the_trip():
         {"name": "South Loop", "start_date": "2024-03-05",
          "end_date": "2024-03-19"}])
     assert "<strong>South Loop</strong>" in out
+
+
+def test_sentence_ends_with_one_dot_after_a_name_with_its_own():
+    import gen_year_pages as g
+    assert g._full_stop("the name beside mine most often: Joanna K.") == "the name beside mine most often: Joanna K."
+    assert g._full_stop("with <strong>Joanna K.</strong>").endswith("K.</strong>")
+    assert g._full_stop("a quiet month") == "a quiet month."

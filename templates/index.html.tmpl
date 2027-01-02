@@ -1374,6 +1374,19 @@ function filterList(id,q){
     return[em,desc];
   }
   window._wmoByTime=wmoByTime;  // reused by the On This Day cards
+  // The day's hourly weather, one request per town and day: neighbouring cards share it.
+  // `time` is local to the place, so the day asked for must be the local one too, not UTC's.
+  const wxDays={};
+  window._wxDay=(r)=>{
+    const t=new Date(r.ts*1000), [h,m]=r.time.split(':').map(Number);
+    let off=h*60+m-(t.getUTCHours()*60+t.getUTCMinutes());
+    if(off>840) off-=1440; else if(off<-720) off+=1440;
+    const day=new Date(r.ts*1000+off*60000).toISOString().slice(0,10);
+    const k=(+r.lat).toFixed(1)+','+(+r.lng).toFixed(1)+','+day;
+    return wxDays[k]||(wxDays[k]=fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lng}`+
+      `&start_date=${day}&end_date=${day}&hourly=temperature_2m,weather_code&timezone=auto`)
+      .then(x=>{if(!x.ok) throw new Error('HTTP '+x.status); return x.json();}));
+  };
   const scrollEl=document.getElementById('recentScroll');
 
   // ── Streak: count each venue_id in the recent 30 ──
@@ -1456,10 +1469,7 @@ function filterList(id,q){
   async function fetchWeather(r,i){
     if(!r.lat||!r.lng){document.getElementById('rcw_'+i).innerHTML='';return;}
     try{
-      const utcDate=new Date(r.ts*1000).toISOString().slice(0,10);
-      const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lng}`+
-        `&start_date=${utcDate}&end_date=${utcDate}&hourly=temperature_2m,weather_code&timezone=auto`;
-      const res=await fetch(url); const d=await res.json();
+      const d=await window._wxDay(r);
       const hour=parseInt(r.time.split(':')[0]);
       const temp=d.hourly?.temperature_2m?.[hour], code=d.hourly?.weather_code?.[hour];
       const [icon,desc]=wmoByTime(code,hour);
@@ -1525,10 +1535,7 @@ function filterList(id,q){
     if(!el)return;
     if(!r.lat||!r.lng||!r.time){el.innerHTML='';return;}
     try{
-      const utcDate=new Date(r.ts*1000).toISOString().slice(0,10);
-      const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${r.lat}&longitude=${r.lng}`+
-        `&start_date=${utcDate}&end_date=${utcDate}&hourly=temperature_2m,weather_code&timezone=auto`;
-      const res=await fetch(url); const d=await res.json();
+      const d=await window._wxDay(r);
       const hour=parseInt(r.time.split(':')[0]);
       const temp=d.hourly?.temperature_2m?.[hour], code=d.hourly?.weather_code?.[hour];
       const wmo=window._wmoByTime||((c,h)=>['🌡️','']);

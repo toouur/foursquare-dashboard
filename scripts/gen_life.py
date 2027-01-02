@@ -68,7 +68,7 @@ a{{color:var(--teal);}}
 .lane{{position:relative;overflow:hidden;}}
 .lane svg{{display:block;width:100%;}}
 .lane.alt{{background:rgba(255,255,255,.015);}}
-.ticks{{height:26px;position:relative;border-bottom:1px solid var(--border);}}
+.ticks{{height:26px;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}}
 .ticks span{{position:absolute;top:6px;font-family:'DM Mono',monospace;font-size:.56rem;color:var(--muted);transform:translateX(5px);white-space:nowrap;}}
 .ylines{{position:absolute;top:26px;bottom:0;left:0;right:0;pointer-events:none;}}
 .ylines i{{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.055);}}

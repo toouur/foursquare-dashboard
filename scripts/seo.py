@@ -186,10 +186,11 @@ def finish_page(text: str, name: str, site_url: str, card_url: str) -> str:
         add.append(f'<link rel="canonical" href="{url}">')
     if "og:title" not in head:
         add.append(f'<meta property="og:title" content="{html.escape(title)}">')
-        add.append(f'<meta property="og:url" content="{url}">')
         add.append('<meta property="og:type" content="website">')
         if desc:
             add.append(f'<meta property="og:description" content="{html.escape(desc)}">')
+    if "og:url" not in head:
+        add.append(f'<meta property="og:url" content="{url}">')
     if "og:site_name" not in head:
         add.append(f'<meta property="og:site_name" content="{SITE_NAME}">')
     if "og:image" not in head:

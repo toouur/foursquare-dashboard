@@ -186,7 +186,8 @@ def _years(s: Site) -> str:
         if s.has(f"year-{y}.html"):
             k = {lbl.lower(): int(v) for v, lbl in re.findall(
                 r'data-count="(\d+)">[^<]*</div><div class="kpi-lbl">([^<]*)', s.page(f"year-{y}.html"))}
-            a4 = (k.get("check-ins"), k.get("cities"), k.get("countries"), k.get("new countries", 0))
+            a4 = (k.get("check-ins"), k.get("cities", k.get("city")), k.get("countries", k.get("country")),
+                  k.get("new countries", 0))
             b4 = (z["total"], z["cities"], z["countries"], z["new_countries"])
             if a4 != b4:
                 bad.append(f"{y} year page {a4} / index {b4}")

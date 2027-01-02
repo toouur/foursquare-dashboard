@@ -326,6 +326,11 @@ def _count(n: int, word: str) -> str:
     return f"{n} {word}" + ("" if n == 1 else "s")
 
 
+def _full_stop(s: str) -> str:
+    """End a sentence with one dot, also after a name that brings its own ("Joanna K.")."""
+    return s if re.sub(r"<[^>]+>", "", s).endswith(".") else s + "."
+
+
 def _nword(n: int) -> str:
     """Counts up to twelve as words ('seven'), larger ones as digits."""
     return _SMALL_NUMS[n] if 0 <= n < len(_SMALL_NUMS) else f"{n:,}"
@@ -719,12 +724,13 @@ def _compose_month_narrative(
     if len(tex) < 2 and total_m >= 40 and weekend_n / total_m >= 0.5:
         tex.append("weekends did the heavy lifting")
     if len(tex) < 2 and 0 < days_active <= 8:
-        tex.append(f"only {_nword(days_active)} days made it into the log")
+        tex.append(f"only {_nword(days_active)} {'day' if days_active == 1 else 'days'} made it into the log")
     if len(tex) < 2:
         mp = _mood_phrase(_mood_score(shouts_m), yr, mo)
         if mp:
             tex.append(mp)
-    tex_s = _cap_html("; ".join(tex[:2]) + ".") if tex else ""
+    # a name can end in its own dot ("Joanna K.")
+    tex_s = _cap_html(_full_stop("; ".join(tex[:2]))) if tex else ""
 
     # ── Assemble (max five sentences; the rhythm line gives way first) ─
     out = [lead]
@@ -1558,8 +1564,8 @@ def build_page(
         # KPI section
         kpi_items: list[tuple[int, str, str]] = [
             (ys["total"], "Check-ins", ""),
-            (ys["cities"], "Cities", ""),
-            (ys["countries"], "Countries", ""),
+            (ys["cities"], "City" if ys["cities"] == 1 else "Cities", ""),
+            (ys["countries"], "Country" if ys["countries"] == 1 else "Countries", ""),
             (ys["new_countries"], "New countries", "discovered for the first time"),
             (ys.get("distance_km", 0) or 0, "km travelled", "between check-ins"),
             (ys.get("trip_count", 0) or 0, "Trips", ""),

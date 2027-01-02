@@ -579,11 +579,16 @@ function drawDay(i){
 
 const wCache={};
 
-async function fetchWeather(lat,lng,ts){
+// The day at the place: the card's time is local, so the weather day must be local too, not UTC's
+function wxDay(ts,time){
+  const t=new Date(ts*1000), [h,m]=(time||'12:00').split(':').map(Number);
+  let off=h*60+m-(t.getUTCHours()*60+t.getUTCMinutes());
+  if(off>840) off-=1440; else if(off<-720) off+=1440;
+  return new Date(ts*1000+off*60000).toISOString().slice(0,10);
+}
+async function fetchWeather(lat,lng,d){
 
   if(!lat||!lng) return null;
-
-  const d=new Date(ts*1000).toISOString().slice(0,10);
 
   const k=`${lat.toFixed(1)},${lng.toFixed(1)},${d}`;
 
@@ -593,7 +598,9 @@ async function fetchWeather(lat,lng,ts){
 
   try{
 
-    const j=await(await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&start_date=${d}&end_date=${d}&hourly=temperature_2m,weather_code&timezone=auto`)).json();
+    const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&start_date=${d}&end_date=${d}&hourly=temperature_2m,weather_code&timezone=auto`);
+    if(!r.ok) return null;
+    const j=await r.json();
 
     wCache[k]={temps:j.hourly?.temperature_2m||[],codes:j.hourly?.weather_code||[]};
 
@@ -856,11 +863,11 @@ function injectW(i){
 
   const ci=DATA[i]; if(!ci) return;
 
-  const [ts,,,,,,cat,vid,lat,lng]=ci;
+  const [ts,,time,,,,cat,vid,lat,lng]=ci;
 
   if(!lat||!lng){const el=document.getElementById(`wrow${i}`);if(el)el.innerHTML='';return;}
 
-  const d=new Date(ts*1000).toISOString().slice(0,10);
+  const d=wxDay(ts,time);
 
   const k=`${lat.toFixed(1)},${lng.toFixed(1)},${d}`;
 
@@ -870,7 +877,7 @@ function injectW(i){
 
     wPend.add(k);
 
-    fetchWeather(lat,lng,ts).then(w=>{fillW(i,w);});
+    fetchWeather(lat,lng,d).then(w=>{fillW(i,w);});
 
   }
 
@@ -896,7 +903,7 @@ function mkCard(i){
 
   // Pre-render from cache if already available
 
-  const d_=new Date(ts*1000).toISOString().slice(0,10);
+  const d_=wxDay(ts,time);
 
   const wk_=lat&&lng?`${lat.toFixed(1)},${lng.toFixed(1)},${d_}`:'';
 
