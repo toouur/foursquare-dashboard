@@ -163,7 +163,7 @@ a.ci-count{text-decoration:none;cursor:pointer;color:var(--teal);}
 a.ci-count:hover{color:var(--gold);text-decoration:none;}
 
 /* ── CHECKIN DRILLDOWN DRAWER ── */
-#ciDrawer{position:fixed;top:0;right:0;height:100vh;width:min(480px,100vw);background:var(--bg);border-left:1px solid var(--border);z-index:11000;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:-8px 0 32px rgba(0,0,0,0.5);}
+#ciDrawer{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(480px,100vw);background:var(--bg);border-left:1px solid var(--border);z-index:11000;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;box-shadow:-8px 0 32px rgba(0,0,0,0.5);}
 #ciDrawer.open{transform:translateX(0);}
 #ciDrawerScrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10999;}
 #ciDrawerScrim.open{display:block;}

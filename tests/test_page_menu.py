@@ -45,3 +45,13 @@ def test_apply(tmp_path):
     (tmp_path / "lists.html").write_text("", encoding="utf-8")
     pm.apply(tmp_path, {"lists"})
     assert '"lists"' not in next(tmp_path.glob("menu-*.js")).read_text(encoding="utf-8")
+
+
+def test_full_height_panes_fit_the_visible_screen():
+    """On a phone 100vh counts the space under the browser bars, so the end of a
+    full-height scroller is cut off: every `height:100vh` needs a dynamic unit after it."""
+    bad = []
+    for f in sorted((ROOT / "templates").glob("*.tmpl")):
+        for m in re.finditer(r"(?<![-\w])height:\s*100vh;(?!\s*height:\s*100[ds]vh)", f.read_text(encoding="utf-8")):
+            bad.append(f"{f.name}:{m.start()}")
+    assert bad == []
