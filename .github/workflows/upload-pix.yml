@@ -1,0 +1,71 @@
+# .github/workflows/upload-pix.yml
+#
+# Upload photos of reconstructed (rf*) check-ins to R2 from CI, for when the R2 keys
+# are not on the local machine. The images travel as assets of a DRAFT release in the
+# private data repo (never as git objects), already processed and named by
+# scripts/add_backfill_photo.py: backfill_<rf id>_<sha1[:8]>.jpg.
+#
+# It writes only to R2 (pix/ and pix/t/). photos.json is committed separately, and the
+# draft release is deleted by hand afterwards. Steps: ops/pipelines.md.
+
+name: Upload backfill photos to R2
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tag name of the draft release in the data repo that holds the images'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt awscli --quiet
+
+      - name: Download the images and check their names
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_PAT }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          mkdir -p pix
+          gh release download "$RELEASE" --repo toouur/foursquare-data --dir pix
+          for f in pix/*; do
+            n=$(basename "$f")
+            [[ "$n" =~ ^backfill_rf[0-9]+_[0-9a-f]{8}\.jpg$ ]] || { echo "::error::unexpected file name"; exit 1; }
+            h=$(sha1sum "$f" | cut -c1-8)
+            [[ "$n" == *"_$h.jpg" ]] || { echo "::error::$n does not match its hash"; exit 1; }
+          done
+          ls pix | wc -l
+
+      - name: Upload the originals and thumbs
+        env:
+          AWS_ACCESS_KEY_ID:     ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID:         ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME:        ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          set -euo pipefail
+          python scripts/make_thumbs.py --src-dir pix --out-dir pix/t
+          aws s3 cp pix/ "s3://${R2_BUCKET_NAME}/pix/" --recursive --no-progress \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"

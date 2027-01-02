@@ -258,6 +258,13 @@ rest — the historic backlog, `add_backfill_photo.py` uploads, anything a faile
 skipped. It never writes the data repo. `delete-checkin.yml` / `archive-checkins.yml`
 remove `pix/t/<name>` next to the original.
 
+## Photos of reconstructed check-ins without local R2 keys
+`add_backfill_photo.py` needs the R2 keys. Without them, CI uploads: make the file with
+`process()` + `filename_for()` from that script, put it in a DRAFT release of the data repo
+(`gh release create pix-<date> --draft`), run `upload-pix.yml` with that tag, check the public
+`pix/<name>` URL, add the name to `photos.json`, delete the draft release. The image never
+becomes a git object.
+
 ## Fetch photos from export
 ```bash
 /c/Users/toouur/AppData/Local/Programs/Python/Python314/python.exe scripts/fetch_photos.py \
